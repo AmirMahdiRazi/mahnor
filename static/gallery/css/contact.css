@@ -1,0 +1,35 @@
+/* Mahnor contact page. Loads after home.css and only adds this page. */
+
+.contact-mast {
+  padding: 36px 20px 8px;
+}
+
+.contact-mast .display {
+  max-width: 12em;
+  font-size: clamp(2.1rem, 4vw, 3.3rem);
+}
+
+.contact-mast .section-copy {
+  max-width: 38em;
+}
+
+.contact-body {
+  padding-top: 28px;
+}
+
+.map-link {
+  width: auto;
+  min-width: 180px;
+  margin-top: 16px;
+  padding-inline: 22px;
+}
+
+@media (max-width: 900px) {
+  .contact-mast {
+    padding-top: 20px;
+  }
+
+  .map-link {
+    width: 100%;
+  }
+}

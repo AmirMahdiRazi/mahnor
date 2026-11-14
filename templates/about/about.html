@@ -1,0 +1,161 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>مه‌نور | درباره ما</title>
+  <meta name="description" content="گالری مه‌نور از سال ۱۳۹۶ ویترین خصوصی طلای ۱۸ عیار در زعفرانیه است. هر قطعه عیارسنجی می‌شود و با فاکتور رسمی به دست شما می‌رسد.">
+  <meta name="theme-color" content="#0e0a07">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@500;600;700&family=Vazirmatn:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'gallery/css/home.css' %}">
+  <link rel="stylesheet" href="{% static 'gallery/css/about.css' %}">
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="account">
+          <a class="account-link" href="/#login">
+            <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><circle cx="12" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 19.5c1.2-3 3.4-4.5 6.5-4.5s5.3 1.5 6.5 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <span>ورود</span>
+          </a>
+          <span class="account-sep" aria-hidden="true">|</span>
+          <a class="account-link account-register" href="/#login">ثبت‌نام</a>
+        </div>
+        <a class="brand" href="/">
+          <span class="brand-diamond" aria-hidden="true"></span>
+          <span class="brand-letter">M</span>
+          <span class="brand-en">MAHNOR</span>
+          <span class="brand-fa">مه‌نور</span>
+        </a>
+        <div class="nav-wrap">
+          <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="site-nav">
+            <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <span class="visually-hidden">باز کردن فهرست</span>
+          </button>
+          <nav id="site-nav" class="nav" aria-label="اصلی">
+            <a class="nav-link" data-nav="home" href="/">خانه</a>
+            <a class="nav-link" data-nav="products" href="/#products">محصولات</a>
+            <a class="nav-link" data-nav="prices" href="/#prices">قیمت طلا</a>
+            <a class="nav-link is-active" data-nav="about" href="/about/">درباره ما</a>
+            <a class="nav-link" data-nav="contact" href="/#contact">تماس با ما</a>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="section about-mast" id="about" aria-labelledby="about-title">
+        <div class="wrap">
+          <p class="kicker">خانهٔ طلا</p>
+          <h1 class="section-title display" id="about-title">درباره ما</h1>
+          <p class="section-copy">گالری مه‌نور از سال ۱۳۹۶ ویترین خصوصی طلای ۱۸ عیار در تهران است. هر قطعه پیش از عرضه عیارسنجی می‌شود و با فاکتور رسمی به دست شما می‌رسد؛ بدون میان‌بر در وزن و بدون ابهام در قیمت.</p>
+          <ul class="facts">
+            <li><strong>۱۳۹۶</strong><span>سال گشایش</span></li>
+            <li><strong>۱۸</strong><span>عیار ثابت ویترین</span></li>
+            <li><strong>۱</strong><span>فاکتور برای هر قطعه</span></li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="section about-story" aria-labelledby="story-title">
+        <div class="wrap about-grid">
+          <div class="about-photo">
+            <img src="{% static 'gallery/img/salon.jpg' %}" alt="سالن گالری مه‌نور با ویترین‌های چوب گردو و نور گرم">
+          </div>
+          <div class="about-copy">
+            <p class="kicker">زعفرانیه</p>
+            <h2 class="section-title" id="story-title">ویترینی که شلوغ نیست</h2>
+            <p class="section-copy">مه‌نور را باز کردیم تا خرید طلا به چانه و حدس ختم نشود. قطعه‌ای پشت شیشه می‌آید که عیارش سنجیده شده باشد و وزنش جایی جدا از فاکتور زندگی نکند.</p>
+            <p class="section-copy">زیور این ویترین فقط ۱۸ عیار است. طلای ۲۴ عیار، سکه امامی و طلای آب‌شده در بخش قیمت‌ها اعلام می‌شوند؛ رقم نهایی همان‌جاست که فاکتور صادر می‌شود، نه روی دیوار گالری.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="promise-title">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="kicker">قول گالری</p>
+            <h2 class="section-title" id="promise-title">سه چیزی که ثابت می‌ماند</h2>
+            <p class="section-copy">این‌ها شعار ویترین نیستند. اگر یکی‌شان روی قطعه‌ای برقرار نباشد، آن قطعه به مه‌نور نمی‌آید.</p>
+          </div>
+          <div class="promise-grid">
+            <article class="price-card promise">
+              <p class="promise-index">۰۱</p>
+              <h3>عیارسنجی پیش از عرضه</h3>
+              <p>هیچ قطعه‌ای بدون سنجش عیار به ویترین نمی‌رسد. مهر روی طلا باید با نتیجهٔ سنجش یکی باشد.</p>
+            </article>
+            <article class="price-card promise">
+              <p class="promise-index">۰۲</p>
+              <h3>وزن واحد</h3>
+              <p>عددی که کنار قطعه می‌خوانید همان عدد فاکتور است. میان‌بری در وزن، چه کم و چه زیاد، نداریم.</p>
+            </article>
+            <article class="price-card promise">
+              <p class="promise-index">۰۳</p>
+              <h3>قیمت بی‌ابهام</h3>
+              <p>نرخ روی صفحه راهنمای گالری است. مبلغی که می‌پردازید فقط روی فاکتور رسمی می‌نشیند.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section class="section" aria-labelledby="visit-title">
+        <div class="wrap contact-grid">
+          <div>
+            <p class="kicker">بازدید حضوری</p>
+            <h2 class="section-title" id="visit-title">گالری را از نزدیک ببینید</h2>
+            <p class="section-copy">نور ویترین در عکس نیست. اگر قطعه‌ای را پسندیده‌اید، پیش از خرید از نزدیک وزن و ساختش را ببینید.</p>
+            <div class="visit-actions">
+              <a class="btn-gold" href="/#products">قطعات منتخب</a>
+              <a class="btn-ghost" href="/#contact">درخواست بازدید</a>
+            </div>
+          </div>
+          <ul class="info-list">
+            <li class="info-item">
+              <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M12 21s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10Z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="11" r="1.6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+              <p>تهران، زعفرانیه، گالری مه‌نور<br><small>نوبت‌دهی حضوری</small></p>
+            </li>
+            <li class="info-item">
+              <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 18h2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              <p>۰۲۱−۹۱۰۹۴۵۲۰<br><small>شنبه تا چهارشنبه، ۱۰ تا ۱۹</small></p>
+            </li>
+            <li class="info-item">
+              <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 8v4.5L15 15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              <p>پنجشنبه ۱۰ تا ۱۷<br><small>جمعه‌ها تعطیل</small></p>
+            </li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="/">
+            <span class="brand-diamond" aria-hidden="true"></span>
+            <span class="brand-letter">M</span>
+            <span class="brand-en">MAHNOR</span>
+            <span class="brand-fa">مه‌نور</span>
+          </a>
+          <p>گالری طلای ۱۸ عیار. هر قطعه با وزن، عیار و فاکتور مشخص.</p>
+        </div>
+        <nav class="footer-links" aria-label="پاورقی">
+          <a href="/#products">محصولات</a>
+          <a href="/#prices">قیمت طلا</a>
+          <a href="/about/">درباره ما</a>
+          <a href="/#contact">تماس با ما</a>
+        </nav>
+        <div class="footer-links">
+          <p>تهران، زعفرانیه</p>
+          <p>۰۲۱−۹۱۰۹۴۵۲۰</p>
+        </div>
+      </div>
+      <p class="legal">© ۱۴۰۵ گالری طلای مه‌نور. همه حقوق محفوظ است.</p>
+    </footer>
+  </div>
+  <script src="{% static 'gallery/js/home.js' %}" defer></script>
+</body>
+</html>

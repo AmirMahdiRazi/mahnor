@@ -1,0 +1,114 @@
+/* Mahnor product page. Loads after home.css and only adds this page. */
+
+.product-mast {
+  padding: 28px 20px 0;
+}
+
+.product-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 0.86fr) minmax(0, 1.14fr);
+  gap: 28px;
+  align-items: start;
+}
+
+.product-photo {
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: #100c09;
+  aspect-ratio: 3 / 4;
+}
+
+.product-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.product-info .display {
+  margin-bottom: 8px;
+  font-size: clamp(2rem, 3vw, 2.8rem);
+}
+
+.product-detail {
+  max-width: 38em;
+  margin: 0;
+  color: var(--sand);
+  line-height: 1.85;
+}
+
+.spec-list {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.spec {
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgba(22, 17, 13, 0.92);
+}
+
+.spec span {
+  display: block;
+  color: var(--sand);
+  font-size: 0.78rem;
+}
+
+.spec strong {
+  color: var(--cream);
+  font-weight: 500;
+}
+
+.buy-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.product-price {
+  margin: 0;
+  color: var(--gold-2);
+  font-size: 1.7rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.product-price small {
+  display: block;
+  margin-top: 2px;
+  color: var(--sand);
+  font-size: 0.78rem;
+  font-weight: 400;
+}
+
+.product-buy {
+  width: min(280px, 100%);
+}
+
+.price-note {
+  margin: 14px 0 0;
+  color: var(--sand);
+  font-size: 0.82rem;
+}
+
+@media (max-width: 900px) {
+  .product-layout,
+  .spec-list {
+    grid-template-columns: 1fr;
+  }
+
+  .product-buy {
+    width: 100%;
+  }
+}

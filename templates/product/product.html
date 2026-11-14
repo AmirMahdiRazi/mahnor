@@ -1,0 +1,143 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>مه‌نور | {{ item.name }}</title>
+  <meta name="description" content="{{ item.detail }}">
+  <meta name="theme-color" content="#0e0a07">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@500;600;700&family=Vazirmatn:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'gallery/css/home.css' %}">
+  <link rel="stylesheet" href="{% static 'gallery/css/product.css' %}">
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="account">
+          <a class="account-link" href="/#login">
+            <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><circle cx="12" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 19.5c1.2-3 3.4-4.5 6.5-4.5s5.3 1.5 6.5 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <span>ورود</span>
+          </a>
+          <span class="account-sep" aria-hidden="true">|</span>
+          <a class="account-link account-register" href="/#login">ثبت‌نام</a>
+        </div>
+        <a class="brand" href="/">
+          <span class="brand-diamond" aria-hidden="true"></span>
+          <span class="brand-letter">M</span>
+          <span class="brand-en">MAHNOR</span>
+          <span class="brand-fa">مه‌نور</span>
+        </a>
+        <div class="nav-wrap">
+          <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="site-nav">
+            <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <span class="visually-hidden">باز کردن فهرست</span>
+          </button>
+          <nav id="site-nav" class="nav" aria-label="اصلی">
+            <a class="nav-link" data-nav="home" href="/">خانه</a>
+            <a class="nav-link is-active" data-nav="products" href="/#products">محصولات</a>
+            <a class="nav-link" data-nav="prices" href="/#prices">قیمت طلا</a>
+            <a class="nav-link" data-nav="about" href="/about/">درباره ما</a>
+            <a class="nav-link" data-nav="contact" href="/contact/">تماس با ما</a>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="section product-mast" aria-labelledby="product-title">
+        <div class="wrap product-layout">
+          {% comment %} <figure class="product-photo">
+            <!-- item.img : اگر ImageField است .url استفاده می‌شود، وگرنه خود مقدار -->
+            <img src="{{ item.img.url|default:item.img }}" alt="{{ item.name }}">
+          </figure> {% endcomment %}
+
+          <div class="product-info">
+            <!-- item.category -->
+            {% if item.category %}
+            <p class="kicker">{{ item.category }}</p>
+            {% endif %}
+            <!-- item.name -->
+            <h1 class="section-title display" id="product-title">{{ item.name }}</h1>
+            <!-- item.detail -->
+            <p class="product-detail">{{ item.detail }}</p>
+
+            <ul class="spec-list">
+              <!-- item.karat -->
+              {% if item.karat %}
+              <li class="spec"><span>عیار</span><strong>{{ item.karat }}</strong></li>
+              {% endif %}
+              <!-- item.weight -->
+              {% if item.weight %}
+              <li class="spec"><span>وزن</span><strong>{{ item.weight }}</strong></li>
+              {% endif %}
+              <!-- item.code -->
+              {% if item.code %}
+              <li class="spec"><span>کد قطعه</span><strong>{{ item.code }}</strong></li>
+              {% endif %}
+              <!-- item.wage -->
+              {% if item.wage %}
+              <li class="spec"><span>اجرت</span><strong>{{ item.wage }}</strong></li>
+              {% endif %}
+            </ul>
+
+            <div class="buy-row">
+              <p class="product-price">
+                <!-- item.price -->
+                {{ item.price }}
+                <small>تومان</small>
+              </p>
+              <!--
+                افزودن به سبد.
+                action این فرم را به آدرس ویوی خودت عوض کن.
+                با زدن دکمه، به همان آدرس POST می‌شود:
+                item_id = item.id
+                item_code = item.code
+                quantity = 1
+                توکن csrf داخل فرم هست.
+              -->
+              <form id="add-to-cart" class="product-buy" method="post" action="">
+                {% csrf_token %}
+                <input type="hidden" name="item_id" value="{{ item.id }}">
+                <input type="hidden" name="item_code" value="{{ item.code }}">
+                <input type="hidden" name="quantity" value="1">
+                <button class="btn-gold" type="submit">افزودن به سبد خرید</button>
+              </form>
+            </div>
+            <p class="price-note">رقم نهایی هنگام صدور فاکتور قطعی می‌شود. هر قطعه یک‌بار به سبد اضافه می‌شود.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="/">
+            <span class="brand-diamond" aria-hidden="true"></span>
+            <span class="brand-letter">M</span>
+            <span class="brand-en">MAHNOR</span>
+            <span class="brand-fa">مه‌نور</span>
+          </a>
+          <p>گالری طلای ۱۸ عیار. هر قطعه با وزن، عیار و فاکتور مشخص.</p>
+        </div>
+        <nav class="footer-links" aria-label="پاورقی">
+          <a href="/#products">محصولات</a>
+          <a href="/#prices">قیمت طلا</a>
+          <a href="/about/">درباره ما</a>
+          <a href="/contact/">تماس با ما</a>
+        </nav>
+        <div class="footer-links">
+          <p>تهران، زعفرانیه</p>
+          <p>۰۲۱−۹۱۰۹۴۵۲۰</p>
+        </div>
+      </div>
+      <p class="legal">© ۱۴۰۵ گالری طلای مه‌نور. همه حقوق محفوظ است.</p>
+    </footer>
+  </div>
+  <script src="{% static 'gallery/js/home.js' %}" defer></script>
+</body>
+</html>

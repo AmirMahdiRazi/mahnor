@@ -1,0 +1,154 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>مه‌نور | تماس با ما</title>
+  <meta name="description" content="تماس با گالری طلای مه‌نور و زمان بازدید حضوری.">
+  <meta name="theme-color" content="#0e0a07">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@500;600;700&family=Vazirmatn:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'gallery/css/home.css' %}">
+  <link rel="stylesheet" href="{% static 'gallery/css/contact.css' %}">
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="account">
+          <a class="account-link" href="/#login">
+            <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><circle cx="12" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 19.5c1.2-3 3.4-4.5 6.5-4.5s5.3 1.5 6.5 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <span>ورود</span>
+          </a>
+          <span class="account-sep" aria-hidden="true">|</span>
+          <a class="account-link account-register" href="/#login">ثبت‌نام</a>
+        </div>
+        <a class="brand" href="/">
+          <span class="brand-diamond" aria-hidden="true"></span>
+          <span class="brand-letter">M</span>
+          <span class="brand-en">MAHNOR</span>
+          <span class="brand-fa">مه‌نور</span>
+        </a>
+        <div class="nav-wrap">
+          <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="site-nav">
+            <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <span class="visually-hidden">باز کردن فهرست</span>
+          </button>
+          <nav id="site-nav" class="nav" aria-label="اصلی">
+            <a class="nav-link" data-nav="home" href="/">خانه</a>
+            <a class="nav-link" data-nav="products" href="/#products">محصولات</a>
+            <a class="nav-link" data-nav="prices" href="/#prices">قیمت طلا</a>
+            <a class="nav-link" data-nav="about" href="/about/">درباره ما</a>
+            <a class="nav-link is-active" data-nav="contact" href="/contact/">تماس با ما</a>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="section contact-mast" aria-labelledby="contact-title">
+        <div class="wrap">
+          <p class="kicker">بازدید حضوری</p>
+          <h1 class="section-title display" id="contact-title">تماس با ما</h1>
+          <!-- پر کن: اینجا متن معرفی کوتاه -->
+          <p class="section-copy">اینجا متن معرفی کوتاه</p>
+        </div>
+      </section>
+
+      <section class="section contact-body" id="contact" aria-labelledby="reach-title">
+        <div class="wrap contact-grid">
+          <div>
+            <p class="kicker">راه‌های رسیدن</p>
+            <h2 class="section-title" id="reach-title">گالری کجاست</h2>
+            <ul class="info-list">
+              <li class="info-item">
+                <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M12 21s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10Z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="11" r="1.6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+                <!-- پر کن: اینجا آدرس -->
+                <p>اینجا آدرس<br><small>نوبت‌دهی حضوری</small></p>
+              </li>
+              <li class="info-item">
+                <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 18h2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                <!-- پر کن: اینجا شماره تماس — در href هم بعد از tel: همان شماره را بگذار -->
+                <p><a href="tel:">اینجا شماره تماس</a><br><small>اینجا ساعت کاری</small></p>
+              </li>
+              <li class="info-item">
+                <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 8v4.5L15 15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                <!-- پر کن: اینجا روز تعطیل -->
+                <p>اینجا روز تعطیل</p>
+              </li>
+              <li class="info-item">
+                <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+                <!-- پر کن: اینجا ایمیل — در href هم بعد از mailto: همان ایمیل را بگذار -->
+                <p><a href="mailto:">اینجا ایمیل</a></p>
+              </li>
+              <li class="info-item">
+                <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="17.2" cy="6.8" r="0.8" fill="currentColor"/></svg>
+                <!-- پر کن: اینجا لینک اینستاگرام در href و اینجا اینستاگرام به‌جای متن -->
+                <p><a href="اینجا لینک اینستاگرام">اینجا اینستاگرام</a></p>
+              </li>
+            </ul>
+            <!-- پر کن: اینجا لینک نقشه را به‌جای # بگذار -->
+            <a class="btn-ghost map-link" href="#">اینجا لینک نقشه</a>
+          </div>
+
+          <div class="panel">
+            <form class="form" id="contact-form" novalidate>
+              <div class="field" data-field="name">
+                <label class="field-label" for="c-name">نام</label>
+                <input class="input input-plain" id="c-name" name="name" autocomplete="name">
+                <p class="field-error" data-error="name"></p>
+              </div>
+              <div class="field" data-field="phone">
+                <label class="field-label" for="c-phone">شماره تماس</label>
+                <input class="input input-plain" id="c-phone" name="phone" inputmode="tel" autocomplete="tel" placeholder="۰۹۱۲۰۰۰۰۰۰۰">
+                <p class="field-error" data-error="phone"></p>
+              </div>
+              <div class="field" data-field="message">
+                <label class="field-label" for="c-msg">پیام</label>
+                <textarea class="textarea" id="c-msg" name="message" placeholder="مثلاً بازدید انگشتر، فردا عصر"></textarea>
+                <p class="field-error" data-error="message"></p>
+              </div>
+              <button class="btn-gold" type="submit">ارسال پیام</button>
+            </form>
+            <div id="contact-done" class="form-success" hidden>
+              <p class="eyebrow">پیام رسید</p>
+              <h3 class="display" id="contact-hello">ممنون</h3>
+              <p class="lede">درخواست بازدید ثبت شد. گالری در ساعت کاری با شما تماس می‌گیرد.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="/">
+            <span class="brand-diamond" aria-hidden="true"></span>
+            <span class="brand-letter">M</span>
+            <span class="brand-en">MAHNOR</span>
+            <span class="brand-fa">مه‌نور</span>
+          </a>
+          <p>گالری طلای ۱۸ عیار. هر قطعه با وزن، عیار و فاکتور مشخص.</p>
+        </div>
+        <nav class="footer-links" aria-label="پاورقی">
+          <a href="/#products">محصولات</a>
+          <a href="/#prices">قیمت طلا</a>
+          <a href="/about/">درباره ما</a>
+          <a href="/contact/">تماس با ما</a>
+        </nav>
+        <div class="footer-links">
+          <!-- پر کن: اینجا آدرس -->
+          <p>اینجا آدرس</p>
+          <!-- پر کن: اینجا شماره تماس -->
+          <p>اینجا شماره تماس</p>
+        </div>
+      </div>
+      <p class="legal">© ۱۴۰۵ گالری طلای مه‌نور. همه حقوق محفوظ است.</p>
+    </footer>
+  </div>
+  <script src="{% static 'gallery/js/home.js' %}" defer></script>
+</body>
+</html>
