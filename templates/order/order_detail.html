@@ -1,48 +1,92 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}سفارش #{{ order.id }} | مه‌نور{% endblock %}
 
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'order/order.css' %}">
+{% endblock %}
+
 {% block content %}
-<section class="section">
-  <div class="wrap">
-    <div class="section-head">
-      <p class="kicker">جزئیات سفارش</p>
-      <h1 class="section-title">سفارش #{{ order.id }}</h1>
-      <p>وضعیت: <strong>{{ order.get_status_display }}</strong></p>
-      <p>تاریخ ثبت: {{ order.created_at|date:"Y/m/d H:i" }}</p>
+<section class="order-page">
+  <div class="order-head">
+    <p class="kicker">جزئیات سفارش</p>
+    <h1 class="section-title">سفارش #{{ order.id }}</h1>
+    <div class="order-ornament" aria-hidden="true"><span></span></div>
+    <p class="order-head-copy">
+      <span class="order-status">{{ order.get_status_display }}</span>
+      · {{ order.created_at|date:"Y/m/d H:i" }}
+    </p>
+  </div>
+
+  {% for item in order.items.all %}
+    <article class="order-item-row">
+      <div class="order-item-photo">
+        {% if item.product and item.product.image %}
+          <img src="{{ item.product.image.url }}" alt="{{ item.product_name }}" loading="lazy">
+        {% else %}
+          <span class="photo-fallback" aria-hidden="true">M</span>
+        {% endif %}
+      </div>
+      <div class="order-item-info">
+        <h3>{{ item.product_name }}</h3>
+        <p class="order-item-specs">
+          {{ item.karat }} عیار · {{ item.weight }} گرم · کد {{ item.product_code }}
+        </p>
+        <div class="order-item-bottom">
+          <span class="order-item-price">{{ item.total_price|floatformat:0 }} تومان</span>
+        </div>
+      </div>
+    </article>
+  {% endfor %}
+
+  <div class="order-invoice">
+    <div class="order-invoice-head">
+      <p class="order-invoice-brand">MAHNOR</p>
+      <p class="order-invoice-title">فاکتور سفارش</p>
     </div>
-
-    <div class="order-items">
-      {% for item in order.items.all %}
-        <article class="order-item">
-          <h3>{{ item.product_name }}</h3>
-          <p>کد: {{ item.product_code }}</p>
-          <p>{{ item.karat }} عیار · {{ item.weight }} گرم</p>
-          <p>اجرت: {{ item.wage|floatformat:0 }} تومان</p>
-          <p>قیمت طلا در لحظه سفارش: {{ item.gold_price_per_gram|floatformat:0 }} تومان / گرم</p>
-          <p class="price">{{ item.total_price|floatformat:0 }} تومان</p>
-        </article>
-      {% endfor %}
+    <div class="order-invoice-body">
+      <div class="order-inv-row">
+        <span>تعداد قطعات</span>
+        <span>{{ order.items.count }}</span>
+      </div>
+      <div class="order-inv-row">
+        <span>وزن کل</span>
+        <span>{{ order.total_weight }} گرم</span>
+      </div>
+      <div class="order-inv-row is-highlight">
+        <span>ارزش طلا (قفل‌شده)</span>
+        <span>{{ order.total_gold_value|floatformat:0 }} تومان</span>
+      </div>
+      <div class="order-inv-row is-highlight">
+        <span>جمع اجرت ساخت</span>
+        <span>{{ order.total_wage|floatformat:0 }} تومان</span>
+      </div>
+      <div class="order-inv-row is-grand">
+        <span>قیمت نهایی</span>
+        <span>{{ order.total_amount|floatformat:0 }} تومان</span>
+      </div>
     </div>
-
-    <div class="order-summary">
-      <p class="total">مبلغ کل قفل‌شده: <strong>{{ order.total_amount|floatformat:0 }} تومان</strong></p>
-      {% if order.note %}
-        <p>توضیحات شما: {{ order.note }}</p>
-      {% endif %}
-      <p class="note">لطفاً برای تحویل حضوری به گالری مراجعه کنید.</p>
-
+    {% if order.note %}
+      <p class="order-invoice-note">توضیحات شما: {{ order.note }}</p>
+    {% else %}
+      <p class="order-invoice-note">
+        مبلغ در لحظه ثبت سفارش قفل شده است. لطفاً برای تحویل حضوری به گالری مراجعه کنید.
+      </p>
+    {% endif %}
+    <div class="order-invoice-actions">
       {% if order.can_cancel %}
         <form method="post" action="{% url 'order:cancel_order' order.id %}" onsubmit="return confirm('آیا از لغو این سفارش مطمئن هستید؟');">
           {% csrf_token %}
           <button type="submit" class="btn-ghost">لغو سفارش</button>
         </form>
       {% endif %}
-    </div>
-
-    <p style="margin-top:2rem">
       <a href="{% url 'order:order_list' %}" class="btn-ghost">بازگشت به لیست سفارش‌ها</a>
-    </p>
+    </div>
+    <div class="order-invoice-foot">
+      تهران، زعفرانیه · ۰۲۱−۹۱۰۹۴۵۲۰<br>
+      مه‌نور · درخشش ماندگار
+    </div>
   </div>
 </section>
 {% endblock %}
