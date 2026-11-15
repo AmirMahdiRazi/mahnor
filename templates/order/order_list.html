@@ -1,32 +1,39 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %}سفارش‌های من | مه‌نور{% endblock %}
 
-{% block content %}
-<section class="section">
-  <div class="wrap">
-    <div class="section-head">
-      <p class="kicker">حساب کاربری</p>
-      <h1 class="section-title">سفارش‌های من</h1>
-    </div>
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'order/order.css' %}">
+{% endblock %}
 
-    {% if orders %}
-      <div class="order-list">
-        {% for order in orders %}
-          <article class="order-card">
-            <div>
-              <h3>سفارش #{{ order.id }}</h3>
-              <p>وضعیت: <strong>{{ order.get_status_display }}</strong></p>
-              <p>مبلغ: {{ order.total_amount|floatformat:0 }} تومان</p>
-              <p>تاریخ: {{ order.created_at|date:"Y/m/d H:i" }}</p>
-            </div>
-            <a href="{% url 'order:order_detail' order.id %}" class="btn-ghost">جزئیات</a>
-          </article>
-        {% endfor %}
-      </div>
-    {% else %}
-      <p class="empty-note">هنوز سفارشی ثبت نکرده‌اید.</p>
-    {% endif %}
+{% block content %}
+<section class="order-page">
+  <div class="order-head">
+    <p class="kicker">حساب کاربری</p>
+    <h1 class="section-title">سفارش‌های من</h1>
+    <div class="order-ornament" aria-hidden="true"><span></span></div>
   </div>
+
+  {% if orders %}
+    <div class="order-list">
+      {% for order in orders %}
+        <article class="order-card">
+          <div>
+            <h3>سفارش #{{ order.id }}</h3>
+            <p><span class="order-status">{{ order.get_status_display }}</span></p>
+            <p>مبلغ: {{ order.total_amount|floatformat:0 }} تومان</p>
+            <p>تاریخ: {{ order.created_at|date:"Y/m/d H:i" }}</p>
+          </div>
+          <a href="{% url 'order:order_detail' order.id %}" class="btn-ghost">جزئیات</a>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}
+    <div class="order-empty">
+      <p>هنوز سفارشی ثبت نکرده‌اید.</p>
+      <a href="{% url 'home' %}" class="btn-gold">مشاهده ویترین</a>
+    </div>
+  {% endif %}
 </section>
 {% endblock %}
