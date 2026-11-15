@@ -19,7 +19,6 @@ from django.urls import path, include
 from django.shortcuts import render
 
 from gold.views import latest_gold_price
-from products.views import home
 from django.conf import settings
 from django.conf.urls.static import static
 
@@ -35,11 +34,12 @@ def product_view(request):
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("accounts/", include("accounts.urls")),
-    path("", home, name="home"),
+    path("",include("products.urls")),
     path("about-us/",about_view,name="about-us"),
     path("contact/",contact_view,name="contact"),
     path("product/",product_view,name="product"),
     path("gold/prices/", latest_gold_price, name="gold_prices"),
+    path("order/", include("order.urls")),
 ]
 
 if settings.DEBUG:

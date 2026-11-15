@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}سبد خرید | مه‌نور{% endblock %}
+
+{% block content %}
+<section class="section">
+  <div class="wrap">
+    <div class="section-head">
+      <p class="kicker">سبد خرید</p>
+      <h1 class="section-title">محصولات انتخاب‌شده</h1>
+    </div>
+
+    {% if items %}
+      <div class="cart-list">
+        {% for item in items %}
+          <article class="cart-item">
+            <div class="cart-item-info">
+              <h3>{{ item.product.name }}</h3>
+              <p>{{ item.product.karat }} عیار · {{ item.product.weight }} گرم · کد {{ item.product.code }}</p>
+              <p class="price">{{ item.current_price|floatformat:0 }} تومان</p>
+            </div>
+            <form method="post" action="{% url 'order:remove_from_cart' item.id %}">
+              {% csrf_token %}
+              <button type="submit" class="btn-ghost">حذف</button>
+            </form>
+          </article>
+        {% endfor %}
+      </div>
+
+      <div class="cart-summary">
+        <p class="total">جمع کل: <strong>{{ total|floatformat:0 }} تومان</strong></p>
+        <p class="note">قیمت‌ها لحظه‌ای هستند و در زمان ثبت سفارش قفل می‌شوند.</p>
+
+        <form method="post" action="{% url 'order:create_order' %}">
+          {% csrf_token %}
+          <div class="field">
+            <label for="note">توضیحات (اختیاری)</label>
+            <textarea id="note" name="note" rows="2" placeholder="مثلاً ترجیح تحویل صبح"></textarea>
+          </div>
+          <button type="submit" class="btn-gold">ثبت سفارش و مراجعه حضوری</button>
+        </form>
+
+        <form method="post" action="{% url 'order:clear_cart' %}" style="margin-top:1rem">
+          {% csrf_token %}
+          <button type="submit" class="btn-ghost">خالی کردن سبد</button>
+        </form>
+      </div>
+    {% else %}
+      <p class="empty-note">سبد خرید شما خالی است.</p>
+      <a href="{% url 'home' %}" class="btn-gold">بازگشت به ویترین</a>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

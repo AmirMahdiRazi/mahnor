@@ -50,44 +50,55 @@
     <main>
       <section class="section product-mast" aria-labelledby="product-title">
         <div class="wrap product-layout">
-          {% comment %} <figure class="product-photo">
-            <!-- item.img : اگر ImageField است .url استفاده می‌شود، وگرنه خود مقدار -->
-            <img src="{{ item.img.url|default:item.img }}" alt="{{ item.name }}">
-          </figure> {% endcomment %}
+          <figure class="product-photo">
+            {% if item.image %}
+              <img
+                src="{{ item.image.url }}"
+                alt="{{ item.name }}"
+                width="600"
+                height="800"
+                loading="eager"
+                decoding="async"
+              >
+            {% else %}
+              <img
+                src="{% static 'gallery/img/hero.jpg' %}"
+                alt="{{ item.name }}"
+                width="600"
+                height="800"
+                loading="eager"
+                decoding="async"
+              >
+            {% endif %}
+          </figure>
 
           <div class="product-info">
-            <!-- item.category -->
             {% if item.category %}
-            <p class="kicker">{{ item.category }}</p>
+            <p class="kicker">{{ item.category.name }}</p>
             {% endif %}
-            <!-- item.name -->
             <h1 class="section-title display" id="product-title">{{ item.name }}</h1>
-            <!-- item.detail -->
+            {% if item.detail %}
             <p class="product-detail">{{ item.detail }}</p>
+            {% endif %}
 
             <ul class="spec-list">
-              <!-- item.karat -->
               {% if item.karat %}
               <li class="spec"><span>عیار</span><strong>{{ item.karat }}</strong></li>
               {% endif %}
-              <!-- item.weight -->
               {% if item.weight %}
-              <li class="spec"><span>وزن</span><strong>{{ item.weight }}</strong></li>
+              <li class="spec"><span>وزن</span><strong>{{ item.weight }} گرم</strong></li>
               {% endif %}
-              <!-- item.code -->
               {% if item.code %}
               <li class="spec"><span>کد قطعه</span><strong>{{ item.code }}</strong></li>
               {% endif %}
-              <!-- item.wage -->
               {% if item.wage %}
-              <li class="spec"><span>اجرت</span><strong>{{ item.wage }}</strong></li>
+              <li class="spec"><span>اجرت</span><strong>{{ item.wage|floatformat:0 }} تومان</strong></li>
               {% endif %}
             </ul>
 
             <div class="buy-row">
               <p class="product-price">
-                <!-- item.price -->
-                {{ item.price }}
+                {{ item.price_display|default:item.price }}
                 <small>تومان</small>
               </p>
               <!--

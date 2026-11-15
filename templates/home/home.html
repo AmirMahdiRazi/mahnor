@@ -7,9 +7,10 @@
   <title>مه‌نور | گالری طلا</title>
   <meta name="description" content="گالری طلای مه‌نور — خرید طلا و جواهر با عیار مشخص و قیمت شفاف.">
   <meta name="theme-color" content="#0e0a07">
+  <link rel="preload" as="image" href="{% static 'gallery/img/hero.webp' %}" fetchpriority="high">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@500;600;700&family=Vazirmatn:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@600;700&family=Vazirmatn:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'gallery/css/home.css' %}">
 </head>
 <body>
@@ -53,7 +54,10 @@
     </header>
 
     <section class="hero" id="home">
-      <img class="hero-bg" src="{% static 'gallery/img/hero.jpg' %}" alt="">
+      <picture>
+        <source srcset="{% static 'gallery/img/hero.webp' %}" type="image/webp">
+        <img class="hero-bg" src="{% static 'gallery/img/hero.jpg' %}" alt="" width="1792" height="1008" fetchpriority="high" decoding="async">
+      </picture>
       <div class="hero-shade"></div>
       <div class="hero-panels">
         <aside class="panel panel-login" id="login">
@@ -208,7 +212,8 @@
               {% with cover=category.products.all|first %}
                 {% if cover and cover.image %}
                   <img
-                    src="{{ cover.image.url }}"
+                    src="{{ cover.image_card.url|default:cover.image.url }}"
+                    srcset="{{ cover.get_image_srcset }}"
                     alt="{{ category.name }}"
                     width="600"
                     height="800"
@@ -217,15 +222,18 @@
                     sizes="(max-width: 640px) 50vw, 25vw"
                   >
                 {% else %}
-                  <img
-                    src="{% static 'gallery/img/hero.jpg' %}"
-                    alt="{{ category.name }}"
-                    width="600"
-                    height="800"
-                    loading="lazy"
-                    decoding="async"
-                    sizes="(max-width: 640px) 50vw, 25vw"
-                  >
+                  <picture>
+                    <source srcset="{% static 'gallery/img/hero.webp' %}" type="image/webp">
+                    <img
+                      src="{% static 'gallery/img/hero.jpg' %}"
+                      alt="{{ category.name }}"
+                      width="600"
+                      height="800"
+                      loading="lazy"
+                      decoding="async"
+                      sizes="(max-width: 640px) 50vw, 25vw"
+                    >
+                  </picture>
                 {% endif %}
               {% endwith %}
               <h3 class="collection-title">{{ category.name }}</h3>
@@ -260,45 +268,51 @@
               data-wage="{{ product.wage }}"
               data-karat="{{ product.karat }}"
             >
-              <div class="product-media">
-                {% if product.image %}
-                  <img
-                    src="{{ product.image.url }}"
-                    alt="{{ product.name }}"
-                    width="600"
-                    height="800"
-                    loading="lazy"
-                    decoding="async"
-                    sizes="(max-width: 640px) 100vw, (max-width: 1080px) 50vw, 33vw"
-                  >
-                {% else %}
-                  <img
-                    src="{% static 'gallery/img/hero.jpg' %}"
-                    alt="{{ product.name }}"
-                    width="600"
-                    height="800"
-                    loading="lazy"
-                    decoding="async"
-                    sizes="(max-width: 640px) 100vw, (max-width: 1080px) 50vw, 33vw"
-                  >
-                {% endif %}
-                <button
-                  type="button"
-                  class="heart"
-                  data-id="{{ product.code }}"
-                  aria-pressed="false"
-                  aria-label="افزودن {{ product.name }} به علاقه‌مندی"
-                >
-                  <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
-                    <path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9Z" fill="none" stroke="currentColor" stroke-width="1.5"/>
-                  </svg>
-                </button>
-              </div>
-              <div class="product-body">
-                <h3 class="product-name">{{ product.name }}</h3>
-                <p class="product-meta">{{ product.karat }} عیار · {{ product.weight }} گرم</p>
-                <p class="product-price" data-product-price>—</p>
-              </div>
+              <a href="{% url 'product_detail' product.code %}" class="product-link">
+                <div class="product-media">
+                  {% if product.image %}
+                    <img
+                      src="{{ product.image_card.url|default:product.image.url }}"
+                      srcset="{{ product.get_image_srcset }}"
+                      alt="{{ product.name }}"
+                      width="600"
+                      height="800"
+                      loading="lazy"
+                      decoding="async"
+                      sizes="(max-width: 640px) 100vw, (max-width: 1080px) 50vw, 33vw"
+                    >
+                  {% else %}
+                    <picture>
+                      <source srcset="{% static 'gallery/img/hero.webp' %}" type="image/webp">
+                      <img
+                        src="{% static 'gallery/img/hero.jpg' %}"
+                        alt="{{ product.name }}"
+                        width="600"
+                        height="800"
+                        loading="lazy"
+                        decoding="async"
+                        sizes="(max-width: 640px) 100vw, (max-width: 1080px) 50vw, 33vw"
+                      >
+                    </picture>
+                  {% endif %}
+                </div>
+                <div class="product-body">
+                  <h3 class="product-name">{{ product.name }}</h3>
+                  <p class="product-meta">{{ product.karat }} عیار · {{ product.weight }} گرم</p>
+                  <p class="product-price" data-product-price>—</p>
+                </div>
+              </a>
+              <button
+                type="button"
+                class="heart"
+                data-id="{{ product.code }}"
+                aria-pressed="false"
+                aria-label="افزودن {{ product.name }} به علاقه‌مندی"
+              >
+                <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
+                  <path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9Z" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                </svg>
+              </button>
             </article>
           {% empty %}
             <p class="empty-note">هنوز محصولی ثبت نشده است.</p>
@@ -310,7 +324,10 @@
     <section class="section section-about" id="about">
       <div class="wrap about-grid">
         <div class="about-photo">
-          <img src="{% static 'gallery/img/salon.jpg' %}" alt="سالن گالری مه‌نور با ویترین‌های چوب گردو و نور گرم" loading="lazy" decoding="async">
+          <picture>
+            <source srcset="{% static 'gallery/img/salon.webp' %}" type="image/webp">
+            <img src="{% static 'gallery/img/salon.jpg' %}" alt="گالری مه‌نور" loading="lazy" decoding="async">
+          </picture>
         </div>
         <div class="about-copy">
           <p class="kicker">خانهٔ طلا</p>

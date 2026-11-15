@@ -13,7 +13,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 from pathlib import Path
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
-BASE_DIR = Path(__file__).resolve().parent.parent.parent
+BASE_DIR = Path(__file__).resolve().parent.parent
 
 import os
 from dotenv import load_dotenv
@@ -53,6 +53,7 @@ INSTALLED_APPS = [
     'accounts',
     'products',
     'gold',
+    'order',
 ]
 
 MIDDLEWARE = [

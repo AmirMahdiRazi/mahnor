@@ -30,8 +30,8 @@
      برای عوض کردن عکس‌ها فقط نام فایل را در دو متغیر زیر تغییر دهید.
      فایل‌ها باید در static/gallery/img/ باشند.
   */
-  --bg-collections-products: url("../img/bg-ribbons.jpg");  /* مجموعه‌ها + محصولات */
-  --bg-contact: url("../img/bg-particles.jpg");             /* تماس با ما */
+  --bg-collections-products: url("../img/bg-ribbons.webp");  /* مجموعه‌ها + محصولات */
+  --bg-contact: url("../img/bg-particles.webp");             /* تماس با ما */
   --section-bg-opacity: 0.28;   /* شفافیت پس‌زمینه مجموعه‌ها و محصولات (0 تا 1) */
   --contact-bg-opacity: 0.32;   /* شفافیت پس‌زمینه تماس با ما (0 تا 1) */
 
@@ -734,7 +734,6 @@ body {
   inset: 0;
   z-index: -1;
   background: var(--bg-collections-products) center / cover no-repeat;
-  background-attachment: fixed;
   background-size: cover;
   background-position: center;
   opacity: var(--section-bg-opacity);
@@ -756,7 +755,7 @@ body {
   z-index: -1;
   background:
     radial-gradient(ellipse 90% 70% at 20% 50%, rgba(212, 179, 106, 0.12), transparent 60%),
-    url("../img/salon.jpg") center / cover no-repeat;
+    url("../img/salon.webp") center / cover no-repeat;
   opacity: 0.18;
   pointer-events: none;
 }
@@ -775,8 +774,7 @@ body {
   inset: 0;
   z-index: -1;
   background: var(--bg-contact) center / cover no-repeat;
-  background-attachment: fixed;
-  background-size: cover; 
+  background-size: cover;
   background-position: center;
   opacity: var(--contact-bg-opacity);
   pointer-events: none;
@@ -1320,5 +1318,14 @@ body {
   .collection-card:hover img,
   .product:hover .product-media img {
     transform: none;
+  }
+}
+
+/* Fixed backgrounds only on desktop for better mobile performance */
+@media (min-width: 768px) {
+  .section-collections::before,
+  .section-products::before,
+  .section-contact::before {
+    background-attachment: fixed;
   }
 }
