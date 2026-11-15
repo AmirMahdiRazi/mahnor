@@ -34,6 +34,27 @@ class Cart(models.Model):
     def items_count(self):
         return self.items.count()
 
+    @property
+    def total_weight(self):
+        """وزن کل قطعات سبد (گرم)."""
+        total = Decimal("0")
+        for item in self.items.select_related("product"):
+            w = item.product.weight
+            if not isinstance(w, Decimal):
+                w = Decimal(str(w))
+            total += w * item.quantity
+        return total
+
+    @property
+    def total_wage(self):
+        """جمع اجرت ساخت آیتم‌های سبد."""
+        return sum(int(item.product.wage) * item.quantity for item in self.items.select_related("product"))
+
+    @property
+    def total_gold_value(self):
+        """ارزش طلا (قیمت کل منهای اجرت)."""
+        return max(0, int(self.total_price) - int(self.total_wage))
+
 
 class CartItem(models.Model):
     """
@@ -115,6 +136,22 @@ class Order(models.Model):
     @property
     def can_cancel(self):
         return self.status == self.STATUS_PENDING
+
+    @property
+    def total_weight(self):
+        total = Decimal("0")
+        for item in self.items.all():
+            w = item.weight if isinstance(item.weight, Decimal) else Decimal(str(item.weight))
+            total += w * item.quantity
+        return total
+
+    @property
+    def total_wage(self):
+        return sum(int(item.wage) * item.quantity for item in self.items.all())
+
+    @property
+    def total_gold_value(self):
+        return max(0, int(self.total_amount) - int(self.total_wage))
 
 
 class OrderItem(models.Model):
