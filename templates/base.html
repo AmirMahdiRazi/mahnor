@@ -1,0 +1,94 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}مه‌نور{% endblock %}</title>
+  <meta name="theme-color" content="#0e0a07">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@500;600;700&family=Vazirmatn:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'gallery/css/home.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="account">
+          {% if user.is_authenticated %}
+            <span class="account-user-name">{{ user.first_name|default:user.mobile }}</span>
+            <a class="account-link" href="{% url 'order:cart' %}">سبد خرید</a>
+            <span class="account-sep" aria-hidden="true">|</span>
+            <a class="account-link" href="{% url 'order:order_list' %}">سفارش‌ها</a>
+          {% else %}
+            <a class="account-link" href="{% url 'account' %}">
+              <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><circle cx="12" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 19.5c1.2-3 3.4-4.5 6.5-4.5s5.3 1.5 6.5 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              <span>ورود / ثبت‌نام</span>
+            </a>
+          {% endif %}
+        </div>
+        <a class="brand" href="/">
+          <span class="brand-diamond" aria-hidden="true"></span>
+          <span class="brand-letter">M</span>
+          <span class="brand-en">MAHNOR</span>
+          <span class="brand-fa">مه‌نور</span>
+        </a>
+        <div class="nav-wrap">
+          <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="site-nav">
+            <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <span class="visually-hidden">باز کردن فهرست</span>
+          </button>
+          <nav id="site-nav" class="nav" aria-label="اصلی">
+            <a class="nav-link" href="/">خانه</a>
+            <a class="nav-link" href="/#products">محصولات</a>
+            <a class="nav-link" href="/#prices">قیمت طلا</a>
+            <a class="nav-link" href="/about-us/">درباره ما</a>
+            <a class="nav-link" href="/contact/">تماس با ما</a>
+          </nav>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      {% if messages %}
+        <div class="wrap" style="padding-top: 1.5rem;">
+          {% for message in messages %}
+            <p class="{% if message.tags %}message-{{ message.tags }}{% endif %}" style="margin-bottom: 0.5rem;">{{ message }}</p>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+      {% block content %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="/">
+            <span class="brand-diamond" aria-hidden="true"></span>
+            <span class="brand-letter">M</span>
+            <span class="brand-en">MAHNOR</span>
+            <span class="brand-fa">مه‌نور</span>
+          </a>
+          <p>گالری طلای ۱۸ عیار. هر قطعه با وزن، عیار و فاکتور مشخص.</p>
+        </div>
+        <nav class="footer-links" aria-label="پاورقی">
+          <a href="/#products">محصولات</a>
+          <a href="/#prices">قیمت طلا</a>
+          <a href="/about-us/">درباره ما</a>
+          <a href="/contact/">تماس با ما</a>
+        </nav>
+        <div class="footer-links">
+          <p>تهران، زعفرانیه</p>
+          <p>۰۲۱−۹۱۰۹۴۵۲۰</p>
+        </div>
+      </div>
+      <p class="legal">© ۱۴۰۵ گالری طلای مه‌نور. همه حقوق محفوظ است.</p>
+    </footer>
+  </div>
+  <script src="{% static 'gallery/js/home.js' %}" defer></script>
+  {% block extra_js %}{% endblock %}
+</body>
+</html>
