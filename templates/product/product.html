@@ -101,16 +101,7 @@
                 {{ item.price_display|default:item.price }}
                 <small>تومان</small>
               </p>
-              <!--
-                افزودن به سبد.
-                action این فرم را به آدرس ویوی خودت عوض کن.
-                با زدن دکمه، به همان آدرس POST می‌شود:
-                item_id = item.id
-                item_code = item.code
-                quantity = 1
-                توکن csrf داخل فرم هست.
-              -->
-              <form id="add-to-cart" class="product-buy" method="post" action="">
+              <form id="add-to-cart" class="product-buy" method="post" action="{% url 'order:add_to_cart' %}">
                 {% csrf_token %}
                 <input type="hidden" name="item_id" value="{{ item.id }}">
                 <input type="hidden" name="item_code" value="{{ item.code }}">
