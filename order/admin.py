@@ -17,6 +17,7 @@ class CartAdmin(admin.ModelAdmin):
 
     def items_count(self, obj):
         return obj.items.count()
+
     items_count.short_description = "تعداد آیتم"
 
 
@@ -42,11 +43,22 @@ class OrderAdmin(admin.ModelAdmin):
         "id",
         "user",
         "status",
+        "pickup_code",
         "total_amount",
         "created_at",
+        "delivered_at",
     )
     list_filter = ("status", "created_at")
-    search_fields = ("user__mobile", "id")
-    readonly_fields = ("created_at", "updated_at", "total_amount")
+    search_fields = ("user__mobile", "user__first_name", "user__last_name", "id", "pickup_code")
+    readonly_fields = (
+        "created_at",
+        "updated_at",
+        "total_amount",
+        "pickup_code",
+        "pickup_code_attempts",
+        "pickup_code_locked_until",
+        "delivered_at",
+        "delivered_by",
+    )
     inlines = [OrderItemInline]
-    list_editable = ("status",)
+    # وضعیت را از پنل staff تغییر دهید تا کد تحویل درست صادر شود
