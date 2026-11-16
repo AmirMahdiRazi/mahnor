@@ -1,0 +1,251 @@
+/* Staff order panel — clean, not crowded */
+
+.staff-page {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 28px 20px 64px;
+}
+
+.staff-page h1 {
+  font-family: var(--display);
+  font-size: clamp(1.6rem, 2.5vw, 2rem);
+  margin: 0 0 6px;
+}
+
+.staff-page .staff-sub {
+  color: var(--sand);
+  font-size: 0.9rem;
+  margin-bottom: 22px;
+}
+
+.staff-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.staff-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.staff-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  color: var(--sand);
+  font-size: 0.88rem;
+  background: transparent;
+  text-decoration: none;
+}
+
+.staff-tab.is-active {
+  background: rgba(212, 179, 106, 0.14);
+  border-color: var(--gold);
+  color: var(--gold-2);
+}
+
+.staff-tab .count {
+  font-size: 0.78rem;
+  opacity: 0.85;
+}
+
+.staff-search {
+  flex: 1;
+  min-width: 200px;
+  display: flex;
+  gap: 8px;
+}
+
+.staff-search input {
+  flex: 1;
+  min-height: 42px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--cream);
+  font-family: inherit;
+}
+
+.staff-search button {
+  min-height: 42px;
+  padding: 0 16px;
+  border-radius: 12px;
+  border: 1px solid var(--line-strong);
+  background: transparent;
+  color: var(--cream);
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.staff-table-wrap {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  overflow: hidden;
+  background: rgba(22, 17, 13, 0.9);
+}
+
+.staff-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.9rem;
+}
+
+.staff-table th,
+.staff-table td {
+  padding: 12px 14px;
+  text-align: right;
+  border-bottom: 1px solid rgba(212, 179, 106, 0.12);
+}
+
+.staff-table th {
+  color: var(--sand);
+  font-weight: 500;
+  font-size: 0.8rem;
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.staff-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.staff-table a {
+  color: var(--gold-2);
+  text-decoration: none;
+}
+
+.staff-table a:hover {
+  text-decoration: underline;
+}
+
+.staff-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  background: rgba(212, 179, 106, 0.12);
+  color: var(--gold-2);
+}
+
+.staff-badge.is-pending {
+  background: rgba(203, 185, 154, 0.12);
+  color: var(--sand);
+}
+
+.staff-badge.is-delivered {
+  background: rgba(120, 160, 120, 0.15);
+  color: #b8d4b0;
+}
+
+.staff-badge.is-cancelled {
+  background: rgba(160, 80, 80, 0.15);
+  color: #e0a0a0;
+}
+
+.staff-empty {
+  padding: 36px 16px;
+  text-align: center;
+  color: var(--sand);
+}
+
+.staff-detail-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: 1fr 1fr;
+}
+
+@media (max-width: 720px) {
+  .staff-detail-grid {
+    grid-template-columns: 1fr;
+  }
+  .staff-table th:nth-child(4),
+  .staff-table td:nth-child(4) {
+    display: none;
+  }
+}
+
+.staff-card {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 18px 16px;
+  background: rgba(22, 17, 13, 0.9);
+}
+
+.staff-card h2 {
+  font-family: var(--display);
+  font-size: 1.15rem;
+  margin: 0 0 12px;
+}
+
+.staff-card dl {
+  margin: 0;
+}
+
+.staff-card dt {
+  color: var(--sand);
+  font-size: 0.8rem;
+  margin-top: 10px;
+}
+
+.staff-card dd {
+  margin: 2px 0 0;
+  color: var(--cream);
+}
+
+.staff-items {
+  margin-top: 16px;
+}
+
+.staff-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid rgba(212, 179, 106, 0.12);
+  font-size: 0.9rem;
+}
+
+.staff-item:last-child {
+  border-bottom: 0;
+}
+
+.staff-actions {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.staff-actions form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.staff-actions input[type="text"] {
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--cream);
+  font-family: inherit;
+  letter-spacing: 0.15em;
+  width: 140px;
+  text-align: center;
+}
+
+.staff-back {
+  display: inline-block;
+  margin-bottom: 16px;
+  color: var(--sand);
+  font-size: 0.9rem;
+}
