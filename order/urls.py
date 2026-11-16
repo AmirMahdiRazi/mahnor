@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views
+from . import staff_views, views
 
 app_name = "order"
 
@@ -12,7 +12,14 @@ urlpatterns = [
     path("cart/clear/", views.clear_cart, name="clear_cart"),
     path("cart/checkout/", views.create_order, name="create_order"),
 
-    # سفارش‌ها
+    # پنل ادمین گالری (staff)
+    path("staff/", staff_views.staff_order_list, name="staff_order_list"),
+    path("staff/<int:order_id>/", staff_views.staff_order_detail, name="staff_order_detail"),
+    path("staff/<int:order_id>/confirm/", staff_views.staff_confirm_order, name="staff_confirm_order"),
+    path("staff/<int:order_id>/deliver/", staff_views.staff_deliver_order, name="staff_deliver_order"),
+    path("staff/<int:order_id>/cancel/", staff_views.staff_cancel_order, name="staff_cancel_order"),
+
+    # سفارش‌های کاربر
     path("", views.order_list, name="order_list"),
     path("<int:order_id>/", views.order_detail, name="order_detail"),
     path("<int:order_id>/cancel/", views.cancel_order, name="cancel_order"),
