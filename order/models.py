@@ -1,3 +1,4 @@
+from datetime import timedelta
 from decimal import Decimal
 import secrets
 
@@ -256,7 +257,7 @@ class Order(models.Model):
 
         self.pickup_code_attempts += 1
         if self.pickup_code_attempts >= self.MAX_PICKUP_ATTEMPTS:
-            self.pickup_code_locked_until = timezone.now() + timezone.timedelta(
+            self.pickup_code_locked_until = timezone.now() + timedelta(
                 minutes=self.PICKUP_LOCK_MINUTES
             )
             self.pickup_code_attempts = 0
