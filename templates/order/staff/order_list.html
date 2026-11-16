@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}پنل سفارش‌ها | مه‌نور{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'order/order.css' %}">
+<link rel="stylesheet" href="{% static 'order/staff.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="staff-page">
+  <h1>سفارش‌های گالری</h1>
+  <p class="staff-sub">جستجو با کد تحویل، شماره سفارش، موبایل یا نام</p>
+
+  <div class="staff-toolbar">
+    <div class="staff-tabs">
+      <a class="staff-tab {% if tab == 'active' %}is-active{% endif %}" href="{% url 'order:staff_order_list' %}?tab=active{% if q %}&q={{ q }}{% endif %}">
+        فعال
+        <span class="count">({{ counts.active }})</span>
+      </a>
+      <a class="staff-tab {% if tab == 'delivered' %}is-active{% endif %}" href="{% url 'order:staff_order_list' %}?tab=delivered{% if q %}&q={{ q }}{% endif %}">
+        تحویل‌شده
+        <span class="count">({{ counts.delivered }})</span>
+      </a>
+      <a class="staff-tab {% if tab == 'cancelled' %}is-active{% endif %}" href="{% url 'order:staff_order_list' %}?tab=cancelled{% if q %}&q={{ q }}{% endif %}">
+        لغو شده
+        <span class="count">({{ counts.cancelled }})</span>
+      </a>
+    </div>
+
+    <form class="staff-search" method="get" action="{% url 'order:staff_order_list' %}">
+      <input type="hidden" name="tab" value="{{ tab }}">
+      <input type="text" name="q" value="{{ q }}" placeholder="کد تحویل / موبایل / شماره…" inputmode="text" autocomplete="off">
+      <button type="submit">جستجو</button>
+    </form>
+  </div>
+
+  {% if orders %}
+    <div class="staff-table-wrap">
+      <table class="staff-table">
+        <thead>
+          <tr>
+            <th>شماره</th>
+            <th>مشتری</th>
+            <th>مبلغ</th>
+            <th>تاریخ</th>
+            <th>وضعیت</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for order in orders %}
+            <tr>
+              <td>#{{ order.id }}</td>
+              <td>
+                {{ order.user.first_name }} {{ order.user.last_name }}
+                <br>
+                <span style="color: var(--sand); font-size: 0.82rem;">{{ order.user.mobile }}</span>
+              </td>
+              <td>{{ order.total_amount|floatformat:0 }} ت</td>
+              <td>{{ order.created_at|date:"Y/m/d H:i" }}</td>
+              <td>
+                <span class="staff-badge {% if order.status == 'pending' %}is-pending{% elif order.status == 'delivered' %}is-delivered{% elif order.status == 'cancelled' %}is-cancelled{% endif %}">
+                  {{ order.get_status_display }}
+                </span>
+              </td>
+              <td><a href="{% url 'order:staff_order_detail' order.id %}">جزئیات</a></td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="staff-empty">سفارشی در این بخش پیدا نشد.</div>
+  {% endif %}
+</section>
+{% endblock %}
