@@ -1,4 +1,5 @@
 from decimal import Decimal
+import secrets
 
 from django.conf import settings
 from django.db import models
@@ -90,20 +91,40 @@ class CartItem(models.Model):
         return self.product.price * self.quantity
 
 
+def generate_unique_pickup_code():
+    """کد ۶ رقمی یکتا و رندوم — مستقل از شماره سفارش."""
+    for _ in range(80):
+        code = f"{secrets.randbelow(1_000_000):06d}"
+        if not Order.objects.filter(pickup_code=code).exists():
+            return code
+    raise RuntimeError("نتوانستیم کد تحویل یکتا بسازیم.")
+
+
 class Order(models.Model):
     """
     سفارش ثبت‌شده.
     قیمت‌ها در لحظه ثبت سفارش قفل می‌شوند.
+
+    وضعیت‌ها:
+    - pending: ثبت شده، هنوز پرداخت/تأیید نشده
+    - confirmed: پرداخت شده، منتظر تحویل حضوری (کد تحویل دارد)
+    - delivered: تحویل داده شده و تمام
+    - cancelled: لغو شده
     """
     STATUS_PENDING = "pending"
     STATUS_CONFIRMED = "confirmed"
+    STATUS_DELIVERED = "delivered"
     STATUS_CANCELLED = "cancelled"
 
     STATUS_CHOICES = [
         (STATUS_PENDING, "در انتظار"),
         (STATUS_CONFIRMED, "تأیید شده"),
+        (STATUS_DELIVERED, "تحویل‌داده‌شده"),
         (STATUS_CANCELLED, "لغو شده"),
     ]
+
+    MAX_PICKUP_ATTEMPTS = 5
+    PICKUP_LOCK_MINUTES = 15
 
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
@@ -122,6 +143,37 @@ class Order(models.Model):
         help_text="قیمت قفل‌شده در لحظه ثبت سفارش",
     )
     note = models.TextField("توضیحات کاربر", blank=True)
+
+    # کد تحویل ۶ رقمی — با شماره سفارش فرق دارد
+    pickup_code = models.CharField(
+        "کد تحویل",
+        max_length=6,
+        unique=True,
+        null=True,
+        blank=True,
+        db_index=True,
+        help_text="کد ۶ رقمی یکتا برای تحویل حضوری",
+    )
+    pickup_code_attempts = models.PositiveSmallIntegerField(
+        "تلاش‌های ناموفق کد",
+        default=0,
+    )
+    pickup_code_locked_until = models.DateTimeField(
+        "قفل ورود کد تا",
+        null=True,
+        blank=True,
+    )
+
+    delivered_at = models.DateTimeField("زمان تحویل", null=True, blank=True)
+    delivered_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="delivered_orders",
+        verbose_name="تحویل‌دهنده",
+    )
+
     created_at = models.DateTimeField("تاریخ ثبت", auto_now_add=True)
     updated_at = models.DateTimeField("آخرین تغییر", auto_now=True)
 
@@ -138,6 +190,12 @@ class Order(models.Model):
         return self.status == self.STATUS_PENDING
 
     @property
+    def is_pickup_locked(self):
+        if self.pickup_code_locked_until and self.pickup_code_locked_until > timezone.now():
+            return True
+        return False
+
+    @property
     def total_weight(self):
         total = Decimal("0")
         for item in self.items.all():
@@ -152,6 +210,76 @@ class Order(models.Model):
     @property
     def total_gold_value(self):
         return max(0, int(self.total_amount) - int(self.total_wage))
+
+    def mark_confirmed(self, save=True):
+        """
+        پس از تأیید بانک / ادمین:
+        وضعیت تأیید شده + صدور کد تحویل (اگر هنوز نباشد).
+        """
+        self.status = self.STATUS_CONFIRMED
+        if not self.pickup_code:
+            self.pickup_code = generate_unique_pickup_code()
+        self.pickup_code_attempts = 0
+        self.pickup_code_locked_until = None
+        if save:
+            self.save(
+                update_fields=[
+                    "status",
+                    "pickup_code",
+                    "pickup_code_attempts",
+                    "pickup_code_locked_until",
+                    "updated_at",
+                ]
+            )
+        return self.pickup_code
+
+    def verify_pickup_code(self, code: str) -> tuple[bool, str]:
+        """
+        بررسی کد تحویل.
+        برمی‌گرداند: (موفق؟, پیام)
+        """
+        if self.status != self.STATUS_CONFIRMED:
+            return False, "این سفارش در وضعیت تحویل حضوری نیست."
+
+        if self.is_pickup_locked:
+            return False, "ورود کد موقتاً قفل شده است. کمی بعد دوباره تلاش کنید."
+
+        entered = (code or "").strip()
+        if not entered.isdigit() or len(entered) != 6:
+            return False, "کد تحویل باید ۶ رقم باشد."
+
+        if entered == self.pickup_code:
+            self.pickup_code_attempts = 0
+            self.pickup_code_locked_until = None
+            self.save(update_fields=["pickup_code_attempts", "pickup_code_locked_until", "updated_at"])
+            return True, "کد صحیح است."
+
+        self.pickup_code_attempts += 1
+        if self.pickup_code_attempts >= self.MAX_PICKUP_ATTEMPTS:
+            self.pickup_code_locked_until = timezone.now() + timezone.timedelta(
+                minutes=self.PICKUP_LOCK_MINUTES
+            )
+            self.pickup_code_attempts = 0
+            self.save(
+                update_fields=["pickup_code_attempts", "pickup_code_locked_until", "updated_at"]
+            )
+            return False, f"کد نادرست بود. ورود کد برای {self.PICKUP_LOCK_MINUTES} دقیقه قفل شد."
+
+        remaining = self.MAX_PICKUP_ATTEMPTS - self.pickup_code_attempts
+        self.save(update_fields=["pickup_code_attempts", "updated_at"])
+        return False, f"کد نادرست است. {remaining} تلاش باقی مانده."
+
+    def mark_delivered(self, staff_user, save=True):
+        """ثبت تحویل — فقط وقتی وضعیت تأیید شده باشد."""
+        if self.status != self.STATUS_CONFIRMED:
+            raise ValueError("فقط سفارش تأییدشده قابل تحویل است.")
+        self.status = self.STATUS_DELIVERED
+        self.delivered_at = timezone.now()
+        self.delivered_by = staff_user
+        if save:
+            self.save(
+                update_fields=["status", "delivered_at", "delivered_by", "updated_at"]
+            )
 
 
 class OrderItem(models.Model):
