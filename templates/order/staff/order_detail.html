@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}سفارش #{{ order.id }} | پنل گالری{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'order/order.css' %}">
+<link rel="stylesheet" href="{% static 'order/staff.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="staff-page">
+  <a class="staff-back" href="{% url 'order:staff_order_list' %}">← بازگشت به لیست</a>
+
+  <h1>سفارش #{{ order.id }}</h1>
+  <p class="staff-sub">
+    <span class="staff-badge {% if order.status == 'pending' %}is-pending{% elif order.status == 'delivered' %}is-delivered{% elif order.status == 'cancelled' %}is-cancelled{% endif %}">
+      {{ order.get_status_display }}
+    </span>
+    · {{ order.created_at|date:"Y/m/d H:i" }}
+  </p>
+
+  <div class="staff-detail-grid">
+    <div class="staff-card">
+      <h2>هویت سفارش‌دهنده</h2>
+      <dl>
+        <dt>نام</dt>
+        <dd>{{ order.user.first_name|default:"—" }} {{ order.user.last_name|default:"" }}</dd>
+        <dt>موبایل</dt>
+        <dd>{{ order.user.mobile }}</dd>
+        <dt>مبلغ کل</dt>
+        <dd>{{ order.total_amount|floatformat:0 }} تومان</dd>
+        <dt>وزن کل</dt>
+        <dd>{{ order.total_weight }} گرم</dd>
+        {% if order.note %}
+          <dt>توضیحات مشتری</dt>
+          <dd>{{ order.note }}</dd>
+        {% endif %}
+        {% if order.delivered_at %}
+          <dt>زمان تحویل</dt>
+          <dd>{{ order.delivered_at|date:"Y/m/d H:i" }}</dd>
+          <dt>تحویل‌دهنده</dt>
+          <dd>{{ order.delivered_by.mobile|default:order.delivered_by }}</dd>
+        {% endif %}
+      </dl>
+    </div>
+
+    <div class="staff-card">
+      <h2>اقلام سفارش</h2>
+      <div class="staff-items">
+        {% for item in order.items.all %}
+          <div class="staff-item">
+            <div>
+              <strong>{{ item.product_name }}</strong><br>
+              <span style="color: var(--sand); font-size: 0.82rem;">
+                {{ item.karat }} عیار · {{ item.weight }} گرم · {{ item.product_code }}
+              </span>
+            </div>
+            <div>{{ item.total_price|floatformat:0 }} ت</div>
+          </div>
+        {% empty %}
+          <p style="color: var(--sand);">آیتمی ثبت نشده.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="staff-actions staff-card" style="margin-top: 16px;">
+    {% if order.status == 'pending' %}
+      <p style="color: var(--sand); margin: 0 0 8px; font-size: 0.9rem;">
+        پس از تأیید پرداخت، سفارش تأیید می‌شود و کد تحویل برای مشتری صادر می‌گردد.
+      </p>
+      <form method="post" action="{% url 'order:staff_confirm_order' order.id %}">
+        {% csrf_token %}
+        <button type="submit" class="btn-gold" style="width: auto; min-width: 200px;">تأیید سفارش و صدور کد</button>
+      </form>
+      <form method="post" action="{% url 'order:staff_cancel_order' order.id %}" onsubmit="return confirm('لغو این سفارش؟');">
+        {% csrf_token %}
+        <button type="submit" class="btn-ghost" style="width: auto; min-width: 140px;">لغو سفارش</button>
+      </form>
+
+    {% elif order.status == 'confirmed' %}
+      <p style="color: var(--sand); margin: 0 0 8px; font-size: 0.9rem;">
+        کد ۶ رقمی را که مشتری می‌گوید وارد کنید. در صورت صحت، تحویل ثبت می‌شود.
+        {% if order.is_pickup_locked %}
+          <br><strong style="color: var(--gold-2);">ورود کد فعلاً قفل است.</strong>
+        {% endif %}
+      </p>
+      <form method="post" action="{% url 'order:staff_deliver_order' order.id %}">
+        {% csrf_token %}
+        <input
+          type="text"
+          name="pickup_code"
+          maxlength="6"
+          inputmode="numeric"
+          pattern="[0-9]{6}"
+          placeholder="------"
+          autocomplete="one-time-code"
+          {% if order.is_pickup_locked %}disabled{% endif %}
+          required
+        >
+        <button type="submit" class="btn-gold" style="width: auto; min-width: 160px;" {% if order.is_pickup_locked %}disabled{% endif %}>
+          تأیید کد و تحویل
+        </button>
+      </form>
+      <form method="post" action="{% url 'order:staff_cancel_order' order.id %}" onsubmit="return confirm('لغو این سفارش؟');">
+        {% csrf_token %}
+        <button type="submit" class="btn-ghost" style="width: auto; min-width: 140px;">لغو سفارش</button>
+      </form>
+
+    {% elif order.status == 'delivered' %}
+      <p style="color: var(--sand); margin: 0;">این سفارش تحویل داده شده و بسته است.</p>
+
+    {% else %}
+      <p style="color: var(--sand); margin: 0;">این سفارش لغو شده است.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
