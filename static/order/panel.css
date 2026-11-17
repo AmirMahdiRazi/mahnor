@@ -1,9 +1,37 @@
 /* User account panel — sidebar layout */
 
 .panel-page {
+  position: relative;
+  isolation: isolate;
   max-width: 1000px;
   margin: 0 auto;
   padding: 28px 20px 64px;
+}
+
+/* پس‌زمینه ساده ribbons */
+.panel-page::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: 0;
+  background: url("../gallery/img/bg-ribbons.webp") center / cover no-repeat;
+  opacity: 0.18;
+  pointer-events: none;
+}
+
+/* پوشش تیره ملایم روی عکس تا خوانایی حفظ شود */
+.panel-page::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    180deg,
+    rgba(14, 10, 7, 0.72) 0%,
+    rgba(14, 10, 7, 0.82) 100%
+  );
+  pointer-events: none;
 }
 
 .panel-layout {
