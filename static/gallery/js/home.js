@@ -297,7 +297,10 @@
   }
 
   function loadPrices() {
-    fetch(priceUrl, { headers: { Accept: "application/json" } })
+    fetch(priceUrl, {
+      headers: { Accept: "application/json" },
+      cache: "no-store",
+    })
       .then(function (response) {
         return response.json().then(function (body) {
           return { ok: response.ok, status: response.status, body: body };
