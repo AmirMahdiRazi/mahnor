@@ -46,6 +46,9 @@ def resolve_product(*, product_id=None, product_code=None) -> Product | None:
 
 
 def add_product_to_cart(cart: Cart, product: Product) -> tuple[CartItem, bool]:
+    if not product.price_is_available:
+        raise OrderError("سامانه قیمت طلا در دسترس نیست؛ فعلاً نمی‌توان به سبد اضافه کرد.")
+
     item, created = CartItem.objects.get_or_create(
         cart=cart,
         product=product,
@@ -66,6 +69,12 @@ def _build_order_lines(cart_items) -> tuple[list[dict], list[str]]:
             continue
 
         unit_price = product.price
+        gold_per_gram = product._gold_price_per_gram()
+        if unit_price is None or gold_per_gram is None:
+            raise OrderError(
+                "سامانه قیمت طلا در دسترس نیست؛ ثبت سفارش ممکن نیست. کمی بعد دوباره تلاش کنید."
+            )
+
         line_total = unit_price * cart_item.quantity
         lines.append(
             {
@@ -75,7 +84,7 @@ def _build_order_lines(cart_items) -> tuple[list[dict], list[str]]:
                 "weight": product.weight,
                 "karat": product.karat,
                 "wage": product.wage,
-                "gold_price_per_gram": product._gold_price_per_gram(),
+                "gold_price_per_gram": gold_per_gram,
                 "unit_price": unit_price,
                 "quantity": cart_item.quantity,
                 "total_price": line_total,
