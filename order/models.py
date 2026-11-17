@@ -9,9 +9,6 @@ from django.utils import timezone
 
 
 class Cart(models.Model):
-    """
-    سبد خرید هر کاربر (فقط کاربران لاگین‌شده).
-    """
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
@@ -30,7 +27,13 @@ class Cart(models.Model):
 
     @property
     def total_price(self):
-        return sum(item.current_price for item in self.items.select_related("product"))
+        total = 0
+        for item in self.items.select_related("product"):
+            price = item.current_price
+            if price is None:
+                return None
+            total += price
+        return total
 
     @property
     def items_count(self):
@@ -52,6 +55,8 @@ class Cart(models.Model):
 
     @property
     def total_gold_value(self):
+        if self.total_price is None:
+            return None cont
         return max(0, int(self.total_price) - int(self.total_wage))
 
 
@@ -81,17 +86,17 @@ class CartItem(models.Model):
 
     @property
     def current_price(self):
-        return self.product.price * self.quantity
+        unit = self.product.price
+        if unit is None:
+            return None
+        return unit * self.quantity
 
 
-# طول فعلی کد پیگیری — برای ۱۰ رقمی فقط این عدد را عوض کنید
 TRACKING_CODE_LENGTH = 3
-# ظرفیت فیلد دیتابیس (آینده تا ۱۰ رقم)
 TRACKING_CODE_MAX_LENGTH = 10
 
 
 def generate_unique_tracking_code(length: int = TRACKING_CODE_LENGTH) -> str:
-    """کد پیگیری یکتا — فعلاً ۳ رقم؛ با تغییر TRACKING_CODE_LENGTH قابل افزایش."""
     if length < 1 or length > TRACKING_CODE_MAX_LENGTH:
         raise ValueError("طول کد پیگیری نامعتبر است.")
     modulus = 10 ** length
@@ -103,7 +108,6 @@ def generate_unique_tracking_code(length: int = TRACKING_CODE_LENGTH) -> str:
 
 
 def generate_unique_pickup_code():
-    """کد ۶ رقمی یکتا برای تحویل حضوری — مستقل از کد پیگیری."""
     for _ in range(80):
         code = f"{secrets.randbelow(1_000_000):06d}"
         if not Order.objects.filter(pickup_code=code).exists():
@@ -145,7 +149,6 @@ class Order(models.Model):
     )
     note = models.TextField("توضیحات کاربر", blank=True)
 
-    # کد پیگیری برای پیدا کردن سفارش توسط ادمین (جدا از کد تحویل)
     tracking_code = models.CharField(
         "کد پیگیری",
         max_length=TRACKING_CODE_MAX_LENGTH,
