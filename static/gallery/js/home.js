@@ -199,6 +199,7 @@
 
   var priceUrl = "/gold/prices/";
   var PRICE_ERROR = "سامانه قیمت طلا دچار مشکل شده است.";
+  var PRODUCT_PRICE_UNKNOWN = "نامشخص";
 
   function formatToman(value) {
     return new Intl.NumberFormat("fa-IR").format(value);
@@ -253,6 +254,12 @@
     });
   }
 
+  function clearProductPrices() {
+    document.querySelectorAll("[data-product-price]").forEach(function (node) {
+      node.textContent = PRODUCT_PRICE_UNKNOWN;
+    });
+  }
+
   function showPriceError(message) {
     var msg = message || PRICE_ERROR;
     ["gold_18", "coin_emami", "coin_azadi"].forEach(function (key) {
@@ -260,6 +267,7 @@
       if (valueNode) valueNode.textContent = "—";
       paintChange(document.querySelector('[data-change="' + key + '"]'), null);
     });
+    clearProductPrices();
     var updated = document.getElementById("price-updated");
     if (updated) {
       updated.textContent = msg;
