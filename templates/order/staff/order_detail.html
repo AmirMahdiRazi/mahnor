@@ -18,12 +18,17 @@
       {{ order.get_status_display }}
     </span>
     · {{ order.created_at|date:"Y/m/d H:i" }}
+    {% if order.tracking_code %}
+      · پیگیری <strong style="color: var(--gold-2); letter-spacing: 0.15em;">{{ order.tracking_code }}</strong>
+    {% endif %}
   </p>
 
   <div class="staff-detail-grid">
     <div class="staff-card">
       <h2>هویت سفارش‌دهنده</h2>
       <dl>
+        <dt>کد پیگیری</dt>
+        <dd style="letter-spacing: 0.15em; color: var(--gold-2);">{{ order.tracking_code|default:"—" }}</dd>
         <dt>نام</dt>
         <dd>{{ order.user.first_name|default:"—" }} {{ order.user.last_name|default:"" }}</dd>
         <dt>موبایل</dt>
@@ -81,7 +86,7 @@
 
     {% elif order.status == 'confirmed' %}
       <p style="color: var(--sand); margin: 0 0 8px; font-size: 0.9rem;">
-        کد ۶ رقمی را که مشتری می‌گوید وارد کنید. در صورت صحت، تحویل ثبت می‌شود.
+        کد ۶ رقمی تحویل را که مشتری می‌گوید وارد کنید. در صورت صحت، تحویل ثبت می‌شود.
         {% if order.is_pickup_locked %}
           <br><strong style="color: var(--gold-2);">ورود کد فعلاً قفل است.</strong>
         {% endif %}
