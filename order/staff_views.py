@@ -1,10 +1,10 @@
 from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
-from django.db.models import Case, Count, IntegerField, Q, Value, When
+from django.db.models import Case, Count, IntegerField, Prefetch, Q, Value, When
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from .models import Order
+from .models import Order, OrderStatusLog
 from .services import (
     InvalidOrderStateError,
     OrderError,
@@ -15,7 +15,13 @@ from .services import (
 
 
 def _base_queryset():
-    return Order.objects.select_related("user", "delivered_by").prefetch_related("items")
+    return Order.objects.select_related("user", "delivered_by").prefetch_related(
+        "items",
+        Prefetch(
+            "status_logs",
+            queryset=OrderStatusLog.objects.select_related("actor").order_by("created_at"),
+        ),
+    )
 
 
 def _get_order(tracking_code: str) -> Order:
@@ -110,7 +116,14 @@ def staff_order_list(request):
 @staff_member_required
 def staff_order_detail(request, tracking_code):
     order = _get_order(tracking_code)
-    return render(request, "order/staff/order_detail.html", {"order": order})
+    return render(
+        request,
+        "order/staff/order_detail.html",
+        {
+            "order": order,
+            "status_logs": order.status_logs.all(),
+        },
+    )
 
 
 @staff_member_required
@@ -118,7 +131,7 @@ def staff_order_detail(request, tracking_code):
 def staff_confirm_order(request, tracking_code):
     order = _get_order(tracking_code)
     try:
-        confirm_order(order)
+        confirm_order(order, actor=request.user)
     except InvalidOrderStateError as exc:
         messages.error(request, exc.message)
         return redirect("order:staff_order_detail", tracking_code=order.tracking_code)
@@ -149,7 +162,12 @@ def staff_deliver_order(request, tracking_code):
 def staff_cancel_order(request, tracking_code):
     order = _get_order(tracking_code)
     try:
-        cancel_order_and_restock(order)
+        cancel_order_and_restock(
+            order,
+            actor=request.user,
+            by_staff=True,
+            note="لغو توسط پرسنل",
+        )
     except OrderError as exc:
         messages.error(request, exc.message)
         return redirect("order:staff_order_detail", tracking_code=order.tracking_code)

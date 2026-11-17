@@ -124,7 +124,7 @@ def order_list(request):
 @login_required
 def order_detail(request, order_id):
     order = get_object_or_404(
-        Order.objects.prefetch_related("items"),
+        Order.objects.prefetch_related("items", "status_logs"),
         pk=order_id,
         user=request.user,
     )
@@ -141,7 +141,12 @@ def cancel_order(request, order_id):
         return redirect("order:order_detail", order_id=order.pk)
 
     try:
-        cancel_order_and_restock(order)
+        cancel_order_and_restock(
+            order,
+            actor=request.user,
+            by_staff=False,
+            note="لغو توسط مشتری",
+        )
     except OrderError as exc:
         messages.error(request, exc.message)
         return redirect("order:order_detail", order_id=order.pk)

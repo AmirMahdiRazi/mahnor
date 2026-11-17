@@ -46,6 +46,7 @@ CSRF_TRUSTED_ORIGINS = [
 INSTALLED_APPS = [
     'django.contrib.admin',
     'django.contrib.auth',
+    'django.contrib.auth',
     'django.contrib.contenttypes',
     'django.contrib.sessions',
     'django.contrib.messages',
@@ -150,17 +151,6 @@ USE_TZ = True
 # ---------------------------------------------------------------------------
 # Email (Django standard SMTP)
 # ---------------------------------------------------------------------------
-# برای Gmail از App Password استفاده کنید (نه رمز عادی).
-# در .env:
-#   EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
-#   EMAIL_HOST=smtp.gmail.com
-#   EMAIL_PORT=587
-#   EMAIL_USE_TLS=True
-#   EMAIL_HOST_USER=raziamirmahdi002@gmail.com
-#   EMAIL_HOST_PASSWORD=your-16-char-app-password
-#   DEFAULT_FROM_EMAIL=raziamirmahdi002@gmail.com
-#   ORDER_NOTIFICATION_EMAIL=amirmahdirazi@gmail.com
-
 EMAIL_BACKEND = os.getenv(
     "EMAIL_BACKEND",
     "django.core.mail.backends.console.EmailBackend",
@@ -177,13 +167,11 @@ DEFAULT_FROM_EMAIL = os.getenv(
     EMAIL_HOST_USER or "raziamirmahdi002@gmail.com",
 )
 
-# گیرنده‌ی اعلان تأیید سفارش (ادمین)
 ORDER_NOTIFICATION_EMAIL = os.getenv(
     "ORDER_NOTIFICATION_EMAIL",
     "amirmahdirazi@gmail.com",
 )
 
-# سازگاری با نام‌های قدیمی MAILER_* در صورت وجود
 if os.getenv("MAILER_BACKEND"):
     EMAIL_BACKEND = os.getenv("MAILER_BACKEND", EMAIL_BACKEND)
 if os.getenv("MAILER_HOST"):
@@ -214,8 +202,6 @@ MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / "media"
 
 
-
-
 AUTH_USER_MODEL = "accounts.User"
 
 CELERY_BROKER_URL = os.getenv("CELERY_BROKER_URL")
@@ -244,16 +230,9 @@ CACHES = {
         "TIMEOUT": None,
     }
 }
-# Session expires after 5 minutes of inactivity
 SESSION_COOKIE_AGE = 300
-
-# Refresh session expiry on every request
 SESSION_SAVE_EVERY_REQUEST = True
-
-# Session expires when browser closes
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True
-
-
 
 
 SECURE_SSL_REDIRECT = os.getenv(
@@ -271,3 +250,74 @@ CSRF_COOKIE_SECURE = os.getenv(
 SECURE_HSTS_SECONDS = int(
     os.getenv("SECURE_HSTS_SECONDS", "0")
 )
+
+
+# ---------------------------------------------------------------------------
+# Logging — فایل چرخشی + کنسول
+# ---------------------------------------------------------------------------
+LOG_DIR = BASE_DIR / "logs"
+LOG_DIR.mkdir(exist_ok=True)
+
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "formatters": {
+        "verbose": {
+            "format": "[{asctime}] {levelname} {name} {message}",
+            "style": "{",
+            "datefmt": "%Y-%m-%d %H:%M:%S",
+        },
+        "simple": {
+            "format": "{levelname} {name}: {message}",
+            "style": "{",
+        },
+    },
+    "handlers": {
+        "console": {
+            "class": "logging.StreamHandler",
+            "formatter": "simple",
+        },
+        "file": {
+            "class": "logging.handlers.RotatingFileHandler",
+            "filename": str(LOG_DIR / "mahnor.log"),
+            "maxBytes": 5 * 1024 * 1024,  # 5 MB
+            "backupCount": 10,
+            "formatter": "verbose",
+            "encoding": "utf-8",
+        },
+        "order_file": {
+            "class": "logging.handlers.RotatingFileHandler",
+            "filename": str(LOG_DIR / "orders.log"),
+            "maxBytes": 5 * 1024 * 1024,
+            "backupCount": 20,
+            "formatter": "verbose",
+            "encoding": "utf-8",
+        },
+    },
+    "root": {
+        "handlers": ["console", "file"],
+        "level": os.getenv("LOG_LEVEL", "INFO"),
+    },
+    "loggers": {
+        "django": {
+            "handlers": ["console", "file"],
+            "level": os.getenv("DJANGO_LOG_LEVEL", "INFO"),
+            "propagate": False,
+        },
+        "order": {
+            "handlers": ["console", "order_file", "file"],
+            "level": "INFO",
+            "propagate": False,
+        },
+        "order.emails": {
+            "handlers": ["console", "order_file", "file"],
+            "level": "INFO",
+            "propagate": False,
+        },
+        "order.services": {
+            "handlers": ["console", "order_file", "file"],
+            "level": "INFO",
+            "propagate": False,
+        },
+    },
+}

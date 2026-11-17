@@ -342,3 +342,75 @@ class OrderItem(models.Model):
 
     def __str__(self):
         return f"{self.product_name} ({self.product_code})"
+
+
+class OrderStatusLog(models.Model):
+    """تاریخچه تغییر وضعیت سفارش برای پیگیری و حسابرسی."""
+
+    SOURCE_CREATED = "created"
+    SOURCE_CONFIRMED = "confirmed"
+    SOURCE_CANCELLED_USER = "cancelled_by_user"
+    SOURCE_CANCELLED_STAFF = "cancelled_by_staff"
+    SOURCE_DELIVERED = "delivered"
+    SOURCE_OTHER = "other"
+
+    SOURCE_CHOICES = [
+        (SOURCE_CREATED, "ثبت سفارش"),
+        (SOURCE_CONFIRMED, "تأیید سفارش"),
+        (SOURCE_CANCELLED_USER, "لغو توسط مشتری"),
+        (SOURCE_CANCELLED_STAFF, "لغو توسط پرسنل"),
+        (SOURCE_DELIVERED, "تحویل"),
+        (SOURCE_OTHER, "سایر"),
+    ]
+
+    order = models.ForeignKey(
+        Order,
+        on_delete=models.CASCADE,
+        related_name="status_logs",
+        verbose_name="سفارش",
+    )
+    from_status = models.CharField(
+        "وضعیت قبلی",
+        max_length=20,
+        choices=Order.STATUS_CHOICES,
+        blank=True,
+        default="",
+    )
+    to_status = models.CharField(
+        "وضعیت جدید",
+        max_length=20,
+        choices=Order.STATUS_CHOICES,
+    )
+    source = models.CharField(
+        "منبع تغییر",
+        max_length=32,
+        choices=SOURCE_CHOICES,
+        default=SOURCE_OTHER,
+    )
+    actor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="order_status_actions",
+        verbose_name="عامل",
+    )
+    note = models.CharField("توضیح", max_length=255, blank=True)
+    created_at = models.DateTimeField("زمان", auto_now_add=True, db_index=True)
+
+    class Meta:
+        ordering = ["created_at"]
+        verbose_name = "لاگ وضعیت سفارش"
+        verbose_name_plural = "لاگ‌های وضعیت سفارش"
+
+    def __str__(self):
+        return (
+            f"#{self.order_id} "
+            f"{self.from_status or '—'} → {self.to_status} "
+            f"({self.get_source_display()})"
+        )
+
+    def get_from_status_display_safe(self):
+        if not self.from_status:
+            return "—"
+        return dict(Order.STATUS_CHOICES).get(self.from_status, self.from_status)

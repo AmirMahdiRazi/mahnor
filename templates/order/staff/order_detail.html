@@ -6,6 +6,28 @@
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'order/order.css' %}">
 <link rel="stylesheet" href="{% static 'order/staff.css' %}">
+<style>
+  .status-timeline { list-style: none; margin: 0; padding: 0; }
+  .status-timeline li {
+    position: relative;
+    padding: 0 0 16px 20px;
+    border-right: 2px solid rgba(245, 215, 110, 0.25);
+    margin-right: 8px;
+  }
+  .status-timeline li:last-child { border-right-color: transparent; padding-bottom: 0; }
+  .status-timeline li::before {
+    content: "";
+    position: absolute;
+    right: -6px;
+    top: 4px;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--gold-2, #f5d76e);
+  }
+  .status-timeline .time { color: var(--sand, #aaa); font-size: 0.8rem; }
+  .status-timeline .meta { font-size: 0.85rem; color: var(--sand, #aaa); margin-top: 2px; }
+</style>
 {% endblock %}
 
 {% block content %}
@@ -65,6 +87,37 @@
         {% endfor %}
       </div>
     </div>
+  </div>
+
+  <div class="staff-card" style="margin-top: 16px;">
+    <h2>تاریخچه وضعیت</h2>
+    {% if status_logs %}
+      <ul class="status-timeline">
+        {% for log in status_logs %}
+          <li>
+            <div>
+              <strong>
+                {% if log.from_status %}
+                  {{ log.get_from_status_display }} → {{ log.get_to_status_display }}
+                {% else %}
+                  {{ log.get_to_status_display }}
+                {% endif %}
+              </strong>
+              <span class="time"> · {{ log.created_at|date:"Y/m/d H:i" }}</span>
+            </div>
+            <div class="meta">
+              {{ log.get_source_display }}
+              {% if log.actor %}
+                · {{ log.actor.mobile|default:log.actor }}
+              {% endif %}
+              {% if log.note %} · {{ log.note }}{% endif %}
+            </div>
+          </li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p style="color: var(--sand); margin: 0;">هنوز رخدادی ثبت نشده.</p>
+    {% endif %}
   </div>
 
   <div class="staff-actions staff-card" style="margin-top: 16px;">
