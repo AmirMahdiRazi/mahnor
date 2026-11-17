@@ -30,7 +30,6 @@ class Cart(models.Model):
 
     @property
     def total_price(self):
-        """جمع کل قیمت لحظه‌ای آیتم‌های سبد."""
         return sum(item.current_price for item in self.items.select_related("product"))
 
     @property
@@ -39,7 +38,6 @@ class Cart(models.Model):
 
     @property
     def total_weight(self):
-        """وزن کل قطعات سبد (گرم)."""
         total = Decimal("0")
         for item in self.items.select_related("product"):
             w = item.product.weight
@@ -50,20 +48,14 @@ class Cart(models.Model):
 
     @property
     def total_wage(self):
-        """جمع اجرت ساخت آیتم‌های سبد."""
         return sum(int(item.product.wage) * item.quantity for item in self.items.select_related("product"))
 
     @property
     def total_gold_value(self):
-        """ارزش طلا (قیمت کل منهای اجرت)."""
         return max(0, int(self.total_price) - int(self.total_wage))
 
 
 class CartItem(models.Model):
-    """
-    یک آیتم داخل سبد.
-    چون هر قطعه طلا معمولاً یکتاست، quantity تقریباً همیشه ۱ است.
-    """
     cart = models.ForeignKey(
         Cart,
         on_delete=models.CASCADE,
@@ -82,19 +74,36 @@ class CartItem(models.Model):
     class Meta:
         verbose_name = "آیتم سبد"
         verbose_name_plural = "آیتم‌های سبد"
-        unique_together = [("cart", "product")]  # هر محصول فقط یک‌بار در سبد
+        unique_together = [("cart", "product")]
 
     def __str__(self):
         return f"{self.product} × {self.quantity}"
 
     @property
     def current_price(self):
-        """قیمت لحظه‌ای این آیتم (بر اساس قیمت طلای فعلی)."""
         return self.product.price * self.quantity
 
 
+# طول فعلی کد پیگیری — برای ۱۰ رقمی فقط این عدد را عوض کنید
+TRACKING_CODE_LENGTH = 3
+# ظرفیت فیلد دیتابیس (آینده تا ۱۰ رقم)
+TRACKING_CODE_MAX_LENGTH = 10
+
+
+def generate_unique_tracking_code(length: int = TRACKING_CODE_LENGTH) -> str:
+    """کد پیگیری یکتا — فعلاً ۳ رقم؛ با تغییر TRACKING_CODE_LENGTH قابل افزایش."""
+    if length < 1 or length > TRACKING_CODE_MAX_LENGTH:
+        raise ValueError("طول کد پیگیری نامعتبر است.")
+    modulus = 10 ** length
+    for _ in range(200):
+        code = f"{secrets.randbelow(modulus):0{length}d}"
+        if not Order.objects.filter(tracking_code=code).exists():
+            return code
+    raise RuntimeError("نتوانستیم کد پیگیری یکتا بسازیم.")
+
+
 def generate_unique_pickup_code():
-    """کد ۶ رقمی یکتا و رندوم — مستقل از شماره سفارش."""
+    """کد ۶ رقمی یکتا برای تحویل حضوری — مستقل از کد پیگیری."""
     for _ in range(80):
         code = f"{secrets.randbelow(1_000_000):06d}"
         if not Order.objects.filter(pickup_code=code).exists():
@@ -103,16 +112,6 @@ def generate_unique_pickup_code():
 
 
 class Order(models.Model):
-    """
-    سفارش ثبت‌شده.
-    قیمت‌ها در لحظه ثبت سفارش قفل می‌شوند.
-
-    وضعیت‌ها:
-    - pending: ثبت شده، هنوز پرداخت/تأیید نشده
-    - confirmed: پرداخت شده، منتظر تحویل حضوری (کد تحویل دارد)
-    - delivered: تحویل داده شده و تمام
-    - cancelled: لغو شده
-    """
     STATUS_PENDING = "pending"
     STATUS_CONFIRMED = "confirmed"
     STATUS_DELIVERED = "delivered"
@@ -145,6 +144,17 @@ class Order(models.Model):
         help_text="قیمت قفل‌شده در لحظه ثبت سفارش",
     )
     note = models.TextField("توضیحات کاربر", blank=True)
+
+    # کد پیگیری برای پیدا کردن سفارش توسط ادمین (جدا از کد تحویل)
+    tracking_code = models.CharField(
+        "کد پیگیری",
+        max_length=TRACKING_CODE_MAX_LENGTH,
+        unique=True,
+        null=True,
+        blank=True,
+        db_index=True,
+        help_text=f"فعلاً {TRACKING_CODE_LENGTH} رقم؛ فیلد تا {TRACKING_CODE_MAX_LENGTH} رقم جا دارد.",
+    )
 
     pickup_code = models.CharField(
         "کد تحویل",
@@ -188,10 +198,6 @@ class Order(models.Model):
 
     @property
     def user_order_number(self):
-        """
-        شماره نمایشی فقط برای همین کاربر: ۱، ۲، ۳، …
-        (شناسه دیتابیس به کاربر نشان داده نمی‌شود.)
-        """
         if not self.pk:
             return None
         return (
@@ -228,6 +234,14 @@ class Order(models.Model):
     @property
     def total_gold_value(self):
         return max(0, int(self.total_amount) - int(self.total_wage))
+
+    def ensure_tracking_code(self, save=True):
+        if self.tracking_code:
+            return self.tracking_code
+        self.tracking_code = generate_unique_tracking_code()
+        if save and self.pk:
+            self.save(update_fields=["tracking_code", "updated_at"])
+        return self.tracking_code
 
     def mark_confirmed(self, save=True):
         self.status = self.STATUS_CONFIRMED
@@ -292,7 +306,6 @@ class Order(models.Model):
 
 
 class OrderItem(models.Model):
-    """آیتم سفارش — قیمت و مشخصات در لحظه ثبت قفل می‌شود."""
     order = models.ForeignKey(
         Order,
         on_delete=models.CASCADE,
