@@ -1,37 +1,55 @@
 from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
-from django.db.models import Case, IntegerField, Q, Value, When
+from django.db.models import Case, Count, IntegerField, Q, Value, When
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
 from .models import Order
+from .services import (
+    InvalidOrderStateError,
+    OrderError,
+    cancel_order_and_restock,
+    confirm_order,
+    deliver_order,
+)
 
 
 def _base_queryset():
     return Order.objects.select_related("user", "delivered_by").prefetch_related("items")
 
 
-def _search_orders(qs, q):
+def _search_orders(qs, q: str):
     q = (q or "").strip()
     if not q:
         return qs
+
     filters = Q(pickup_code__iexact=q) | Q(user__mobile__icontains=q)
+    filters |= Q(user__first_name__icontains=q) | Q(user__last_name__icontains=q)
     if q.isdigit():
         filters |= Q(pk=int(q))
-    filters |= Q(user__first_name__icontains=q) | Q(user__last_name__icontains=q)
     return qs.filter(filters)
+
+
+def _status_counts() -> dict:
+    row = Order.objects.aggregate(
+        active=Count(
+            "id",
+            filter=Q(status__in=[Order.STATUS_CONFIRMED, Order.STATUS_PENDING]),
+        ),
+        delivered=Count("id", filter=Q(status=Order.STATUS_DELIVERED)),
+        cancelled=Count("id", filter=Q(status=Order.STATUS_CANCELLED)),
+    )
+    return {
+        "active": row["active"] or 0,
+        "delivered": row["delivered"] or 0,
+        "cancelled": row["cancelled"] or 0,
+    }
 
 
 @staff_member_required
 def staff_order_list(request):
-    """
-    پنل سفارش‌های گالری.
-    تب‌ها: فعال (تأییدشده + در انتظار) | تحویل‌شده | لغو شده
-    اولویت در تب فعال: تأییدشده‌ها اول، بعد در انتظار.
-    """
     tab = request.GET.get("tab", "active")
     q = request.GET.get("q", "").strip()
-
     qs = _base_queryset()
 
     if tab == "delivered":
@@ -40,31 +58,26 @@ def staff_order_list(request):
         qs = qs.filter(status=Order.STATUS_CANCELLED)
     else:
         tab = "active"
-        qs = qs.filter(status__in=[Order.STATUS_CONFIRMED, Order.STATUS_PENDING])
-        qs = qs.annotate(
-            status_rank=Case(
-                When(status=Order.STATUS_CONFIRMED, then=Value(0)),
-                When(status=Order.STATUS_PENDING, then=Value(1)),
-                default=Value(9),
-                output_field=IntegerField(),
+        qs = (
+            qs.filter(status__in=[Order.STATUS_CONFIRMED, Order.STATUS_PENDING])
+            .annotate(
+                status_rank=Case(
+                    When(status=Order.STATUS_CONFIRMED, then=Value(0)),
+                    When(status=Order.STATUS_PENDING, then=Value(1)),
+                    default=Value(9),
+                    output_field=IntegerField(),
+                )
             )
-        ).order_by("status_rank", "-created_at")
+            .order_by("status_rank", "-created_at")
+        )
 
     qs = _search_orders(qs, q)
 
-    # اگر فقط یک نتیجه با جستجوی کد پیدا شد، مستقیم برو جزئیات
-    if q and qs.count() == 1 and tab == "active":
-        only = qs.first()
-        if only.pickup_code and only.pickup_code == q:
-            return redirect("order:staff_order_detail", order_id=only.pk)
-
-    counts = {
-        "active": Order.objects.filter(
-            status__in=[Order.STATUS_CONFIRMED, Order.STATUS_PENDING]
-        ).count(),
-        "delivered": Order.objects.filter(status=Order.STATUS_DELIVERED).count(),
-        "cancelled": Order.objects.filter(status=Order.STATUS_CANCELLED).count(),
-    }
+    # جستجوی دقیق کد تحویل → یک نتیجه → جزئیات
+    if q and tab == "active" and len(q) == 6 and q.isdigit():
+        matches = list(qs[:2])
+        if len(matches) == 1 and matches[0].pickup_code == q:
+            return redirect("order:staff_order_detail", order_id=matches[0].pk)
 
     return render(
         request,
@@ -73,7 +86,7 @@ def staff_order_list(request):
             "orders": qs[:100],
             "tab": tab,
             "q": q,
-            "counts": counts,
+            "counts": _status_counts(),
         },
     )
 
@@ -87,36 +100,30 @@ def staff_order_detail(request, order_id):
 @staff_member_required
 @require_POST
 def staff_confirm_order(request, order_id):
-    """تأیید سفارش (مثلاً بعد از پرداخت) + صدور کد تحویل."""
     order = get_object_or_404(Order, pk=order_id)
-    if order.status != Order.STATUS_PENDING:
-        messages.error(request, "فقط سفارش در انتظار قابل تأیید است.")
+    try:
+        confirm_order(order)
+    except InvalidOrderStateError as exc:
+        messages.error(request, exc.message)
         return redirect("order:staff_order_detail", order_id=order.pk)
 
-    code = order.mark_confirmed()
     messages.success(
         request,
-        f"سفارش #{order.pk} تأیید شد. کد تحویل صادر شد (برای مشتری در پنل خودش نمایش داده می‌شود).",
+        f"سفارش #{order.pk} تأیید شد. کد تحویل برای مشتری در پنل خودش نمایش داده می‌شود.",
     )
-    # کد را در پیام ادمین نشان نمی‌دهیم تا فقط مشتری از پنل خودش ببیند؛
-    # اگر لازم بود برای تست، می‌توان جداگانه لاگ کرد.
-    _ = code
     return redirect("order:staff_order_detail", order_id=order.pk)
 
 
 @staff_member_required
 @require_POST
 def staff_deliver_order(request, order_id):
-    """تحویل با وارد کردن کد ۶ رقمی مشتری."""
     order = get_object_or_404(Order, pk=order_id)
-    code = request.POST.get("pickup_code", "")
-
-    ok, msg = order.verify_pickup_code(code)
-    if not ok:
-        messages.error(request, msg)
+    try:
+        deliver_order(order, request.user, request.POST.get("pickup_code", ""))
+    except OrderError as exc:
+        messages.error(request, exc.message)
         return redirect("order:staff_order_detail", order_id=order.pk)
 
-    order.mark_delivered(request.user)
     messages.success(request, f"سفارش #{order.pk} با موفقیت تحویل داده شد.")
     return redirect("order:staff_order_detail", order_id=order.pk)
 
@@ -125,18 +132,11 @@ def staff_deliver_order(request, order_id):
 @require_POST
 def staff_cancel_order(request, order_id):
     order = get_object_or_404(Order, pk=order_id)
-    if order.status not in (Order.STATUS_PENDING, Order.STATUS_CONFIRMED):
-        messages.error(request, "این سفارش قابل لغو نیست.")
+    try:
+        cancel_order_and_restock(order)
+    except OrderError as exc:
+        messages.error(request, exc.message)
         return redirect("order:staff_order_detail", order_id=order.pk)
-
-    order.status = Order.STATUS_CANCELLED
-    order.save(update_fields=["status", "updated_at"])
-
-    # برگرداندن محصولات به ویترین اگر هنوز به کسی داده نشده
-    for item in order.items.select_related("product"):
-        if item.product and not item.product.is_active:
-            item.product.is_active = True
-            item.product.save(update_fields=["is_active"])
 
     messages.success(request, f"سفارش #{order.pk} لغو شد.")
     return redirect("order:staff_order_list")
