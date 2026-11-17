@@ -28,7 +28,13 @@ def add_to_cart(request):
         return redirect(request.META.get("HTTP_REFERER", "home"))
 
     cart = get_or_create_cart(request.user)
-    _, created = add_product_to_cart(cart, product)
+    try:
+        _, created = add_product_to_cart(cart, product)
+    except OrderError as exc:
+        messages.error(request, exc.message)
+        if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+            return JsonResponse({"ok": False, "message": exc.message}, status=503)
+        return redirect(request.META.get("HTTP_REFERER", "home"))
 
     if created:
         messages.success(request, f"{product.name} به سبد اضافه شد.")
