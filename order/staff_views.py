@@ -19,14 +19,31 @@ def _base_queryset():
 
 
 def _search_orders(qs, q: str):
+    """
+    جستجوی پیشوندی (شروع با …):
+    - موبایل: 090 → همهٔ شماره‌هایی که با 090 شروع می‌شوند
+    - نام / نام‌خانوادگی: رضا → رضا … یا … رضایی
+    - کد تحویل: شروع با ارقام واردشده
+    - شماره سفارش: تطبیق دقیق id
+    """
     q = (q or "").strip()
     if not q:
         return qs
 
-    filters = Q(pickup_code__iexact=q) | Q(user__mobile__icontains=q)
-    filters |= Q(user__first_name__icontains=q) | Q(user__last_name__icontains=q)
+    filters = (
+        Q(user__mobile__startswith=q)
+        | Q(user__first_name__istartswith=q)
+        | Q(user__last_name__istartswith=q)
+        | Q(pickup_code__startswith=q)
+    )
+
+    # شماره سفارش فقط وقتی کل عبارت رقم است (تطبیق دقیق)
     if q.isdigit():
-        filters |= Q(pk=int(q))
+        try:
+            filters |= Q(pk=int(q))
+        except ValueError:
+            pass
+
     return qs.filter(filters)
 
 
@@ -73,10 +90,10 @@ def staff_order_list(request):
 
     qs = _search_orders(qs, q)
 
-    # جستجوی دقیق کد تحویل → یک نتیجه → جزئیات
+    # کد تحویل کامل ۶ رقمی و فقط یک نتیجه → مستقیم جزئیات
     if q and tab == "active" and len(q) == 6 and q.isdigit():
-        matches = list(qs[:2])
-        if len(matches) == 1 and matches[0].pickup_code == q:
+        matches = list(qs.filter(pickup_code=q)[:2])
+        if len(matches) == 1:
             return redirect("order:staff_order_detail", order_id=matches[0].pk)
 
     return render(
