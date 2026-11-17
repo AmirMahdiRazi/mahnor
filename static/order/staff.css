@@ -1,9 +1,27 @@
 /* Staff order panel — clean, not crowded */
 
+/* پس‌زمینه نرم با webp بهینه‌شدهٔ موجود در پروژه */
+body:has(.staff-page) {
+  background-color: #0e0a07;
+  background-image:
+    linear-gradient(
+      165deg,
+      rgba(14, 10, 7, 0.94) 0%,
+      rgba(18, 12, 8, 0.9) 45%,
+      rgba(14, 10, 7, 0.95) 100%
+    ),
+    url("../gallery/img/bg-particles.webp");
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+}
+
 .staff-page {
   max-width: 960px;
   margin: 0 auto;
   padding: 28px 20px 64px;
+  position: relative;
 }
 
 .staff-page h1 {
@@ -41,8 +59,9 @@
   border: 1px solid var(--line);
   color: var(--sand);
   font-size: 0.88rem;
-  background: transparent;
+  background: rgba(14, 10, 7, 0.55);
   text-decoration: none;
+  backdrop-filter: blur(6px);
 }
 
 .staff-tab.is-active {
@@ -69,17 +88,19 @@
   padding: 8px 12px;
   border-radius: 12px;
   border: 1px solid var(--line);
-  background: rgba(0, 0, 0, 0.35);
+  background: rgba(0, 0, 0, 0.45);
   color: var(--cream);
   font-family: inherit;
+  backdrop-filter: blur(6px);
 }
 
-.staff-search button {
+.staff-search button,
+.staff-search-btn {
   min-height: 42px;
   padding: 0 16px;
   border-radius: 12px;
-  border: 1px solid var(--line-strong);
-  background: transparent;
+  border: 1px solid var(--line-strong, var(--line));
+  background: rgba(0, 0, 0, 0.35);
   color: var(--cream);
   cursor: pointer;
   font-family: inherit;
@@ -89,7 +110,8 @@
   border: 1px solid var(--line);
   border-radius: 16px;
   overflow: hidden;
-  background: rgba(22, 17, 13, 0.9);
+  background: rgba(22, 17, 13, 0.88);
+  backdrop-filter: blur(8px);
 }
 
 .staff-table {
@@ -153,6 +175,9 @@
   padding: 36px 16px;
   text-align: center;
   color: var(--sand);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgba(22, 17, 13, 0.8);
 }
 
 .staff-detail-grid {
@@ -169,6 +194,9 @@
   .staff-table td:nth-child(4) {
     display: none;
   }
+  body:has(.staff-page) {
+    background-attachment: scroll;
+  }
 }
 
 .staff-card {
@@ -176,6 +204,7 @@
   border-radius: 16px;
   padding: 18px 16px;
   background: rgba(22, 17, 13, 0.9);
+  backdrop-filter: blur(8px);
 }
 
 .staff-card h2 {
@@ -244,8 +273,21 @@
 }
 
 .staff-back {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   margin-bottom: 16px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
   color: var(--sand);
   font-size: 0.9rem;
+  text-decoration: none;
+  background: rgba(14, 10, 7, 0.55);
+  backdrop-filter: blur(6px);
+}
+
+.staff-back:hover {
+  color: var(--gold-2);
+  border-color: var(--gold);
 }
