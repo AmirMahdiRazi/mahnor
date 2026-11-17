@@ -11,7 +11,7 @@
 {% block content %}
 <section class="staff-page">
   <h1>سفارش‌های گالری</h1>
-  <p class="staff-sub">با تایپ کردن جستجو می‌شود — موبایل، نام، فامیل یا کد تحویل</p>
+  <p class="staff-sub">با تایپ کردن جستجو می‌شود — کد پیگیری، موبایل، نام یا کد تحویل</p>
 
   <div class="staff-toolbar">
     <div class="staff-tabs">
@@ -36,7 +36,7 @@
         name="q"
         id="staff-search-input"
         value="{{ q }}"
-        placeholder="شروع کنید به نوشتن…"
+        placeholder="کد پیگیری / موبایل / نام…"
         inputmode="text"
         autocomplete="off"
         autofocus
@@ -51,7 +51,7 @@
         <table class="staff-table">
           <thead>
             <tr>
-              <th>شماره</th>
+              <th>پیگیری</th>
               <th>مشتری</th>
               <th>مبلغ</th>
               <th>تاریخ</th>
@@ -62,7 +62,11 @@
           <tbody>
             {% for order in orders %}
               <tr>
-                <td>#{{ order.id }}</td>
+                <td>
+                  <strong style="letter-spacing: 0.12em; color: var(--gold-2);">{{ order.tracking_code|default:"—" }}</strong>
+                  <br>
+                  <span style="color: var(--sand); font-size: 0.78rem;">#{{ order.id }}</span>
+                </td>
                 <td>
                   {{ order.user.first_name }} {{ order.user.last_name }}
                   <br>
@@ -100,7 +104,6 @@
 
   function runSearch() {
     var url = form.action + "?" + new URLSearchParams(new FormData(form)).toString();
-    // نگه داشتن فوکوس و موقعیت کرسر بعد از رفرش
     var pos = input.selectionStart;
     sessionStorage.setItem("staffSearchCaret", String(pos));
     window.location = url;
@@ -111,7 +114,6 @@
     timer = setTimeout(runSearch, DELAY);
   });
 
-  // بازگرداندن کرسر بعد از بارگذاری
   var saved = sessionStorage.getItem("staffSearchCaret");
   if (saved !== null) {
     var n = parseInt(saved, 10);
