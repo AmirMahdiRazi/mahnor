@@ -146,7 +146,6 @@ class Order(models.Model):
     )
     note = models.TextField("توضیحات کاربر", blank=True)
 
-    # کد تحویل ۶ رقمی — با شماره سفارش فرق دارد
     pickup_code = models.CharField(
         "کد تحویل",
         max_length=6,
@@ -231,10 +230,6 @@ class Order(models.Model):
         return max(0, int(self.total_amount) - int(self.total_wage))
 
     def mark_confirmed(self, save=True):
-        """
-        پس از تأیید بانک / ادمین:
-        وضعیت تأیید شده + صدور کد تحویل (اگر هنوز نباشد).
-        """
         self.status = self.STATUS_CONFIRMED
         if not self.pickup_code:
             self.pickup_code = generate_unique_pickup_code()
@@ -253,10 +248,6 @@ class Order(models.Model):
         return self.pickup_code
 
     def verify_pickup_code(self, code: str) -> tuple[bool, str]:
-        """
-        بررسی کد تحویل.
-        برمی‌گرداند: (موفق؟, پیام)
-        """
         if self.status != self.STATUS_CONFIRMED:
             return False, "این سفارش در وضعیت تحویل حضوری نیست."
 
@@ -289,7 +280,6 @@ class Order(models.Model):
         return False, f"کد نادرست است. {remaining} تلاش باقی مانده."
 
     def mark_delivered(self, staff_user, save=True):
-        """ثبت تحویل — فقط وقتی وضعیت تأیید شده باشد."""
         if self.status != self.STATUS_CONFIRMED:
             raise ValueError("فقط سفارش تأییدشده قابل تحویل است.")
         self.status = self.STATUS_DELIVERED
@@ -302,9 +292,7 @@ class Order(models.Model):
 
 
 class OrderItem(models.Model):
-    """
-    آیتم سفارش — قیمت و مشخصات در لحظه ثبت قفل می‌شود.
-    """
+    """آیتم سفارش — قیمت و مشخصات در لحظه ثبت قفل می‌شود."""
     order = models.ForeignKey(
         Order,
         on_delete=models.CASCADE,
@@ -319,11 +307,10 @@ class OrderItem(models.Model):
         related_name="order_items",
         verbose_name="محصول",
     )
-    # اسنپ‌شات اطلاعات محصول (حتی اگر محصول بعداً حذف یا تغییر کند)
     product_code = models.CharField("کد محصول", max_length=64)
     product_name = models.CharField("نام محصول", max_length=155)
     weight = models.DecimalField("وزن (گرم)", max_digits=8, decimal_places=3)
-    karat = models.PositiveIntegerField("عیار") if False else models.PositiveSmallIntegerField("عیار")
+    karat = models.PositiveSmallIntegerField("عیار")
     wage = models.PositiveIntegerField("اجرت (تومان)")
     gold_price_per_gram = models.PositiveIntegerField(
         "قیمت هر گرم طلا در لحظه سفارش",
