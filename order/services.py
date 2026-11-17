@@ -7,7 +7,7 @@ from django.db import transaction
 
 from products.models import Product
 
-from .models import Cart, CartItem, Order, OrderItem
+from .models import Cart, CartItem, Order, OrderItem, generate_unique_tracking_code
 
 
 class OrderError(Exception):
@@ -32,7 +32,6 @@ def get_or_create_cart(user) -> Cart:
 
 
 def resolve_product(*, product_id=None, product_code=None) -> Product | None:
-    """پیدا کردن محصول فعال از id یا code."""
     if product_id:
         try:
             return Product.objects.get(pk=product_id, is_active=True)
@@ -47,10 +46,6 @@ def resolve_product(*, product_id=None, product_code=None) -> Product | None:
 
 
 def add_product_to_cart(cart: Cart, product: Product) -> tuple[CartItem, bool]:
-    """
-    افزودن محصول به سبد.
-    برمی‌گرداند: (آیتم، تازه ساخته شده؟)
-    """
     item, created = CartItem.objects.get_or_create(
         cart=cart,
         product=product,
@@ -60,10 +55,6 @@ def add_product_to_cart(cart: Cart, product: Product) -> tuple[CartItem, bool]:
 
 
 def _build_order_lines(cart_items) -> tuple[list[dict], list[str]]:
-    """
-    از آیتم‌های سبد، دادهٔ OrderItem و لیست نام محصولات نامعتبر را می‌سازد.
-    محصولات نامعتبر از سبد حذف می‌شوند.
-    """
     lines: list[dict] = []
     removed_names: list[str] = []
 
@@ -96,10 +87,6 @@ def _build_order_lines(cart_items) -> tuple[list[dict], list[str]]:
 
 @transaction.atomic
 def create_order_from_cart(cart: Cart, *, note: str = "") -> Order:
-    """
-    ثبت سفارش از سبد:
-    قفل قیمت، ساخت Order/OrderItem، خروج محصول از ویترین، خالی کردن سبد.
-    """
     items = list(cart.items.select_related("product").all())
     if not items:
         raise EmptyCartError("سبد خرید شما خالی است.")
@@ -115,6 +102,7 @@ def create_order_from_cart(cart: Cart, *, note: str = "") -> Order:
         status=Order.STATUS_PENDING,
         total_amount=total_amount,
         note=(note or "").strip(),
+        tracking_code=generate_unique_tracking_code(),
     )
 
     for line in lines:
@@ -125,19 +113,14 @@ def create_order_from_cart(cart: Cart, *, note: str = "") -> Order:
 
     cart.items.all().delete()
 
-    # نام‌های حذف‌شده را روی exception جدا نمی‌گذاریم؛ ویو در صورت نیاز از پیام‌های قبلی استفاده کند.
-    order._removed_product_names = removed_names  # noqa: SLF001 — فقط برای پیام ویو
+    order._removed_product_names = removed_names  # noqa: SLF001
     return order
 
 
 @transaction.atomic
 def cancel_order_and_restock(order: Order) -> None:
-    """لغو سفارش و برگرداندن محصولات به ویترین (در صورت امکان)."""
     if order.status not in (Order.STATUS_PENDING, Order.STATUS_CONFIRMED):
         raise InvalidOrderStateError("این سفارش قابل لغو نیست.")
-
-    # کاربر فقط pending را می‌تواند لغو کند؛ staff هر دو را.
-    # محدودیت کاربر در ویو با can_cancel چک می‌شود.
 
     order.status = Order.STATUS_CANCELLED
     order.save(update_fields=["status", "updated_at"])
@@ -151,7 +134,6 @@ def cancel_order_and_restock(order: Order) -> None:
 
 @transaction.atomic
 def confirm_order(order: Order) -> str:
-    """تأیید سفارش + صدور کد تحویل. برمی‌گرداند: کد."""
     if order.status != Order.STATUS_PENDING:
         raise InvalidOrderStateError("فقط سفارش در انتظار قابل تأیید است.")
     return order.mark_confirmed()
@@ -159,7 +141,6 @@ def confirm_order(order: Order) -> str:
 
 @transaction.atomic
 def deliver_order(order: Order, staff_user, pickup_code: str) -> None:
-    """تحویل با اعتبارسنجی کد."""
     ok, msg = order.verify_pickup_code(pickup_code)
     if not ok:
         raise OrderError(msg)
