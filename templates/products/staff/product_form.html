@@ -1,0 +1,195 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ page_title }} | مه‌نور{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'order/order.css' %}">
+<link rel="stylesheet" href="{% static 'order/staff.css' %}">
+<style>
+  .staff-form-grid {
+    display: grid;
+    gap: 14px 18px;
+    grid-template-columns: 1fr 1fr;
+  }
+  @media (max-width: 720px) {
+    .staff-form-grid { grid-template-columns: 1fr; }
+  }
+  .staff-field { display: flex; flex-direction: column; gap: 6px; }
+  .staff-field.full { grid-column: 1 / -1; }
+  .staff-field label {
+    font-size: 0.85rem;
+    color: var(--sand);
+  }
+  .staff-field .help {
+    font-size: 0.78rem;
+    color: var(--sand);
+    opacity: 0.85;
+  }
+  .staff-field .errorlist {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    color: #e0a0a0;
+    font-size: 0.82rem;
+  }
+  .staff-input {
+    min-height: 44px;
+    padding: 8px 12px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: rgba(0, 0, 0, 0.45);
+    color: var(--cream);
+    font-family: inherit;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  select.staff-input {
+    appearance: none;
+    background-image: linear-gradient(45deg, transparent 50%, var(--sand) 50%),
+      linear-gradient(135deg, var(--sand) 50%, transparent 50%);
+    background-position: calc(100% - 18px) calc(50% - 3px), calc(100% - 12px) calc(50% - 3px);
+    background-size: 6px 6px, 6px 6px;
+    background-repeat: no-repeat;
+    padding-left: 28px;
+  }
+  .staff-checkbox {
+    width: 18px;
+    height: 18px;
+    accent-color: #d4b36a;
+  }
+  .staff-check-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 4px;
+  }
+  .staff-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-top: 20px;
+  }
+  .btn-gold, .btn-ghost {
+    min-height: 44px;
+    padding: 0 18px;
+    border-radius: 12px;
+    font-family: inherit;
+    cursor: pointer;
+    border: 1px solid var(--line);
+  }
+  .btn-gold {
+    background: rgba(212, 179, 106, 0.2);
+    border-color: var(--gold);
+    color: var(--gold-2);
+  }
+  .btn-ghost {
+    background: rgba(0, 0, 0, 0.35);
+    color: var(--cream);
+  }
+  .preview-img {
+    max-width: 160px;
+    max-height: 160px;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    object-fit: cover;
+    margin-top: 8px;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="staff-page">
+  <a class="staff-back" href="{% url 'products:staff_product_list' %}">← بازگشت به لیست کالاها</a>
+
+  <h1>{{ page_title }}</h1>
+  <p class="staff-sub">تمام فیلدهای لازم مدل محصول — قیمت لحظه‌ای از وزن و اجرت و قیمت طلا محاسبه می‌شود.</p>
+
+  <div class="staff-card">
+    <form method="post" enctype="multipart/form-data" novalidate>
+      {% csrf_token %}
+
+      {% if form.non_field_errors %}
+        <ul class="errorlist">{{ form.non_field_errors }}</ul>
+      {% endif %}
+
+      <div class="staff-form-grid">
+        <div class="staff-field">
+          <label for="{{ form.category.id_for_label }}">{{ form.category.label }} *</label>
+          {{ form.category }}
+          {% if form.category.help_text %}<span class="help">{{ form.category.help_text }}</span>{% endif %}
+          {{ form.category.errors }}
+        </div>
+
+        <div class="staff-field">
+          <label for="{{ form.code.id_for_label }}">{{ form.code.label }} *</label>
+          {{ form.code }}
+          {% if form.code.help_text %}<span class="help">{{ form.code.help_text }}</span>{% endif %}
+          {{ form.code.errors }}
+        </div>
+
+        <div class="staff-field full">
+          <label for="{{ form.name.id_for_label }}">{{ form.name.label }} *</label>
+          {{ form.name }}
+          {{ form.name.errors }}
+        </div>
+
+        <div class="staff-field full">
+          <label for="{{ form.detail.id_for_label }}">{{ form.detail.label }}</label>
+          {{ form.detail }}
+          {% if form.detail.help_text %}<span class="help">{{ form.detail.help_text }}</span>{% endif %}
+          {{ form.detail.errors }}
+        </div>
+
+        <div class="staff-field">
+          <label for="{{ form.karat.id_for_label }}">{{ form.karat.label }} *</label>
+          {{ form.karat }}
+          {% if form.karat.help_text %}<span class="help">{{ form.karat.help_text }}</span>{% endif %}
+          {{ form.karat.errors }}
+        </div>
+
+        <div class="staff-field">
+          <label for="{{ form.weight.id_for_label }}">{{ form.weight.label }} *</label>
+          {{ form.weight }}
+          {% if form.weight.help_text %}<span class="help">{{ form.weight.help_text }}</span>{% endif %}
+          {{ form.weight.errors }}
+        </div>
+
+        <div class="staff-field">
+          <label for="{{ form.wage.id_for_label }}">{{ form.wage.label }} *</label>
+          {{ form.wage }}
+          {% if form.wage.help_text %}<span class="help">{{ form.wage.help_text }}</span>{% endif %}
+          {{ form.wage.errors }}
+        </div>
+
+        <div class="staff-field">
+          <label for="{{ form.image.id_for_label }}">{{ form.image.label }}</label>
+          {{ form.image }}
+          {% if form.image.help_text %}<span class="help">{{ form.image.help_text }}</span>{% endif %}
+          {{ form.image.errors }}
+          {% if is_edit and product.image %}
+            <img class="preview-img" src="{{ product.image.url }}" alt="{{ product.name }}">
+          {% endif %}
+        </div>
+
+        <div class="staff-field full">
+          <div class="staff-check-row">
+            {{ form.is_active }}
+            <label for="{{ form.is_active.id_for_label }}">{{ form.is_active.label }}</label>
+          </div>
+          {% if form.is_active.help_text %}<span class="help">{{ form.is_active.help_text }}</span>{% endif %}
+          {{ form.is_active.errors }}
+        </div>
+      </div>
+
+      <div class="staff-form-actions">
+        <button type="submit" class="btn-gold">{{ submit_label }}</button>
+        {% if not is_edit %}
+          <button type="submit" name="_add_another" value="1" class="btn-ghost">ثبت و کالای بعدی</button>
+        {% endif %}
+        <a class="btn-ghost" href="{% url 'products:staff_product_list' %}" style="display:inline-flex;align-items:center;text-decoration:none;">انصراف</a>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

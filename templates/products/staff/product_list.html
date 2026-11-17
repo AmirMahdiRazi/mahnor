@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}مدیریت کالاها | مه‌نور{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'order/order.css' %}">
+<link rel="stylesheet" href="{% static 'order/staff.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="staff-page">
+  <h1>کالاهای گالری</h1>
+  <p class="staff-sub">
+    کل: {{ total_count }} · فعال: {{ active_count }}
+    ·
+    <a href="{% url 'order:staff_order_list' %}" style="color: var(--gold-2);">پنل سفارش‌ها</a>
+  </p>
+
+  <div class="staff-toolbar">
+    <a class="staff-tab is-active" href="{% url 'products:staff_product_create' %}">+ ثبت کالای جدید</a>
+
+    <form class="staff-search" method="get" action="{% url 'products:staff_product_list' %}">
+      <input
+        type="search"
+        name="q"
+        value="{{ q }}"
+        placeholder="نام / کد / دسته…"
+        autocomplete="off"
+      >
+      <button type="submit" class="staff-search-btn">جستجو</button>
+    </form>
+  </div>
+
+  {% if products %}
+    <div class="staff-table-wrap">
+      <table class="staff-table">
+        <thead>
+          <tr>
+            <th>کد</th>
+            <th>نام</th>
+            <th>دسته</th>
+            <th>وزن</th>
+            <th>عیار</th>
+            <th>اجرت</th>
+            <th>وضعیت</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in products %}
+            <tr>
+              <td><strong style="color: var(--gold-2);">{{ p.code }}</strong></td>
+              <td>{{ p.name }}</td>
+              <td>{{ p.category.name }}</td>
+              <td>{{ p.weight }} گرم</td>
+              <td>{{ p.karat }}</td>
+              <td>{{ p.wage|floatformat:0 }} ت</td>
+              <td>
+                <span class="staff-badge {% if p.is_active %}is-delivered{% else %}is-cancelled{% endif %}">
+                  {% if p.is_active %}فعال{% else %}غیرفعال{% endif %}
+                </span>
+              </td>
+              <td>
+                <a href="{% url 'products:staff_product_edit' p.pk %}">ویرایش</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="staff-empty">
+      کالایی پیدا نشد.
+      <a href="{% url 'products:staff_product_create' %}" style="color: var(--gold-2);">اولین کالا را ثبت کنید</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

@@ -10,7 +10,7 @@ from gold.views import latest_gold_price
 urlpatterns = [
     path("admin/", admin.site.urls),
     path("accounts/", include("accounts.urls")),
-    path("", include("products.urls")),
+    path("", include(("products.urls", "products"), namespace="products")),
     path("", include("pages.urls")),
     path("gold/prices/", latest_gold_price, name="gold_prices"),
     path("order/", include("order.urls")),
