@@ -198,6 +198,7 @@
   }
 
   var priceUrl = "/gold/prices/";
+  var PRICE_ERROR = "سامانه قیمت طلا دچار مشکل شده است.";
 
   function formatToman(value) {
     return new Intl.NumberFormat("fa-IR").format(value);
@@ -235,7 +236,6 @@
     return "آخرین به‌روزرسانی: " + datePart + " — " + timePart;
   }
 
-  // قیمت محصول = وزن × قیمت هر گرم طلای ۱۸ + اجرت ثابت
   function updateProductPrices(gold18PerGram) {
     var perGram = Number(gold18PerGram);
     if (!perGram || perGram <= 0) return;
@@ -253,6 +253,20 @@
     });
   }
 
+  function showPriceError(message) {
+    var msg = message || PRICE_ERROR;
+    ["gold_18", "coin_emami", "coin_azadi"].forEach(function (key) {
+      var valueNode = document.querySelector('[data-price="' + key + '"]');
+      if (valueNode) valueNode.textContent = "—";
+      paintChange(document.querySelector('[data-change="' + key + '"]'), null);
+    });
+    var updated = document.getElementById("price-updated");
+    if (updated) {
+      updated.textContent = msg;
+      updated.classList.add("is-error");
+    }
+  }
+
   function paintPrices(data) {
     ["gold_18", "coin_emami", "coin_azadi"].forEach(function (key) {
       var item = data[key];
@@ -262,7 +276,6 @@
       paintChange(document.querySelector('[data-change="' + key + '"]'), item.change);
     });
 
-    // قیمت لحظه‌ای محصولات از روی طلای ۱۸ عیار
     var gold18 = data.gold_18 && data.gold_18.value;
     if (gold18 != null) {
       updateProductPrices(gold18);
@@ -270,7 +283,7 @@
 
     var updated = document.getElementById("price-updated");
     if (updated) {
-      // زمان از created_at مدل GoldPrice (از API)
+      updated.classList.remove("is-error");
       var raw = data.created_at || data.updated_at || null;
       if (raw) {
         var dt = new Date(raw);
@@ -286,11 +299,22 @@
   function loadPrices() {
     fetch(priceUrl, { headers: { Accept: "application/json" } })
       .then(function (response) {
-        if (!response.ok) throw new Error("price");
-        return response.json();
+        return response.json().then(function (body) {
+          return { ok: response.ok, status: response.status, body: body };
+        });
       })
-      .then(paintPrices)
-      .catch(function () {});
+      .then(function (result) {
+        if (!result.ok) {
+          var detail =
+            (result.body && result.body.detail) || PRICE_ERROR;
+          showPriceError(detail);
+          return;
+        }
+        paintPrices(result.body);
+      })
+      .catch(function () {
+        showPriceError(PRICE_ERROR);
+      });
   }
 
   loadPrices();
