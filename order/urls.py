@@ -12,12 +12,12 @@ urlpatterns = [
     path("cart/clear/", views.clear_cart, name="clear_cart"),
     path("cart/checkout/", views.create_order, name="create_order"),
 
-    # پنل ادمین گالری (staff)
+    # پنل ادمین گالری (staff) — آدرس با کد پیگیری
     path("staff/", staff_views.staff_order_list, name="staff_order_list"),
-    path("staff/<int:order_id>/", staff_views.staff_order_detail, name="staff_order_detail"),
-    path("staff/<int:order_id>/confirm/", staff_views.staff_confirm_order, name="staff_confirm_order"),
-    path("staff/<int:order_id>/deliver/", staff_views.staff_deliver_order, name="staff_deliver_order"),
-    path("staff/<int:order_id>/cancel/", staff_views.staff_cancel_order, name="staff_cancel_order"),
+    path("staff/<str:tracking_code>/", staff_views.staff_order_detail, name="staff_order_detail"),
+    path("staff/<str:tracking_code>/confirm/", staff_views.staff_confirm_order, name="staff_confirm_order"),
+    path("staff/<str:tracking_code>/deliver/", staff_views.staff_deliver_order, name="staff_deliver_order"),
+    path("staff/<str:tracking_code>/cancel/", staff_views.staff_cancel_order, name="staff_cancel_order"),
 
     # سفارش‌های کاربر
     path("", views.order_list, name="order_list"),
