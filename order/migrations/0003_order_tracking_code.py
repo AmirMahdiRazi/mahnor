@@ -1,4 +1,5 @@
 from django.db import migrations, models
+from django.db.models import Q
 
 
 def backfill_tracking_codes(apps, schema_editor):
@@ -13,7 +14,7 @@ def backfill_tracking_codes(apps, schema_editor):
         .values_list("tracking_code", flat=True)
     )
 
-    for order in Order.objects.filter(models.Q(tracking_code__isnull=True) | models.Q(tracking_code="")):
+    for order in Order.objects.filter(Q(tracking_code__isnull=True) | Q(tracking_code="")):
         for _ in range(200):
             code = f"{secrets.randbelow(modulus):0{length}d}"
             if code not in used:
