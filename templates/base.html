@@ -23,7 +23,7 @@
             <span class="account-sep" aria-hidden="true">|</span>
             <a class="account-link" href="{% url 'order:order_list' %}">سفارش‌ها</a>
           {% else %}
-            <a class="account-link" href="{% url 'account' %}">
+            <a class="account-link" href="{% url 'accounts:account' %}">
               <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><circle cx="12" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 19.5c1.2-3 3.4-4.5 6.5-4.5s5.3 1.5 6.5 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
               <span>ورود / ثبت‌نام</span>
             </a>
@@ -44,8 +44,8 @@
             <a class="nav-link" href="/">خانه</a>
             <a class="nav-link" href="/#products">محصولات</a>
             <a class="nav-link" href="/#prices">قیمت طلا</a>
-            <a class="nav-link" href="/about-us/">درباره ما</a>
-            <a class="nav-link" href="/contact/">تماس با ما</a>
+            <a class="nav-link" href="{% url 'about-us' %}">درباره ما</a>
+            <a class="nav-link" href="{% url 'contact' %}">تماس با ما</a>
           </nav>
         </div>
       </div>
@@ -77,8 +77,8 @@
         <nav class="footer-links" aria-label="پاورقی">
           <a href="/#products">محصولات</a>
           <a href="/#prices">قیمت طلا</a>
-          <a href="/about-us/">درباره ما</a>
-          <a href="/contact/">تماس با ما</a>
+          <a href="{% url 'about-us' %}">درباره ما</a>
+          <a href="{% url 'contact' %}">تماس با ما</a>
         </nav>
         <div class="footer-links">
           <p>تهران، زعفرانیه</p>
