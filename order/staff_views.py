@@ -18,6 +18,10 @@ def _base_queryset():
     return Order.objects.select_related("user", "delivered_by").prefetch_related("items")
 
 
+def _get_order(tracking_code: str) -> Order:
+    return get_object_or_404(_base_queryset(), tracking_code=tracking_code)
+
+
 def _search_orders(qs, q: str):
     """
     جستجوی پیشوندی:
@@ -90,20 +94,7 @@ def staff_order_list(request):
 
     qs = _search_orders(qs, q)
 
-    # کد تحویل کامل ۶ رقمی و فقط یک نتیجه → مستقیم جزئیات
-    if q and tab == "active" and len(q) == 6 and q.isdigit():
-        matches = list(qs.filter(pickup_code=q)[:2])
-        if len(matches) == 1:
-            return redirect("order:staff_order_detail", order_id=matches[0].pk)
-
-    # کد پیگیری کامل (طول فعلی) و یک نتیجه → جزئیات
-    from .models import TRACKING_CODE_LENGTH
-
-    if q and tab == "active" and len(q) == TRACKING_CODE_LENGTH and q.isdigit():
-        matches = list(qs.filter(tracking_code=q)[:2])
-        if len(matches) == 1:
-            return redirect("order:staff_order_detail", order_id=matches[0].pk)
-
+    # بدون redirect خودکار — ادمین خودش جزئیات را باز می‌کند
     return render(
         request,
         "order/staff/order_list.html",
@@ -117,51 +108,51 @@ def staff_order_list(request):
 
 
 @staff_member_required
-def staff_order_detail(request, order_id):
-    order = get_object_or_404(_base_queryset(), pk=order_id)
+def staff_order_detail(request, tracking_code):
+    order = _get_order(tracking_code)
     return render(request, "order/staff/order_detail.html", {"order": order})
 
 
 @staff_member_required
 @require_POST
-def staff_confirm_order(request, order_id):
-    order = get_object_or_404(Order, pk=order_id)
+def staff_confirm_order(request, tracking_code):
+    order = _get_order(tracking_code)
     try:
         confirm_order(order)
     except InvalidOrderStateError as exc:
         messages.error(request, exc.message)
-        return redirect("order:staff_order_detail", order_id=order.pk)
+        return redirect("order:staff_order_detail", tracking_code=order.tracking_code)
 
     messages.success(
         request,
-        f"سفارش #{order.pk} تأیید شد. کد تحویل برای مشتری در پنل خودش نمایش داده می‌شود.",
+        f"سفارش با کد پیگیری {order.tracking_code} تأیید شد. کد تحویل برای مشتری صادر شد.",
     )
-    return redirect("order:staff_order_detail", order_id=order.pk)
+    return redirect("order:staff_order_detail", tracking_code=order.tracking_code)
 
 
 @staff_member_required
 @require_POST
-def staff_deliver_order(request, order_id):
-    order = get_object_or_404(Order, pk=order_id)
+def staff_deliver_order(request, tracking_code):
+    order = _get_order(tracking_code)
     try:
         deliver_order(order, request.user, request.POST.get("pickup_code", ""))
     except OrderError as exc:
         messages.error(request, exc.message)
-        return redirect("order:staff_order_detail", order_id=order.pk)
+        return redirect("order:staff_order_detail", tracking_code=order.tracking_code)
 
-    messages.success(request, f"سفارش #{order.pk} با موفقیت تحویل داده شد.")
-    return redirect("order:staff_order_detail", order_id=order.pk)
+    messages.success(request, f"سفارش {order.tracking_code} با موفقیت تحویل داده شد.")
+    return redirect("order:staff_order_detail", tracking_code=order.tracking_code)
 
 
 @staff_member_required
 @require_POST
-def staff_cancel_order(request, order_id):
-    order = get_object_or_404(Order, pk=order_id)
+def staff_cancel_order(request, tracking_code):
+    order = _get_order(tracking_code)
     try:
         cancel_order_and_restock(order)
     except OrderError as exc:
         messages.error(request, exc.message)
-        return redirect("order:staff_order_detail", order_id=order.pk)
+        return redirect("order:staff_order_detail", tracking_code=order.tracking_code)
 
-    messages.success(request, f"سفارش #{order.pk} لغو شد.")
+    messages.success(request, f"سفارش {order.tracking_code} لغو شد.")
     return redirect("order:staff_order_list")
