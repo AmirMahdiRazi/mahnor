@@ -1,23 +1,34 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}سفارش #{{ order.id }} | مه‌نور{% endblock %}
+{% block title %}سفارش {{ order.user_order_number }} | مه‌نور{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'order/order.css' %}">
+<link rel="stylesheet" href="{% static 'order/panel.css' %}">
 {% endblock %}
 
 {% block content %}
 <section class="order-page">
   <div class="order-head">
     <p class="kicker">جزئیات سفارش</p>
-    <h1 class="section-title">سفارش #{{ order.id }}</h1>
+    <h1 class="section-title">سفارش {{ order.user_order_number }}</h1>
     <div class="order-ornament" aria-hidden="true"><span></span></div>
     <p class="order-head-copy">
       <span class="order-status">{{ order.get_status_display }}</span>
       · {{ order.created_at|date:"Y/m/d H:i" }}
     </p>
   </div>
+
+  {% if order.status == "confirmed" and order.pickup_code %}
+    <div class="panel-highlight" style="margin-bottom: 28px;">
+      <p class="tag">کد تحویل حضوری</p>
+      <div class="panel-code-wrap">
+        <code>{{ order.pickup_code }}</code>
+        <p class="note">این کد را هنگام مراجعه به گالری اعلام کنید. با شماره سفارش یکی نیست.</p>
+      </div>
+    </div>
+  {% endif %}
 
   {% for item in order.items.all %}
     <article class="order-item-row">
@@ -43,7 +54,7 @@
   <div class="order-invoice">
     <div class="order-invoice-head">
       <p class="order-invoice-brand">MAHNOR</p>
-      <p class="order-invoice-title">فاکتور سفارش</p>
+      <p class="order-invoice-title">فاکتور سفارش {{ order.user_order_number }}</p>
     </div>
     <div class="order-invoice-body">
       <div class="order-inv-row">
@@ -55,7 +66,7 @@
         <span>{{ order.total_weight }} گرم</span>
       </div>
       <div class="order-inv-row is-highlight">
-        <span>ارزش طلا (قفل‌شده)</span>
+        <span>ارزش طلا</span>
         <span>{{ order.total_gold_value|floatformat:0 }} تومان</span>
       </div>
       <div class="order-inv-row is-highlight">
@@ -71,7 +82,11 @@
       <p class="order-invoice-note">توضیحات شما: {{ order.note }}</p>
     {% else %}
       <p class="order-invoice-note">
-        مبلغ در لحظه ثبت سفارش قفل شده است. لطفاً برای تحویل حضوری به گالری مراجعه کنید.
+        {% if order.status == "confirmed" %}
+          سفارش تأیید شده است. با کد تحویل به گالری مراجعه کنید.
+        {% else %}
+          مبلغ در لحظه ثبت سفارش قفل شده است.
+        {% endif %}
       </p>
     {% endif %}
     <div class="order-invoice-actions">
@@ -81,7 +96,7 @@
           <button type="submit" class="btn-ghost">لغو سفارش</button>
         </form>
       {% endif %}
-      <a href="{% url 'order:order_list' %}" class="btn-ghost">بازگشت به لیست سفارش‌ها</a>
+      <a href="{% url 'order:order_list' %}" class="btn-ghost">بازگشت به پنل من</a>
     </div>
     <div class="order-invoice-foot">
       تهران، زعفرانیه · ۰۲۱−۹۱۰۹۴۵۲۰<br>
