@@ -30,7 +30,7 @@
                 <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M4 4h7v7H4V4Zm9 0h7v7h-7V4ZM4 13h7v7H4v-7Zm9 3h7v4h-7v-4Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
               </a>
             {% endif %}
-            <form method="post" action="{% url 'logout' %}" class="account-logout-form">
+            <form method="post" action="{% url 'accounts:logout' %}" class="account-logout-form">
               {% csrf_token %}
               <button type="submit" class="account-icon-btn" title="خروج" aria-label="خروج">
                 <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M10 7V5.5A1.5 1.5 0 0 1 11.5 4h7A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 10 18.5V17" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M4 12h10M7 9l-3 3 3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
