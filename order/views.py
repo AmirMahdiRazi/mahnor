@@ -1,47 +1,39 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
-from django.db import transaction
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
-from products.models import Product
-
-from .models import Cart, CartItem, Order, OrderItem
-
-
-def get_or_create_cart(user):
-    cart, _ = Cart.objects.get_or_create(user=user)
-    return cart
+from .models import CartItem, Order
+from .services import (
+    EmptyCartError,
+    OrderError,
+    add_product_to_cart,
+    cancel_order_and_restock,
+    create_order_from_cart,
+    get_or_create_cart,
+    resolve_product,
+)
 
 
 @login_required
 @require_POST
 def add_to_cart(request):
-    product_id = request.POST.get("item_id") or request.POST.get("product_id")
-    product_code = request.POST.get("item_code") or request.POST.get("code")
-    quantity = int(request.POST.get("quantity", 1))
-
-    if product_id:
-        product = get_object_or_404(Product, pk=product_id, is_active=True)
-    elif product_code:
-        product = get_object_or_404(Product, code=product_code, is_active=True)
-    else:
-        messages.error(request, "محصول مشخص نشده است.")
+    product = resolve_product(
+        product_id=request.POST.get("item_id") or request.POST.get("product_id"),
+        product_code=request.POST.get("item_code") or request.POST.get("code"),
+    )
+    if product is None:
+        messages.error(request, "محصول مشخص نشده یا موجود نیست.")
         return redirect(request.META.get("HTTP_REFERER", "home"))
 
-    quantity = 1
     cart = get_or_create_cart(request.user)
+    _, created = add_product_to_cart(cart, product)
 
-    item, created = CartItem.objects.get_or_create(
-        cart=cart,
-        product=product,
-        defaults={"quantity": quantity},
-    )
-    if not created:
-        messages.info(request, "این محصول از قبل در سبد شماست.")
-    else:
+    if created:
         messages.success(request, f"{product.name} به سبد اضافه شد.")
+    else:
+        messages.info(request, "این محصول از قبل در سبد شماست.")
 
     if request.headers.get("X-Requested-With") == "XMLHttpRequest":
         return JsonResponse({
@@ -57,11 +49,11 @@ def add_to_cart(request):
 def cart_view(request):
     cart = get_or_create_cart(request.user)
     items = cart.items.select_related("product", "product__category").all()
-    return render(request, "order/cart.html", {
-        "cart": cart,
-        "items": items,
-        "total": cart.total_price,
-    })
+    return render(
+        request,
+        "order/cart.html",
+        {"cart": cart, "items": items, "total": cart.total_price},
+    )
 
 
 @login_required
@@ -87,87 +79,40 @@ def clear_cart(request):
 @require_POST
 def create_order(request):
     cart = get_or_create_cart(request.user)
-    items = list(cart.items.select_related("product").all())
+    note = request.POST.get("note", "")
 
-    if not items:
-        messages.warning(request, "سبد خرید شما خالی است.")
+    try:
+        order = create_order_from_cart(cart, note=note)
+    except EmptyCartError as exc:
+        messages.warning(request, exc.message)
+        return redirect("order:cart")
+    except OrderError as exc:
+        messages.error(request, exc.message)
         return redirect("order:cart")
 
-    note = request.POST.get("note", "").strip()
+    for name in getattr(order, "_removed_product_names", []):
+        messages.error(request, f"محصول «{name}» دیگر موجود نیست و از سبد حذف شد.")
 
-    with transaction.atomic():
-        order_items_data = []
-        total_amount = 0
-
-        for cart_item in items:
-            product = cart_item.product
-
-            if not product.is_active:
-                messages.error(
-                    request,
-                    f"محصول «{product.name}» دیگر موجود نیست و از سبد حذف شد."
-                )
-                cart_item.delete()
-                continue
-
-            unit_price = product.price
-            gold_per_gram = product._gold_price_per_gram()
-            line_total = unit_price * cart_item.quantity
-
-            order_items_data.append({
-                "product": product,
-                "product_code": product.code,
-                "product_name": product.name,
-                "weight": product.weight,
-                "karat": product.karat,
-                "wage": product.wage,
-                "gold_price_per_gram": gold_per_gram,
-                "unit_price": unit_price,
-                "quantity": cart_item.quantity,
-                "total_price": line_total,
-            })
-            total_amount += line_total
-
-        if not order_items_data:
-            messages.error(request, "هیچ محصول معتبری برای ثبت سفارش وجود ندارد.")
-            return redirect("order:cart")
-
-        order = Order.objects.create(
-            user=request.user,
-            status=Order.STATUS_PENDING,
-            total_amount=total_amount,
-            note=note,
-        )
-
-        for data in order_items_data:
-            product = data.pop("product")
-            OrderItem.objects.create(order=order, product=product, **data)
-            product.is_active = False
-            product.save(update_fields=["is_active"])
-
-        cart.items.all().delete()
-
-    messages.success(
-        request,
-        f"سفارش شماره {order.user_order_number} ثبت شد."
-    )
+    messages.success(request, f"سفارش شماره {order.user_order_number} ثبت شد.")
     return redirect("order:order_detail", order_id=order.pk)
 
 
 @login_required
 def order_list(request):
-    """پنل کاربر — لیست سفارش‌ها با شماره ترتیبی شخصی."""
     orders = list(
         Order.objects.filter(user=request.user)
         .prefetch_related("items")
         .order_by("-created_at")
     )
-    # سفارش آماده تحویل برای باکس بالای لیست
-    ready = next((o for o in orders if o.status == Order.STATUS_CONFIRMED and o.pickup_code), None)
-    return render(request, "order/order_list.html", {
-        "orders": orders,
-        "ready_order": ready,
-    })
+    ready = next(
+        (o for o in orders if o.status == Order.STATUS_CONFIRMED and o.pickup_code),
+        None,
+    )
+    return render(
+        request,
+        "order/order_list.html",
+        {"orders": orders, "ready_order": ready},
+    )
 
 
 @login_required
@@ -189,14 +134,11 @@ def cancel_order(request, order_id):
         messages.error(request, "این سفارش قابل لغو نیست.")
         return redirect("order:order_detail", order_id=order.pk)
 
-    with transaction.atomic():
-        order.status = Order.STATUS_CANCELLED
-        order.save(update_fields=["status", "updated_at"])
-
-        for item in order.items.select_related("product"):
-            if item.product and not item.product.is_active:
-                item.product.is_active = True
-                item.product.save(update_fields=["is_active"])
+    try:
+        cancel_order_and_restock(order)
+    except OrderError as exc:
+        messages.error(request, exc.message)
+        return redirect("order:order_detail", order_id=order.pk)
 
     messages.success(request, "سفارش با موفقیت لغو شد.")
     return redirect("order:order_list")
