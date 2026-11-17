@@ -23,3 +23,42 @@
   color: #e8a0a0;
   opacity: 1;
 }
+
+/* آیکن‌های هدر: پنل و خروج */
+.account {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.account-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(40px * var(--topbar-scale, 1));
+  height: calc(40px * var(--topbar-scale, 1));
+  padding: 0;
+  border: 1px solid var(--line, rgba(212, 179, 106, 0.38));
+  border-radius: 12px;
+  background: transparent;
+  color: var(--cream, #f4ecdf);
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.account-icon-btn:hover {
+  color: var(--gold-2, #f0d59a);
+  border-color: var(--line-strong, rgba(212, 179, 106, 0.62));
+  background: rgba(212, 179, 106, 0.08);
+}
+
+.account-icon-btn .icon {
+  width: 20px;
+  height: 20px;
+}
+
+.account-logout-form {
+  display: inline-flex;
+  margin: 0;
+  padding: 0;
+}
