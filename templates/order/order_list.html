@@ -1,39 +1,76 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}سفارش‌های من | مه‌نور{% endblock %}
+{% block title %}پنل من | مه‌نور{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'order/order.css' %}">
+<link rel="stylesheet" href="{% static 'order/panel.css' %}">
 {% endblock %}
 
 {% block content %}
-<section class="order-page">
-  <div class="order-head">
-    <p class="kicker">حساب کاربری</p>
-    <h1 class="section-title">سفارش‌های من</h1>
-    <div class="order-ornament" aria-hidden="true"><span></span></div>
-  </div>
+<section class="panel-page">
+  <div class="panel-layout">
+    <aside class="panel-side">
+      <div class="panel-avatar" aria-hidden="true">
+        {{ user.first_name|default:user.mobile|slice:":1"|upper }}
+      </div>
+      <p class="panel-name">
+        {% if user.first_name or user.last_name %}
+          {{ user.first_name }} {{ user.last_name }}
+        {% else %}
+          کاربر مه‌نور
+        {% endif %}
+      </p>
+      <p class="panel-mobile">{{ user.mobile }}</p>
+      <nav aria-label="پنل کاربر">
+        <a class="is-active" href="{% url 'order:order_list' %}">سفارش‌های من</a>
+        <a href="{% url 'order:cart' %}">سبد خرید</a>
+        <a href="/">بازگشت به ویترین</a>
+      </nav>
+    </aside>
 
-  {% if orders %}
-    <div class="order-list">
-      {% for order in orders %}
-        <article class="order-card">
-          <div>
-            <h3>سفارش #{{ order.id }}</h3>
-            <p><span class="order-status">{{ order.get_status_display }}</span></p>
-            <p>مبلغ: {{ order.total_amount|floatformat:0 }} تومان</p>
-            <p>تاریخ: {{ order.created_at|date:"Y/m/d H:i" }}</p>
+    <div class="panel-main">
+      <h1>سفارش‌های من</h1>
+      <p class="panel-sub">شماره سفارش فقط مربوط به حساب شماست. کد تحویل فقط برای سفارش‌های تأییدشده نشان داده می‌شود.</p>
+
+      {% if ready_order %}
+        <div class="panel-highlight">
+          <p class="tag">آماده تحویل حضوری</p>
+          <h2>سفارش {{ ready_order.user_order_number }}</h2>
+          <div class="panel-code-wrap">
+            <code>{{ ready_order.pickup_code }}</code>
+            <p class="note">
+              این کد را در گالری به همکاران بگویید.
+              با شماره سفارش فرق دارد و بعد از تحویل باطل می‌شود.
+            </p>
           </div>
-          <a href="{% url 'order:order_detail' order.id %}" class="btn-ghost">جزئیات</a>
-        </article>
-      {% endfor %}
+          <p style="margin-top: 14px;">
+            <a href="{% url 'order:order_detail' ready_order.id %}" class="btn-ghost" style="width: auto; display: inline-flex; min-height: 40px; padding: 0 16px;">جزئیات این سفارش</a>
+          </p>
+        </div>
+      {% endif %}
+
+      {% if orders %}
+        {% for order in orders %}
+          <div class="panel-list-item">
+            <div>
+              <strong>سفارش {{ order.user_order_number }}</strong>
+              <div class="muted">{{ order.total_amount|floatformat:0 }} تومان · {{ order.created_at|date:"Y/m/d" }}</div>
+            </div>
+            <span class="panel-pill {% if order.status == 'pending' %}is-pending{% elif order.status == 'delivered' %}is-delivered{% elif order.status == 'cancelled' %}is-cancelled{% endif %}">
+              {{ order.get_status_display }}
+            </span>
+            <a href="{% url 'order:order_detail' order.id %}" class="btn-ghost">جزئیات</a>
+          </div>
+        {% endfor %}
+      {% else %}
+        <div class="panel-empty">
+          <p>هنوز سفارشی ثبت نکرده‌اید.</p>
+          <a href="{% url 'home' %}" class="btn-gold" style="display: inline-flex; width: auto; padding: 0 24px; margin-top: 12px;">مشاهده ویترین</a>
+        </div>
+      {% endif %}
     </div>
-  {% else %}
-    <div class="order-empty">
-      <p>هنوز سفارشی ثبت نکرده‌اید.</p>
-      <a href="{% url 'home' %}" class="btn-gold">مشاهده ویترین</a>
-    </div>
-  {% endif %}
+  </div>
 </section>
 {% endblock %}
