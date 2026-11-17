@@ -5,11 +5,6 @@ from django.utils.text import slugify
 
 
 class Category(models.Model):
-    """
-    دسته‌بندی محصول: انگشتر، گردنبند، دستبند، گوشواره، سرویس کامل و ...
-    بعداً از ادمین می‌توان دسته جدید اضافه کرد.
-    """
-
     name = models.CharField("نام دسته", max_length=100)
     slug = models.SlugField(
         "اسلاگ",
@@ -44,7 +39,7 @@ class Category(models.Model):
 class Product(models.Model):
     """
     محصول گالری.
-    قیمت لحظه‌ای = (وزن × قیمت هر گرم طلای ۱۸ از GoldPrice) + اجرت ثابت
+    قیمت لحظه‌ای فقط از Redis (منبع زنده طلا) محاسبه می‌شود.
     """
 
     category = models.ForeignKey(
@@ -87,33 +82,31 @@ class Product(models.Model):
         return f"{self.name} ({self.code})"
 
     def _gold_price_per_gram(self):
-        """
-        آخرین قیمت طلای ۱۸ عیار از مدل GoldPrice.
-        اگر اپ GoldPrice فرق دارد، label را عوض کنید.
-        """
-        from django.apps import apps
+        """قیمت هر گرم طلای ۱۸ فقط از Redis زنده."""
+        from gold.pricing import get_live_gold_18_per_gram
 
-        # اگر مدل GoldPrice در اپ دیگری است، مثلاً 'gallery.GoldPrice' را اصلاح کنید
-        for label in ("gallery.GoldPrice", "gold.GoldPrice", "home.GoldPrice", "core.GoldPrice"):
-            try:
-                app_label, model_name = label.split(".")
-                GoldPrice = apps.get_model(app_label, model_name)
-                latest = GoldPrice.objects.order_by("-created_at").first()
-                if latest is not None:
-                    return int(latest.gold_18)
-            except (LookupError, AttributeError):
-                continue
-        return 0
+        return get_live_gold_18_per_gram()
 
     @property
     def price(self):
-        """قیمت لحظه‌ای به تومان: وزن × قیمت گرم ۱۸ + اجرت."""
+        """
+        قیمت لحظه‌ای به تومان یا None اگر طلا نامعتبر باشد.
+        """
         per_gram = self._gold_price_per_gram()
+        if per_gram is None or per_gram <= 0:
+            return None
         weight = self.weight if isinstance(self.weight, Decimal) else Decimal(str(self.weight))
         gold_part = int(weight * Decimal(per_gram))
         return gold_part + int(self.wage)
 
     @property
     def price_display(self):
-        """قیمت با جداکننده هزارگان فارسی."""
-        return f"{self.price:,}".replace(",", "٬")
+        """نمایش قیمت یا «نامشخص»."""
+        value = self.price
+        if value is None:
+            return "نامشخص"
+        return f"{value:,}".replace(",", "٬")
+
+    @property
+    def price_is_available(self):
+        return self.price is not None
