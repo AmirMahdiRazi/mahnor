@@ -19,7 +19,7 @@ def _login_user(request, user, *, handle_remember=False):
 
 def login_view(request):
     """مسیر قدیمی لاگین — به account_view یکپارچه هدایت می‌شود."""
-    return redirect("accounts:account")
+    return redirect("account")
 
 
 def account_view(request):
