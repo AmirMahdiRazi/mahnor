@@ -7,27 +7,28 @@ from django.core.cache import cache
 from django.utils import timezone
 
 from .models import GoldPrice
+from .pricing import CACHE_KEY
 
 logger = logging.getLogger(__name__)
 
-# مدت نگهداری قیمت در Redis
 GOLD_CACHE_TTL = 45
 
 
 def update_gold_cache(record):
+    """ساخت payload زنده در Redis از روی رکورد آرشیو معتبر."""
     start = timezone.localtime().replace(
         hour=0, minute=0, second=0, microsecond=0
     )
 
     baseline = (
-        GoldPrice.objects.filter(created_at__lt=start)
+        GoldPrice.objects.filter(is_valid=True, created_at__lt=start)
         .order_by("-created_at", "-pk")
         .first()
     )
 
     if baseline is None:
         baseline = (
-            GoldPrice.objects.filter(created_at__gte=start)
+            GoldPrice.objects.filter(is_valid=True, created_at__gte=start)
             .exclude(pk=record.pk)
             .order_by("created_at", "pk")
             .first()
@@ -51,10 +52,30 @@ def update_gold_cache(record):
         "coin_emami": pack("coin_emami"),
         "coin_azadi": pack("coin_azadi"),
         "updated_at": record.created_at.isoformat(),
+        "is_valid": bool(record.is_valid),
     }
 
-    # همیشه TTL صریح — حتی اگر TIMEOUT پیش‌فرض None باشد
-    cache.set("latest_gold_price", data, timeout=GOLD_CACHE_TTL)
+    if record.is_valid:
+        cache.set(CACHE_KEY, data, timeout=GOLD_CACHE_TTL)
+    else:
+        cache.delete(CACHE_KEY)
+
+
+def mark_gold_unavailable():
+    """
+    قطع سامانه: Redis پاک + رکورد آرشیو نامعتبر (اختیاری برای گزارش).
+    قیمت‌های مثبت نمی‌نویسیم تا PositiveBigInteger حفظ شود.
+    """
+    cache.delete(CACHE_KEY)
+    # آرشیو: آخرین وضعیت نامعتبر بدون عدد جعلی — از آخرین معتبر کپی با is_valid=False
+    last = GoldPrice.objects.filter(is_valid=True).order_by("-created_at").first()
+    if last is not None:
+        GoldPrice.objects.create(
+            gold_18=last.gold_18,
+            coin_emami=last.coin_emami,
+            coin_azadi=last.coin_azadi,
+            is_valid=False,
+        )
 
 
 @shared_task(
@@ -112,20 +133,17 @@ def fetch_gold_prices():
             )
             prices[field] = price
 
-        record = GoldPrice.objects.create(**prices)
+        record = GoldPrice.objects.create(is_valid=True, **prices)
         update_gold_cache(record)
 
         logger.info("Gold prices saved successfully: %s", prices)
         return "Gold prices saved successfully"
 
-    except requests.exceptions.RequestException:
-        logger.exception("Error connecting to gold price website")
-        raise
-
-    except ValueError:
-        logger.exception("Error extracting gold prices")
-        raise
-
     except Exception:
-        logger.exception("Unexpected error in gold price task")
+        logger.exception("Gold price fetch failed; marking unavailable")
+        try:
+            mark_gold_unavailable()
+        except Exception:
+            logger.exception("Failed to mark gold unavailable")
+            cache.delete(CACHE_KEY)
         raise
