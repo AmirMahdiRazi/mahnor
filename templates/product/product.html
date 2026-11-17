@@ -11,6 +11,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@500;600;700&family=Vazirmatn:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'gallery/css/home.css' %}">
+  <link rel="stylesheet" href="{% static 'gallery/css/layout.css' %}">
   <link rel="stylesheet" href="{% static 'gallery/css/product.css' %}">
 </head>
 <body>
@@ -18,12 +19,10 @@
     <header class="topbar">
       <div class="topbar-inner">
         <div class="account">
-          <a class="account-link" href="/#login">
+          <a class="account-link" href="{% url 'accounts:account' %}">
             <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><circle cx="12" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 19.5c1.2-3 3.4-4.5 6.5-4.5s5.3 1.5 6.5 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
             <span>ورود</span>
           </a>
-          <span class="account-sep" aria-hidden="true">|</span>
-          <a class="account-link account-register" href="/#login">ثبت‌نام</a>
         </div>
         <a class="brand" href="/">
           <span class="brand-diamond" aria-hidden="true"></span>
@@ -37,11 +36,11 @@
             <span class="visually-hidden">باز کردن فهرست</span>
           </button>
           <nav id="site-nav" class="nav" aria-label="اصلی">
-            <a class="nav-link" data-nav="home" href="/">خانه</a>
-            <a class="nav-link is-active" data-nav="products" href="/#products">محصولات</a>
-            <a class="nav-link" data-nav="prices" href="/#prices">قیمت طلا</a>
-            <a class="nav-link" data-nav="about" href="/about/">درباره ما</a>
-            <a class="nav-link" data-nav="contact" href="/contact/">تماس با ما</a>
+            <a class="nav-link" href="/">خانه</a>
+            <a class="nav-link is-active" href="/#products">محصولات</a>
+            <a class="nav-link" href="/#prices">قیمت طلا</a>
+            <a class="nav-link" href="{% url 'about-us' %}">درباره ما</a>
+            <a class="nav-link" href="{% url 'contact' %}">تماس با ما</a>
           </nav>
         </div>
       </div>
@@ -97,10 +96,15 @@
             </ul>
 
             <div class="buy-row">
-              <p class="product-price">
-                {{ item.price_display|default:item.price }}
-                <small>تومان</small>
+              <p class="product-price" data-product-price>
+                {% if item.price_is_available %}
+                  {{ item.price_display }}
+                  <small>تومان</small>
+                {% else %}
+                  نامشخص
+                {% endif %}
               </p>
+              {% if item.price_is_available %}
               <form id="add-to-cart" class="product-buy" method="post" action="{% url 'order:add_to_cart' %}">
                 {% csrf_token %}
                 <input type="hidden" name="item_id" value="{{ item.id }}">
@@ -108,8 +112,15 @@
                 <input type="hidden" name="quantity" value="1">
                 <button class="btn-gold" type="submit">افزودن به سبد خرید</button>
               </form>
+              {% else %}
+              <button class="btn-gold" type="button" disabled>قیمت در دسترس نیست</button>
+              {% endif %}
             </div>
+            {% if item.price_is_available %}
             <p class="price-note">رقم نهایی هنگام صدور فاکتور قطعی می‌شود. هر قطعه یک‌بار به سبد اضافه می‌شود.</p>
+            {% else %}
+            <p class="price-note">سامانه قیمت طلا موقتاً در دسترس نیست؛ پس از برقراری دوباره می‌توانید خرید کنید.</p>
+            {% endif %}
           </div>
         </div>
       </section>
@@ -129,8 +140,8 @@
         <nav class="footer-links" aria-label="پاورقی">
           <a href="/#products">محصولات</a>
           <a href="/#prices">قیمت طلا</a>
-          <a href="/about/">درباره ما</a>
-          <a href="/contact/">تماس با ما</a>
+          <a href="{% url 'about-us' %}">درباره ما</a>
+          <a href="{% url 'contact' %}">تماس با ما</a>
         </nav>
         <div class="footer-links">
           <p>تهران، زعفرانیه</p>
