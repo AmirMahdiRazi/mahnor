@@ -32,17 +32,20 @@
 
     <div class="panel-main">
       <h1>سفارش‌های من</h1>
-      <p class="panel-sub">شماره سفارش فقط مربوط به حساب شماست. کد تحویل فقط برای سفارش‌های تأییدشده نشان داده می‌شود.</p>
+      <p class="panel-sub">کد پیگیری را به گالری بگویید تا سفارشتان پیدا شود. کد تحویل فقط بعد از تأیید پرداخت نمایش داده می‌شود.</p>
 
       {% if ready_order %}
         <div class="panel-highlight">
           <p class="tag">آماده تحویل حضوری</p>
           <h2>سفارش {{ ready_order.user_order_number }}</h2>
+          {% if ready_order.tracking_code %}
+            <p class="muted" style="margin-bottom: 10px;">کد پیگیری: <strong style="color: var(--gold-2); letter-spacing: 0.12em;">{{ ready_order.tracking_code }}</strong></p>
+          {% endif %}
           <div class="panel-code-wrap">
             <code>{{ ready_order.pickup_code }}</code>
             <p class="note">
-              این کد را در گالری به همکاران بگویید.
-              با شماره سفارش فرق دارد و بعد از تحویل باطل می‌شود.
+              کد تحویل را در گالری بگویید.
+              با کد پیگیری فرق دارد و بعد از تحویل باطل می‌شود.
             </p>
           </div>
           <p style="margin-top: 14px;">
@@ -56,7 +59,10 @@
           <div class="panel-list-item">
             <div>
               <strong>سفارش {{ order.user_order_number }}</strong>
-              <div class="muted">{{ order.total_amount|floatformat:0 }} تومان · {{ order.created_at|date:"Y/m/d" }}</div>
+              <div class="muted">
+                {% if order.tracking_code %}پیگیری {{ order.tracking_code }} · {% endif %}
+                {{ order.total_amount|floatformat:0 }} تومان · {{ order.created_at|date:"Y/m/d" }}
+              </div>
             </div>
             <span class="panel-pill {% if order.status == 'pending' %}is-pending{% elif order.status == 'delivered' %}is-delivered{% elif order.status == 'cancelled' %}is-cancelled{% endif %}">
               {{ order.get_status_display }}
