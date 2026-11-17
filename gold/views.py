@@ -1,40 +1,20 @@
-import time
-
+from django.core.cache import cache
 from django.http import JsonResponse
 from django.views.decorators.http import require_GET
-from django.core.cache import cache
 
-from .tasks import fetch_gold_prices
+ERROR_MESSAGE = "سامانه قیمت طلا دچار مشکل شده است."
 
 
 @require_GET
 def latest_gold_price(request):
-    try:
-        data = cache.get("latest_gold_price")
+    """
+    فقط از Redis می‌خواند.
+    اگر کلید نبود (منقضی شده یا Celery کار نکرده) → خطا.
+    اسکرپ / دیتابیس در این endpoint انجام نمی‌شود.
+    """
+    data = cache.get("latest_gold_price")
 
-        if data is None:
-            lock = cache.lock(
-                "gold_price_fetch_lock",
-                timeout=30,
-                blocking_timeout=10,
-            )
+    if data is None:
+        return JsonResponse({"detail": ERROR_MESSAGE}, status=503)
 
-            with lock:
-                data = cache.get("latest_gold_price")
-
-                if data is None:
-                    fetch_gold_prices()
-                    data = cache.get("latest_gold_price")
-
-            if data is None:
-                raise RuntimeError("Cache was not populated")
-
-        return JsonResponse(data)
-
-    except Exception:
-        return JsonResponse(
-            {
-                "detail": "سرویس دریافت قیمت موقتاً از دسترس خارج شده است."
-            },
-            status=503
-        )
+    return JsonResponse(data)
