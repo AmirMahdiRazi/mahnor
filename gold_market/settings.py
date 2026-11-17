@@ -64,6 +64,8 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    # آخرین‌ها تا کاربر و session آماده باشد و کل stack را ببیند
+    'gold_market.middleware.ExceptionLoggingMiddleware',
 ]
 
 ROOT_URLCONF = 'gold_market.urls'
@@ -279,7 +281,7 @@ LOGGING = {
         "file": {
             "class": "logging.handlers.RotatingFileHandler",
             "filename": str(LOG_DIR / "mahnor.log"),
-            "maxBytes": 5 * 1024 * 1024,  # 5 MB
+            "maxBytes": 5 * 1024 * 1024,
             "backupCount": 10,
             "formatter": "verbose",
             "encoding": "utf-8",
@@ -292,15 +294,41 @@ LOGGING = {
             "formatter": "verbose",
             "encoding": "utf-8",
         },
+        "error_file": {
+            "class": "logging.handlers.RotatingFileHandler",
+            "filename": str(LOG_DIR / "errors.log"),
+            "maxBytes": 5 * 1024 * 1024,
+            "backupCount": 30,
+            "formatter": "verbose",
+            "encoding": "utf-8",
+            "level": "WARNING",
+        },
     },
     "root": {
-        "handlers": ["console", "file"],
+        "handlers": ["console", "file", "error_file"],
         "level": os.getenv("LOG_LEVEL", "INFO"),
     },
     "loggers": {
         "django": {
-            "handlers": ["console", "file"],
+            "handlers": ["console", "file", "error_file"],
             "level": os.getenv("DJANGO_LOG_LEVEL", "INFO"),
+            "propagate": False,
+        },
+        # درخواست‌های 4xx/5xx و exceptionهای request که خود Django می‌نویسد
+        "django.request": {
+            "handlers": ["console", "file", "error_file"],
+            "level": "WARNING",
+            "propagate": False,
+        },
+        "django.security": {
+            "handlers": ["console", "file", "error_file"],
+            "level": "WARNING",
+            "propagate": False,
+        },
+        # middleware و لاگ‌های سفارشی سایت
+        "site.errors": {
+            "handlers": ["console", "file", "error_file"],
+            "level": "WARNING",
             "propagate": False,
         },
         "order": {
@@ -309,7 +337,7 @@ LOGGING = {
             "propagate": False,
         },
         "order.emails": {
-            "handlers": ["console", "order_file", "file"],
+            "handlers": ["console", "order_file", "file", "error_file"],
             "level": "INFO",
             "propagate": False,
         },
