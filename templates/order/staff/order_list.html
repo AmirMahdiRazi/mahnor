@@ -11,7 +11,7 @@
 {% block content %}
 <section class="staff-page">
   <h1>سفارش‌های گالری</h1>
-  <p class="staff-sub">جستجو با کد تحویل، شماره سفارش، موبایل یا نام</p>
+  <p class="staff-sub">با تایپ کردن جستجو می‌شود — موبایل، نام، فامیل یا کد تحویل</p>
 
   <div class="staff-toolbar">
     <div class="staff-tabs">
@@ -29,50 +29,98 @@
       </a>
     </div>
 
-    <form class="staff-search" method="get" action="{% url 'order:staff_order_list' %}">
+    <form class="staff-search" method="get" action="{% url 'order:staff_order_list' %}" id="staff-search-form">
       <input type="hidden" name="tab" value="{{ tab }}">
-      <input type="text" name="q" value="{{ q }}" placeholder="کد تحویل / موبایل / شماره…" inputmode="text" autocomplete="off">
-      <button type="submit">جستجو</button>
+      <input
+        type="search"
+        name="q"
+        id="staff-search-input"
+        value="{{ q }}"
+        placeholder="شروع کنید به نوشتن…"
+        inputmode="text"
+        autocomplete="off"
+        autofocus
+      >
+      <button type="submit" class="staff-search-btn">جستجو</button>
     </form>
   </div>
 
-  {% if orders %}
-    <div class="staff-table-wrap">
-      <table class="staff-table">
-        <thead>
-          <tr>
-            <th>شماره</th>
-            <th>مشتری</th>
-            <th>مبلغ</th>
-            <th>تاریخ</th>
-            <th>وضعیت</th>
-            <th></th>
-          </tr>
-        </thead>
-        <tbody>
-          {% for order in orders %}
+  <div id="staff-results">
+    {% if orders %}
+      <div class="staff-table-wrap">
+        <table class="staff-table">
+          <thead>
             <tr>
-              <td>#{{ order.id }}</td>
-              <td>
-                {{ order.user.first_name }} {{ order.user.last_name }}
-                <br>
-                <span style="color: var(--sand); font-size: 0.82rem;">{{ order.user.mobile }}</span>
-              </td>
-              <td>{{ order.total_amount|floatformat:0 }} ت</td>
-              <td>{{ order.created_at|date:"Y/m/d H:i" }}</td>
-              <td>
-                <span class="staff-badge {% if order.status == 'pending' %}is-pending{% elif order.status == 'delivered' %}is-delivered{% elif order.status == 'cancelled' %}is-cancelled{% endif %}">
-                  {{ order.get_status_display }}
-                </span>
-              </td>
-              <td><a href="{% url 'order:staff_order_detail' order.id %}">جزئیات</a></td>
+              <th>شماره</th>
+              <th>مشتری</th>
+              <th>مبلغ</th>
+              <th>تاریخ</th>
+              <th>وضعیت</th>
+              <th></th>
             </tr>
-          {% endfor %}
-        </tbody>
-      </table>
-    </div>
-  {% else %}
-    <div class="staff-empty">سفارشی در این بخش پیدا نشد.</div>
-  {% endif %}
+          </thead>
+          <tbody>
+            {% for order in orders %}
+              <tr>
+                <td>#{{ order.id }}</td>
+                <td>
+                  {{ order.user.first_name }} {{ order.user.last_name }}
+                  <br>
+                  <span style="color: var(--sand); font-size: 0.82rem;">{{ order.user.mobile }}</span>
+                </td>
+                <td>{{ order.total_amount|floatformat:0 }} ت</td>
+                <td>{{ order.created_at|date:"Y/m/d H:i" }}</td>
+                <td>
+                  <span class="staff-badge {% if order.status == 'pending' %}is-pending{% elif order.status == 'delivered' %}is-delivered{% elif order.status == 'cancelled' %}is-cancelled{% endif %}">
+                    {{ order.get_status_display }}
+                  </span>
+                </td>
+                <td><a href="{% url 'order:staff_order_detail' order.id %}">جزئیات</a></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="staff-empty">سفارشی در این بخش پیدا نشد.</div>
+    {% endif %}
+  </div>
 </section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  var form = document.getElementById("staff-search-form");
+  var input = document.getElementById("staff-search-input");
+  if (!form || !input) return;
+
+  var timer = null;
+  var DELAY = 280;
+
+  function runSearch() {
+    var url = form.action + "?" + new URLSearchParams(new FormData(form)).toString();
+    // نگه داشتن فوکوس و موقعیت کرسر بعد از رفرش
+    var pos = input.selectionStart;
+    sessionStorage.setItem("staffSearchCaret", String(pos));
+    window.location = url;
+  }
+
+  input.addEventListener("input", function () {
+    clearTimeout(timer);
+    timer = setTimeout(runSearch, DELAY);
+  });
+
+  // بازگرداندن کرسر بعد از بارگذاری
+  var saved = sessionStorage.getItem("staffSearchCaret");
+  if (saved !== null) {
+    var n = parseInt(saved, 10);
+    sessionStorage.removeItem("staffSearchCaret");
+    requestAnimationFrame(function () {
+      input.focus();
+      try { input.setSelectionRange(n, n); } catch (e) {}
+    });
+  }
+})();
+</script>
 {% endblock %}
