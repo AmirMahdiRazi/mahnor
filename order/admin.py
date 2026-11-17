@@ -41,6 +41,7 @@ class OrderItemInline(admin.TabularInline):
 class OrderAdmin(admin.ModelAdmin):
     list_display = (
         "id",
+        "tracking_code",
         "user",
         "status",
         "pickup_code",
@@ -49,11 +50,19 @@ class OrderAdmin(admin.ModelAdmin):
         "delivered_at",
     )
     list_filter = ("status", "created_at")
-    search_fields = ("user__mobile", "user__first_name", "user__last_name", "id", "pickup_code")
+    search_fields = (
+        "tracking_code",
+        "user__mobile",
+        "user__first_name",
+        "user__last_name",
+        "id",
+        "pickup_code",
+    )
     readonly_fields = (
         "created_at",
         "updated_at",
         "total_amount",
+        "tracking_code",
         "pickup_code",
         "pickup_code_attempts",
         "pickup_code_locked_until",
@@ -61,4 +70,3 @@ class OrderAdmin(admin.ModelAdmin):
         "delivered_by",
     )
     inlines = [OrderItemInline]
-    # وضعیت را از پنل staff تغییر دهید تا کد تحویل درست صادر شود
