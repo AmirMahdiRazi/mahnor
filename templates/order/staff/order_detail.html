@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}سفارش #{{ order.id }} | پنل گالری{% endblock %}
+{% block title %}پیگیری {{ order.tracking_code }} | پنل گالری{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'order/order.css' %}">
@@ -10,17 +10,14 @@
 
 {% block content %}
 <section class="staff-page">
-  <a class="staff-back" href="{% url 'order:staff_order_list' %}">← بازگشت به لیست</a>
+  <a class="staff-back" href="{% url 'order:staff_order_list' %}">← بازگشت به جستجوی سفارش‌ها</a>
 
-  <h1>سفارش #{{ order.id }}</h1>
+  <h1>کد پیگیری {{ order.tracking_code }}</h1>
   <p class="staff-sub">
     <span class="staff-badge {% if order.status == 'pending' %}is-pending{% elif order.status == 'delivered' %}is-delivered{% elif order.status == 'cancelled' %}is-cancelled{% endif %}">
       {{ order.get_status_display }}
     </span>
     · {{ order.created_at|date:"Y/m/d H:i" }}
-    {% if order.tracking_code %}
-      · پیگیری <strong style="color: var(--gold-2); letter-spacing: 0.15em;">{{ order.tracking_code }}</strong>
-    {% endif %}
   </p>
 
   <div class="staff-detail-grid">
@@ -75,11 +72,11 @@
       <p style="color: var(--sand); margin: 0 0 8px; font-size: 0.9rem;">
         پس از تأیید پرداخت، سفارش تأیید می‌شود و کد تحویل برای مشتری صادر می‌گردد.
       </p>
-      <form method="post" action="{% url 'order:staff_confirm_order' order.id %}">
+      <form method="post" action="{% url 'order:staff_confirm_order' order.tracking_code %}">
         {% csrf_token %}
         <button type="submit" class="btn-gold" style="width: auto; min-width: 200px;">تأیید سفارش و صدور کد</button>
       </form>
-      <form method="post" action="{% url 'order:staff_cancel_order' order.id %}" onsubmit="return confirm('لغو این سفارش؟');">
+      <form method="post" action="{% url 'order:staff_cancel_order' order.tracking_code %}" onsubmit="return confirm('لغو این سفارش؟');">
         {% csrf_token %}
         <button type="submit" class="btn-ghost" style="width: auto; min-width: 140px;">لغو سفارش</button>
       </form>
@@ -91,7 +88,7 @@
           <br><strong style="color: var(--gold-2);">ورود کد فعلاً قفل است.</strong>
         {% endif %}
       </p>
-      <form method="post" action="{% url 'order:staff_deliver_order' order.id %}">
+      <form method="post" action="{% url 'order:staff_deliver_order' order.tracking_code %}">
         {% csrf_token %}
         <input
           type="text"
@@ -108,7 +105,7 @@
           تأیید کد و تحویل
         </button>
       </form>
-      <form method="post" action="{% url 'order:staff_cancel_order' order.id %}" onsubmit="return confirm('لغو این سفارش؟');">
+      <form method="post" action="{% url 'order:staff_cancel_order' order.tracking_code %}" onsubmit="return confirm('لغو این سفارش؟');">
         {% csrf_token %}
         <button type="submit" class="btn-ghost" style="width: auto; min-width: 140px;">لغو سفارش</button>
       </form>
@@ -119,6 +116,10 @@
     {% else %}
       <p style="color: var(--sand); margin: 0;">این سفارش لغو شده است.</p>
     {% endif %}
+
+    <p style="margin: 8px 0 0;">
+      <a class="staff-back" href="{% url 'order:staff_order_list' %}" style="margin: 0;">جستجوی سفارش دیگر</a>
+    </p>
   </div>
 </section>
 {% endblock %}
