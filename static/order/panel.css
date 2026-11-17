@@ -53,6 +53,25 @@
   margin: 0 0 18px;
 }
 
+.panel-mobile-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.panel-phone-edit {
+  width: 32px !important;
+  height: 32px !important;
+  border-radius: 10px !important;
+  flex-shrink: 0;
+}
+
+.panel-phone-edit .icon {
+  width: 16px;
+  height: 16px;
+}
+
 .panel-side nav {
   display: flex;
   flex-direction: column;
