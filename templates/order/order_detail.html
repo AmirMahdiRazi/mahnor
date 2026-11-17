@@ -17,15 +17,28 @@
     <p class="order-head-copy">
       <span class="order-status">{{ order.get_status_display }}</span>
       · {{ order.created_at|date:"Y/m/d H:i" }}
+      {% if order.tracking_code %}
+        · کد پیگیری <strong style="color: var(--gold-2); letter-spacing: 0.12em;">{{ order.tracking_code }}</strong>
+      {% endif %}
     </p>
   </div>
+
+  {% if order.tracking_code %}
+    <div class="panel-highlight" style="margin-bottom: 16px;">
+      <p class="tag">کد پیگیری</p>
+      <div class="panel-code-wrap">
+        <code>{{ order.tracking_code }}</code>
+        <p class="note">این کد را به گالری بگویید تا سفارشتان سریع پیدا شود. با کد تحویل فرق دارد.</p>
+      </div>
+    </div>
+  {% endif %}
 
   {% if order.status == "confirmed" and order.pickup_code %}
     <div class="panel-highlight" style="margin-bottom: 28px;">
       <p class="tag">کد تحویل حضوری</p>
       <div class="panel-code-wrap">
         <code>{{ order.pickup_code }}</code>
-        <p class="note">این کد را هنگام مراجعه به گالری اعلام کنید. با شماره سفارش یکی نیست.</p>
+        <p class="note">این کد را هنگام تحویل در گالری اعلام کنید تا هویت سفارش تأیید شود.</p>
       </div>
     </div>
   {% endif %}
@@ -57,6 +70,10 @@
       <p class="order-invoice-title">فاکتور سفارش {{ order.user_order_number }}</p>
     </div>
     <div class="order-invoice-body">
+      <div class="order-inv-row">
+        <span>کد پیگیری</span>
+        <span>{{ order.tracking_code|default:"—" }}</span>
+      </div>
       <div class="order-inv-row">
         <span>تعداد قطعات</span>
         <span>{{ order.items.count }}</span>
