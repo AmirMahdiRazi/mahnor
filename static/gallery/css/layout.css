@@ -62,3 +62,19 @@
   margin: 0;
   padding: 0;
 }
+
+/* بدون خط زیر آیتم فعال منوی بالا */
+.nav-link.is-active::after {
+  display: none !important;
+  content: none !important;
+}
+
+/* هیرو فقط با کارت داستان (بدون فرم ورود) */
+.hero-panels-story-only {
+  width: min(520px, 100%);
+}
+
+.hero-panels-story-only .panel-story {
+  flex: 1;
+  width: 100%;
+}
