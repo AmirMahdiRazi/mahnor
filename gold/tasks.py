@@ -1,17 +1,17 @@
-
 import logging
-import requests
 
+import requests
 from bs4 import BeautifulSoup
 from celery import shared_task
-
-from .models import GoldPrice
-
 from django.core.cache import cache
 from django.utils import timezone
 
+from .models import GoldPrice
+
 logger = logging.getLogger(__name__)
 
+# مدت نگهداری قیمت در Redis
+GOLD_CACHE_TTL = 45
 
 
 def update_gold_cache(record):
@@ -36,13 +36,11 @@ def update_gold_cache(record):
     def calculate_change(current, previous):
         if previous in (None, 0):
             return None
-
         return round((current - previous) * 100 / previous, 3)
 
     def pack(field):
         current = getattr(record, field)
         earlier = getattr(baseline, field) if baseline else None
-
         return {
             "value": current,
             "change": calculate_change(current, earlier),
@@ -55,8 +53,8 @@ def update_gold_cache(record):
         "updated_at": record.created_at.isoformat(),
     }
 
-    cache.set("latest_gold_price", data, timeout=45)
-
+    # همیشه TTL صریح — حتی اگر TIMEOUT پیش‌فرض None باشد
+    cache.set("latest_gold_price", data, timeout=GOLD_CACHE_TTL)
 
 
 @shared_task(
@@ -70,7 +68,6 @@ def update_gold_cache(record):
     retry_jitter=True,
 )
 def fetch_gold_prices():
-
     try:
         url = "https://gheymat.live/gold/geram18/"
 
@@ -83,50 +80,42 @@ def fetch_gold_prices():
         response = requests.get(
             url,
             headers={"User-Agent": "Mozilla/5.0"},
-            timeout=20
+            timeout=20,
         )
-
         response.raise_for_status()
 
         soup = BeautifulSoup(response.text, "html.parser")
 
         translation = str.maketrans(
             "۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩",
-            "01234567890123456789"
+            "01234567890123456789",
         )
 
         prices = {}
 
         for field, path in products.items():
-
             link = soup.find("a", href=path)
-
             if link is None:
                 raise ValueError(f"Link not found: {path}")
 
             price_span = link.select_one(
                 "span.inline-flex.items-baseline.gap-1 > span"
             )
-
             if price_span is None:
                 raise ValueError(f"Price not found: {field}")
 
             price_text = price_span.get_text(strip=True)
-
             price = int(
                 price_text.translate(translation)
                 .replace(",", "")
                 .replace("٬", "")
             )
-
             prices[field] = price
 
         record = GoldPrice.objects.create(**prices)
-
         update_gold_cache(record)
 
         logger.info("Gold prices saved successfully: %s", prices)
-
         return "Gold prices saved successfully"
 
     except requests.exceptions.RequestException:
@@ -140,5 +129,3 @@ def fetch_gold_prices():
     except Exception:
         logger.exception("Unexpected error in gold price task")
         raise
-
-
