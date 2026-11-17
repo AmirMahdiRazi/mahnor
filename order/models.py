@@ -4,6 +4,7 @@ import secrets
 
 from django.conf import settings
 from django.db import models
+from django.db.models import Q
 from django.utils import timezone
 
 
@@ -187,6 +188,23 @@ class Order(models.Model):
         return f"سفارش #{self.pk} - {self.user} - {self.get_status_display()}"
 
     @property
+    def user_order_number(self):
+        """
+        شماره نمایشی فقط برای همین کاربر: ۱، ۲، ۳، …
+        (شناسه دیتابیس به کاربر نشان داده نمی‌شود.)
+        """
+        if not self.pk:
+            return None
+        return (
+            Order.objects.filter(user_id=self.user_id)
+            .filter(
+                Q(created_at__lt=self.created_at)
+                | Q(created_at=self.created_at, pk__lte=self.pk)
+            )
+            .count()
+        )
+
+    @property
     def can_cancel(self):
         return self.status == self.STATUS_PENDING
 
@@ -305,7 +323,7 @@ class OrderItem(models.Model):
     product_code = models.CharField("کد محصول", max_length=64)
     product_name = models.CharField("نام محصول", max_length=155)
     weight = models.DecimalField("وزن (گرم)", max_digits=8, decimal_places=3)
-    karat = models.PositiveSmallIntegerField("عیار")
+    karat = models.PositiveIntegerField("عیار") if False else models.PositiveSmallIntegerField("عیار")
     wage = models.PositiveIntegerField("اجرت (تومان)")
     gold_price_per_gram = models.PositiveIntegerField(
         "قیمت هر گرم طلا در لحظه سفارش",
