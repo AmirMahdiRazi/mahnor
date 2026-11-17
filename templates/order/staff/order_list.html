@@ -11,7 +11,11 @@
 {% block content %}
 <section class="staff-page">
   <h1>سفارش‌های گالری</h1>
-  <p class="staff-sub">با تایپ کردن جستجو می‌شود — کد پیگیری، موبایل، نام یا کد تحویل</p>
+  <p class="staff-sub">
+    با تایپ کردن جستجو می‌شود — کد پیگیری، موبایل، نام یا کد تحویل
+    ·
+    <a href="{% url 'staff_product_list' %}" style="color: var(--gold-2);">مدیریت کالاها</a>
+  </p>
 
   <div class="staff-toolbar">
     <div class="staff-tabs">

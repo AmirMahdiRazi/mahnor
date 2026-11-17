@@ -48,8 +48,8 @@ def staff_product_create(request):
                 f"محصول «{product.name}» با کد {product.code} ثبت شد.",
             )
             if request.POST.get("_add_another"):
-                return redirect("products:staff_product_create")
-            return redirect("products:staff_product_list")
+                return redirect("staff_product_create")
+            return redirect("staff_product_list")
         messages.error(request, "لطفاً خطاهای فرم را برطرف کنید.")
     else:
         form = ProductForm(initial={"karat": 18, "is_active": True})
@@ -79,7 +79,7 @@ def staff_product_edit(request, product_id):
                 request,
                 f"محصول «{product.name}» به‌روزرسانی شد.",
             )
-            return redirect("products:staff_product_list")
+            return redirect("staff_product_list")
         messages.error(request, "لطفاً خطاهای فرم را برطرف کنید.")
     else:
         form = ProductForm(instance=product)

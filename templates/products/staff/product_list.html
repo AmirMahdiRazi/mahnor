@@ -18,9 +18,9 @@
   </p>
 
   <div class="staff-toolbar">
-    <a class="staff-tab is-active" href="{% url 'products:staff_product_create' %}">+ ثبت کالای جدید</a>
+    <a class="staff-tab is-active" href="{% url 'staff_product_create' %}">+ ثبت کالای جدید</a>
 
-    <form class="staff-search" method="get" action="{% url 'products:staff_product_list' %}">
+    <form class="staff-search" method="get" action="{% url 'staff_product_list' %}">
       <input
         type="search"
         name="q"
@@ -62,7 +62,7 @@
                 </span>
               </td>
               <td>
-                <a href="{% url 'products:staff_product_edit' p.pk %}">ویرایش</a>
+                <a href="{% url 'staff_product_edit' p.pk %}">ویرایش</a>
               </td>
             </tr>
           {% endfor %}
@@ -72,7 +72,7 @@
   {% else %}
     <div class="staff-empty">
       کالایی پیدا نشد.
-      <a href="{% url 'products:staff_product_create' %}" style="color: var(--gold-2);">اولین کالا را ثبت کنید</a>
+      <a href="{% url 'staff_product_create' %}" style="color: var(--gold-2);">اولین کالا را ثبت کنید</a>
     </div>
   {% endif %}
 </section>

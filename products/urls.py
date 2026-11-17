@@ -2,8 +2,6 @@ from django.urls import path
 
 from . import staff_views, views
 
-app_name = "products"
-
 urlpatterns = [
     path("", views.home, name="home"),
     path("product/<str:code>/", views.product_detail, name="product_detail"),
