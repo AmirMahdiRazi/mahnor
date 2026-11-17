@@ -147,43 +147,57 @@ USE_I18N = True
 USE_TZ = True
 
 
-# Static files (CSS, JavaScript, Images)
-# https://docs.djangoproject.com/en/6.1/howto/static-files/
+# ---------------------------------------------------------------------------
+# Email (Django standard SMTP)
+# ---------------------------------------------------------------------------
+# برای Gmail از App Password استفاده کنید (نه رمز عادی).
+# در .env:
+#   EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend
+#   EMAIL_HOST=smtp.gmail.com
+#   EMAIL_PORT=587
+#   EMAIL_USE_TLS=True
+#   EMAIL_HOST_USER=raziamirmahdi002@gmail.com
+#   EMAIL_HOST_PASSWORD=your-16-char-app-password
+#   DEFAULT_FROM_EMAIL=raziamirmahdi002@gmail.com
+#   ORDER_NOTIFICATION_EMAIL=amirmahdirazi@gmail.com
 
-
-
-
-# Email
-# https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
-
-MAILER_BACKEND = os.getenv(
-    "MAILER_BACKEND",
-    "django.core.mail.backends.console.EmailBackend"
+EMAIL_BACKEND = os.getenv(
+    "EMAIL_BACKEND",
+    "django.core.mail.backends.console.EmailBackend",
 )
-
-MAILER_OPTIONS = {}
-
-if MAILER_BACKEND == "django.core.mail.backends.smtp.EmailBackend":
-    MAILER_OPTIONS = {
-        "host": os.getenv("MAILER_HOST", ""),
-        "port": int(os.getenv("MAILER_PORT", "587")),
-        "username": os.getenv("MAILER_USERNAME", ""),
-        "password": os.getenv("MAILER_PASSWORD", ""),
-        "use_tls": os.getenv("MAILER_USE_TLS", "True").lower() == "true",
-        "use_ssl": os.getenv("MAILER_USE_SSL", "False").lower() == "true",
-    }
-
-MAILERS = {
-    "default": {
-        "BACKEND": MAILER_BACKEND,
-        "OPTIONS": MAILER_OPTIONS,
-    }
-}
+EMAIL_HOST = os.getenv("EMAIL_HOST", "smtp.gmail.com")
+EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
+EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "raziamirmahdi002@gmail.com")
+EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
+EMAIL_USE_TLS = os.getenv("EMAIL_USE_TLS", "True").lower() == "true"
+EMAIL_USE_SSL = os.getenv("EMAIL_USE_SSL", "False").lower() == "true"
 
 DEFAULT_FROM_EMAIL = os.getenv(
     "DEFAULT_FROM_EMAIL",
-    "noreply@mahnor.com"
+    EMAIL_HOST_USER or "raziamirmahdi002@gmail.com",
 )
+
+# گیرنده‌ی اعلان تأیید سفارش (ادمین)
+ORDER_NOTIFICATION_EMAIL = os.getenv(
+    "ORDER_NOTIFICATION_EMAIL",
+    "amirmahdirazi@gmail.com",
+)
+
+# سازگاری با نام‌های قدیمی MAILER_* در صورت وجود
+if os.getenv("MAILER_BACKEND"):
+    EMAIL_BACKEND = os.getenv("MAILER_BACKEND", EMAIL_BACKEND)
+if os.getenv("MAILER_HOST"):
+    EMAIL_HOST = os.getenv("MAILER_HOST", EMAIL_HOST)
+if os.getenv("MAILER_PORT"):
+    EMAIL_PORT = int(os.getenv("MAILER_PORT", str(EMAIL_PORT)))
+if os.getenv("MAILER_USERNAME"):
+    EMAIL_HOST_USER = os.getenv("MAILER_USERNAME", EMAIL_HOST_USER)
+if os.getenv("MAILER_PASSWORD"):
+    EMAIL_HOST_PASSWORD = os.getenv("MAILER_PASSWORD", EMAIL_HOST_PASSWORD)
+if os.getenv("MAILER_USE_TLS") is not None:
+    EMAIL_USE_TLS = os.getenv("MAILER_USE_TLS", "True").lower() == "true"
+if os.getenv("MAILER_USE_SSL") is not None:
+    EMAIL_USE_SSL = os.getenv("MAILER_USE_SSL", "False").lower() == "true"
 
 
 # static and media
@@ -198,6 +212,7 @@ STATICFILES_DIRS = [
 MEDIA_URL = "/media/"
 
 MEDIA_ROOT = BASE_DIR / "media"
+
 
 
 
@@ -237,6 +252,7 @@ SESSION_SAVE_EVERY_REQUEST = True
 
 # Session expires when browser closes
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True
+
 
 
 

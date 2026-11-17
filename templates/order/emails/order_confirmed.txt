@@ -1,0 +1,34 @@
+سفارش تأیید شد — ماه نور
+========================
+
+کد پیگیری: {{ order.tracking_code }}
+شماره سفارش: #{{ order.pk }}
+وضعیت: {{ status_display }}
+تاریخ ثبت: {{ created_at_display }}
+
+--- اطلاعات مشتری ---
+نام: {{ full_name }}
+موبایل: {{ mobile }}
+{% if order.note %}یادداشت مشتری: {{ order.note }}{% endif %}
+
+--- کد تحویل حضوری ---
+کد تحویل: {{ order.pickup_code }}
+
+--- اقلام سفارش ---
+{% for item in items %}
+• {{ item.product_name }} (کد: {{ item.product_code }})
+  وزن: {{ item.weight }} گرم | عیار: {{ item.karat }}
+  اجرت واحد: {{ item.wage }} تومان | قیمت واحد: {{ item.unit_price }} تومان
+  تعداد: {{ item.quantity }} | جمع آیتم: {{ item.total_price }} تومان
+  قیمت طلای هر گرم در لحظه سفارش: {{ item.gold_price_per_gram }} تومان
+{% empty %}
+(آیتمی ثبت نشده)
+{% endfor %}
+
+--- جمع‌ها ---
+وزن کل: {{ total_weight }} گرم
+اجرت کل: {{ total_wage_display }}
+ارزش طلا: {{ total_gold_value_display }}
+مبلغ کل سفارش: {{ total_amount_display }}
+
+این پیام به‌صورت خودکار پس از تأیید نهایی سفارش ارسال شده است.

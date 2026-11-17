@@ -7,6 +7,7 @@ from django.db import transaction
 
 from products.models import Product
 
+from .emails import send_order_confirmed_notification
 from .models import Cart, CartItem, Order, OrderItem, generate_unique_tracking_code
 
 
@@ -145,7 +146,12 @@ def cancel_order_and_restock(order: Order) -> None:
 def confirm_order(order: Order) -> str:
     if order.status != Order.STATUS_PENDING:
         raise InvalidOrderStateError("فقط سفارش در انتظار قابل تأیید است.")
-    return order.mark_confirmed()
+    pickup_code = order.mark_confirmed()
+
+    # بعد از commit تراکنش، ایمیل ارسال شود تا در صورت rollback ایمیل نرود.
+    transaction.on_commit(lambda: send_order_confirmed_notification(order))
+
+    return pickup_code
 
 
 @transaction.atomic
