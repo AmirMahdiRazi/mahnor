@@ -56,7 +56,7 @@ class Cart(models.Model):
     @property
     def total_gold_value(self):
         if self.total_price is None:
-            return None cont
+            return None
         return max(0, int(self.total_price) - int(self.total_wage))
 
 
