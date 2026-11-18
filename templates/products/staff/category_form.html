@@ -1,0 +1,108 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ page_title }} | مه‌نور{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'order/order.css' %}">
+<link rel="stylesheet" href="{% static 'order/staff.css' %}">
+<style>
+  .staff-form-grid {
+    display: grid;
+    gap: 14px 18px;
+    grid-template-columns: 1fr 1fr;
+  }
+  @media (max-width: 720px) {
+    .staff-form-grid { grid-template-columns: 1fr; }
+  }
+  .staff-field { display: flex; flex-direction: column; gap: 6px; }
+  .staff-field.full { grid-column: 1 / -1; }
+  .staff-field label { font-size: 0.85rem; color: var(--sand); }
+  .staff-field .help { font-size: 0.78rem; color: var(--sand); opacity: 0.85; }
+  .staff-field .errorlist {
+    margin: 0; padding: 0; list-style: none; color: #e0a0a0; font-size: 0.82rem;
+  }
+  .staff-input {
+    min-height: 44px; padding: 8px 12px; border-radius: 12px;
+    border: 1px solid var(--line); background: rgba(0, 0, 0, 0.45);
+    color: var(--cream); font-family: inherit; width: 100%; box-sizing: border-box;
+  }
+  .staff-checkbox { width: 18px; height: 18px; accent-color: #d4b36a; }
+  .staff-check-row { display: flex; align-items: center; gap: 10px; margin-top: 4px; }
+  .staff-form-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px; }
+  .btn-gold, .btn-ghost {
+    min-height: 44px; padding: 0 18px; border-radius: 12px;
+    font-family: inherit; cursor: pointer; border: 1px solid var(--line);
+  }
+  .btn-gold {
+    background: rgba(212, 179, 106, 0.2); border-color: var(--gold); color: var(--gold-2);
+  }
+  .btn-ghost { background: rgba(0, 0, 0, 0.35); color: var(--cream); }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="staff-page">
+  <a class="staff-back" href="{% url 'staff_category_list' %}">← بازگشت به لیست دسته‌ها</a>
+
+  <h1>{{ page_title }}</h1>
+  <p class="staff-sub">
+    {% if next == 'product_create' %}
+      بعد از ثبت، به فرم کالای جدید برمی‌گردید و این دسته انتخاب می‌شود.
+    {% else %}
+      دسته‌ها برای فیلتر و گروه‌بندی محصولات در گالری استفاده می‌شوند.
+    {% endif %}
+  </p>
+
+  <div class="staff-card">
+    <form method="post" novalidate>
+      {% csrf_token %}
+      {% if next %}<input type="hidden" name="next" value="{{ next }}">{% endif %}
+
+      {% if form.non_field_errors %}
+        <ul class="errorlist">{{ form.non_field_errors }}</ul>
+      {% endif %}
+
+      <div class="staff-form-grid">
+        <div class="staff-field full">
+          <label for="{{ form.name.id_for_label }}">{{ form.name.label }} *</label>
+          {{ form.name }}
+          {% if form.name.help_text %}<span class="help">{{ form.name.help_text }}</span>{% endif %}
+          {{ form.name.errors }}
+        </div>
+
+        <div class="staff-field">
+          <label for="{{ form.slug.id_for_label }}">{{ form.slug.label }}</label>
+          {{ form.slug }}
+          {% if form.slug.help_text %}<span class="help">{{ form.slug.help_text }}</span>{% endif %}
+          {{ form.slug.errors }}
+        </div>
+
+        <div class="staff-field">
+          <label for="{{ form.sort_order.id_for_label }}">{{ form.sort_order.label }}</label>
+          {{ form.sort_order }}
+          {% if form.sort_order.help_text %}<span class="help">{{ form.sort_order.help_text }}</span>{% endif %}
+          {{ form.sort_order.errors }}
+        </div>
+
+        <div class="staff-field full">
+          <div class="staff-check-row">
+            {{ form.is_active }}
+            <label for="{{ form.is_active.id_for_label }}">{{ form.is_active.label }}</label>
+          </div>
+          {% if form.is_active.help_text %}<span class="help">{{ form.is_active.help_text }}</span>{% endif %}
+          {{ form.is_active.errors }}
+        </div>
+      </div>
+
+      <div class="staff-form-actions">
+        <button type="submit" class="btn-gold">{{ submit_label }}</button>
+        {% if not is_edit and next != 'product_create' %}
+          <button type="submit" name="_add_another" value="1" class="btn-ghost">ثبت و دسته بعدی</button>
+        {% endif %}
+        <a class="btn-ghost" href="{% if next == 'product_create' %}{% url 'staff_product_create' %}{% else %}{% url 'staff_category_list' %}{% endif %}" style="display:inline-flex;align-items:center;text-decoration:none;">انصراف</a>
+      </div>
+    </form>
+  </div>
+</section>
+{% endblock %}

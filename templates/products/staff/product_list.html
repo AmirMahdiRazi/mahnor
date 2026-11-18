@@ -14,11 +14,14 @@
   <p class="staff-sub">
     کل: {{ total_count }} · فعال: {{ active_count }}
     ·
-    <a href="{% url 'order:staff_order_list' %}" style="color: var(--gold-2);">پنل سفارش‌ها</a>
+    <a href="{% url 'staff_category_list' %}" style="color: var(--gold-2);">دسته‌ها</a>
+    ·
+    <a href="{% url 'order:staff_order_list' %}" style="color: var(--gold-2);">سفارش‌ها</a>
   </p>
 
   <div class="staff-toolbar">
     <a class="staff-tab is-active" href="{% url 'staff_product_create' %}">+ ثبت کالای جدید</a>
+    <a class="staff-tab" href="{% url 'staff_category_create' %}">+ ثبت دسته</a>
 
     <form class="staff-search" method="get" action="{% url 'staff_product_list' %}">
       <input

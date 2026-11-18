@@ -11,13 +11,36 @@ class CategoryForm(forms.ModelForm):
             "name": "نام دسته",
             "slug": "اسلاگ",
             "sort_order": "ترتیب نمایش",
-            "is_active": "فعال",
+            "is_active": "فعال / قابل نمایش",
+        }
+        help_texts = {
+            "name": "مثلاً انگشتر، گردنبند، گوشواره",
+            "slug": "اختیاری — برای فیلتر فرانت (مثلاً ring). اگر خالی باشد از نام ساخته می‌شود",
+            "sort_order": "عدد کوچکتر زودتر در لیست دیده می‌شود",
+            "is_active": "دسته‌های غیرفعال در فرم کالا و سایت نشان داده نمی‌شوند",
         }
         widgets = {
-            "name": forms.TextInput(attrs={"class": "form-control", "placeholder": "مثلاً انگشتر"}),
-            "slug": forms.TextInput(attrs={"class": "form-control", "placeholder": "مثلاً ring"}),
-            "sort_order": forms.NumberInput(attrs={"class": "form-control", "min": 0}),
+            "name": forms.TextInput(
+                attrs={"class": "staff-input", "placeholder": "مثلاً انگشتر"}
+            ),
+            "slug": forms.TextInput(
+                attrs={"class": "staff-input", "placeholder": "مثلاً ring — اختیاری"}
+            ),
+            "sort_order": forms.NumberInput(
+                attrs={"class": "staff-input", "min": 0, "value": 0}
+            ),
+            "is_active": forms.CheckboxInput(attrs={"class": "staff-checkbox"}),
         }
+
+    def clean_name(self):
+        name = (self.cleaned_data.get("name") or "").strip()
+        if not name:
+            raise forms.ValidationError("نام دسته الزامی است.")
+        return name
+
+    def clean_slug(self):
+        slug = (self.cleaned_data.get("slug") or "").strip()
+        return slug
 
 
 class ProductForm(forms.ModelForm):

@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}مدیریت دسته‌ها | مه‌نور{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'order/order.css' %}">
+<link rel="stylesheet" href="{% static 'order/staff.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="staff-page">
+  <h1>دسته‌های گالری</h1>
+  <p class="staff-sub">
+    کل: {{ total_count }} · فعال: {{ active_count }}
+    ·
+    <a href="{% url 'staff_product_list' %}" style="color: var(--gold-2);">کالاها</a>
+    ·
+    <a href="{% url 'order:staff_order_list' %}" style="color: var(--gold-2);">سفارش‌ها</a>
+  </p>
+
+  <div class="staff-toolbar">
+    <a class="staff-tab is-active" href="{% url 'staff_category_create' %}">+ ثبت دسته جدید</a>
+
+    <form class="staff-search" method="get" action="{% url 'staff_category_list' %}">
+      <input
+        type="search"
+        name="q"
+        value="{{ q }}"
+        placeholder="نام / اسلاگ…"
+        autocomplete="off"
+      >
+      <button type="submit" class="staff-search-btn">جستجو</button>
+    </form>
+  </div>
+
+  {% if categories %}
+    <div class="staff-table-wrap">
+      <table class="staff-table">
+        <thead>
+          <tr>
+            <th>نام</th>
+            <th>اسلاگ</th>
+            <th>ترتیب</th>
+            <th>تعداد کالا</th>
+            <th>وضعیت</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for c in categories %}
+            <tr>
+              <td><strong>{{ c.name }}</strong></td>
+              <td style="color: var(--sand); direction: ltr; text-align: right;">{{ c.slug }}</td>
+              <td>{{ c.sort_order }}</td>
+              <td>{{ c.product_count }}</td>
+              <td>
+                <span class="staff-badge {% if c.is_active %}is-delivered{% else %}is-cancelled{% endif %}">
+                  {% if c.is_active %}فعال{% else %}غیرفعال{% endif %}
+                </span>
+              </td>
+              <td>
+                <a href="{% url 'staff_category_edit' c.pk %}">ویرایش</a>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="staff-empty">
+      دسته‌ای پیدا نشد.
+      <a href="{% url 'staff_category_create' %}" style="color: var(--gold-2);">اولین دسته را ثبت کنید</a>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}
