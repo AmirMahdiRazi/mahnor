@@ -21,7 +21,7 @@
 
   <div class="staff-toolbar">
     <div class="staff-tabs">
-      <a class="staff-tab is-active" href="{% url 'staff_product_create' %}">+ ساخت کالا</a>
+      <a class="staff-tab" href="{% url 'staff_product_create' %}">+ ساخت کالا</a>
       <a class="staff-tab" href="{% url 'staff_category_create' %}">+ ساخت دسته</a>
       <a class="staff-tab {% if tab == 'active' %}is-active{% endif %}" href="{% url 'order:staff_order_list' %}?tab=active{% if q %}&q={{ q }}{% endif %}">
         فعال
