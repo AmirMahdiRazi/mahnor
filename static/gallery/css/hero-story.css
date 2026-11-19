@@ -1,0 +1,64 @@
+/* کارت معرفی hero — بزرگ‌تر وقتی فقط پنل داستان نمایش داده می‌شود */
+
+.hero-panels-story-only {
+  width: min(620px, 100%);
+}
+
+.hero-panels-story-only .panel-story {
+  padding: 44px 40px 36px;
+  gap: 24px;
+  min-height: 440px;
+  border-radius: 30px;
+}
+
+.hero-panels-story-only .eyebrow {
+  font-size: 0.98rem;
+  letter-spacing: 0.02em;
+}
+
+.hero-panels-story-only .display {
+  font-size: clamp(2.1rem, 3.6vw, 3.1rem);
+  line-height: 1.3;
+}
+
+.hero-panels-story-only .lede {
+  font-size: 1.08rem;
+  line-height: 1.9;
+  max-width: 36em;
+}
+
+.hero-panels-story-only .perk {
+  font-size: 0.9rem;
+  gap: 10px;
+}
+
+.hero-panels-story-only .perk-icon {
+  width: 58px;
+  height: 58px;
+}
+
+.hero-panels-story-only .card-sign {
+  font-size: 0.82rem;
+  margin-top: 8px;
+}
+
+/* لینک‌های ادمین در منو */
+.nav-link-staff {
+  color: var(--gold-2) !important;
+  font-weight: 600;
+}
+
+.nav-link-staff:hover {
+  color: var(--cream) !important;
+}
+
+@media (max-width: 720px) {
+  .hero-panels-story-only .panel-story {
+    padding: 28px 20px 24px;
+    min-height: 0;
+  }
+
+  .hero-panels-story-only .display {
+    font-size: clamp(1.7rem, 6vw, 2.2rem);
+  }
+}

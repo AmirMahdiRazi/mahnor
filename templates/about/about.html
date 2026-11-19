@@ -12,38 +12,20 @@
   <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cormorant+Garamond:wght@500;600;700&family=Vazirmatn:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{% static 'gallery/css/home.css' %}">
   <link rel="stylesheet" href="{% static 'gallery/css/about.css' %}">
+  <link rel="stylesheet" href="{% static 'gallery/css/hero-story.css' %}">
 </head>
 <body>
   <div class="page">
     <header class="topbar">
       <div class="topbar-inner">
-        <div class="account">
-          <a class="account-link" href="/#login">
-            <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><circle cx="12" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 19.5c1.2-3 3.4-4.5 6.5-4.5s5.3 1.5 6.5 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-            <span>ورود</span>
-          </a>
-          <span class="account-sep" aria-hidden="true">|</span>
-          <a class="account-link account-register" href="/#login">ثبت‌نام</a>
-        </div>
+        {% include "partials/topbar_account.html" %}
         <a class="brand" href="/">
           <span class="brand-diamond" aria-hidden="true"></span>
           <span class="brand-letter">M</span>
           <span class="brand-en">MAHNOR</span>
           <span class="brand-fa">مه‌نور</span>
         </a>
-        <div class="nav-wrap">
-          <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="site-nav">
-            <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-            <span class="visually-hidden">باز کردن فهرست</span>
-          </button>
-          <nav id="site-nav" class="nav" aria-label="اصلی">
-            <a class="nav-link" data-nav="home" href="/">خانه</a>
-            <a class="nav-link" data-nav="products" href="/#products">محصولات</a>
-            <a class="nav-link" data-nav="prices" href="/#prices">قیمت طلا</a>
-            <a class="nav-link is-active" data-nav="about" href="/about/">درباره ما</a>
-            <a class="nav-link" data-nav="contact" href="/#contact">تماس با ما</a>
-          </nav>
-        </div>
+        {% include "partials/topbar_nav.html" with nav_active="about" %}
       </div>
     </header>
 
@@ -110,7 +92,7 @@
             <p class="section-copy">نور ویترین در عکس نیست. اگر قطعه‌ای را پسندیده‌اید، پیش از خرید از نزدیک وزن و ساختش را ببینید.</p>
             <div class="visit-actions">
               <a class="btn-gold" href="/#products">قطعات منتخب</a>
-              <a class="btn-ghost" href="/#contact">درخواست بازدید</a>
+              <a class="btn-ghost" href="{% url 'contact' %}">درخواست بازدید</a>
             </div>
           </div>
           <ul class="info-list">
@@ -145,8 +127,8 @@
         <nav class="footer-links" aria-label="پاورقی">
           <a href="/#products">محصولات</a>
           <a href="/#prices">قیمت طلا</a>
-          <a href="/about/">درباره ما</a>
-          <a href="/#contact">تماس با ما</a>
+          <a href="{% url 'about-us' %}">درباره ما</a>
+          <a href="{% url 'contact' %}">تماس با ما</a>
         </nav>
         <div class="footer-links">
           <p>تهران، زعفرانیه</p>
