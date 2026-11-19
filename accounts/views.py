@@ -19,10 +19,16 @@ def _login_user(request, user, *, handle_remember=False):
 
 def login_view(request):
     """مسیر قدیمی لاگین — به account_view یکپارچه هدایت می‌شود."""
+    if request.user.is_authenticated:
+        return redirect("home")
     return redirect("accounts:account")
 
 
 def account_view(request):
+    # کاربر لاگین‌شده نباید صفحه ورود را ببیند
+    if request.user.is_authenticated:
+        return redirect("home")
+
     mode = request.GET.get("mode", "login")
 
     if request.method == "POST":

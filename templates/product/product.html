@@ -18,31 +18,14 @@
   <div class="page">
     <header class="topbar">
       <div class="topbar-inner">
-        <div class="account">
-          <a class="account-link" href="{% url 'accounts:account' %}">
-            <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><circle cx="12" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.5 19.5c1.2-3 3.4-4.5 6.5-4.5s5.3 1.5 6.5 4.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-            <span>ورود</span>
-          </a>
-        </div>
+        {% include "partials/topbar_account.html" %}
         <a class="brand" href="/">
           <span class="brand-diamond" aria-hidden="true"></span>
           <span class="brand-letter">M</span>
           <span class="brand-en">MAHNOR</span>
           <span class="brand-fa">مه‌نور</span>
         </a>
-        <div class="nav-wrap">
-          <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="site-nav">
-            <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-            <span class="visually-hidden">باز کردن فهرست</span>
-          </button>
-          <nav id="site-nav" class="nav" aria-label="اصلی">
-            <a class="nav-link" href="/">خانه</a>
-            <a class="nav-link is-active" href="/#products">محصولات</a>
-            <a class="nav-link" href="/#prices">قیمت طلا</a>
-            <a class="nav-link" href="{% url 'about-us' %}">درباره ما</a>
-            <a class="nav-link" href="{% url 'contact' %}">تماس با ما</a>
-          </nav>
-        </div>
+        {% include "partials/topbar_nav.html" with nav_active="products" %}
       </div>
     </header>
 

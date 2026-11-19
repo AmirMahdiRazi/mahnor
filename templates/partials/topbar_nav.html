@@ -1,0 +1,18 @@
+{# منوی اصلی — برای staff لینک ساخت کالا و دسته #}
+<div class="nav-wrap">
+  <button type="button" class="menu-btn" id="menu-btn" aria-expanded="false" aria-controls="site-nav">
+    <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+    <span class="visually-hidden">باز کردن فهرست</span>
+  </button>
+  <nav id="site-nav" class="nav" aria-label="اصلی">
+    <a class="nav-link {% if nav_active == 'home' %}is-active{% endif %}" href="/">خانه</a>
+    <a class="nav-link {% if nav_active == 'products' %}is-active{% endif %}" href="/#products">محصولات</a>
+    <a class="nav-link {% if nav_active == 'prices' %}is-active{% endif %}" href="/#prices">قیمت طلا</a>
+    <a class="nav-link {% if nav_active == 'about' %}is-active{% endif %}" href="{% url 'about-us' %}">درباره ما</a>
+    <a class="nav-link {% if nav_active == 'contact' %}is-active{% endif %}" href="{% url 'contact' %}">تماس با ما</a>
+    {% if user.is_staff %}
+      <a class="nav-link nav-link-staff" href="{% url 'staff_product_create' %}">ساخت کالا</a>
+      <a class="nav-link nav-link-staff" href="{% url 'staff_category_create' %}">ساخت دسته</a>
+    {% endif %}
+  </nav>
+</div>
