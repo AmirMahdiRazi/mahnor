@@ -13,8 +13,7 @@
               {% with cover=category.products.all|first %}
                 {% if cover and cover.image %}
                   <img
-                    src="{{ cover.image_card.url|default:cover.image.url }}"
-                    srcset="{{ cover.get_image_srcset }}"
+                    src="{{ cover.image.url }}"
                     alt="{{ category.name }}"
                     width="600"
                     height="800"
@@ -23,18 +22,15 @@
                     sizes="(max-width: 640px) 50vw, 25vw"
                   >
                 {% else %}
-                  <picture>
-                    <source srcset="{% static 'gallery/img/hero.webp' %}" type="image/webp">
-                    <img
-                      src="{% static 'gallery/img/hero.jpg' %}"
-                      alt="{{ category.name }}"
-                      width="600"
-                      height="800"
-                      loading="lazy"
-                      decoding="async"
-                      sizes="(max-width: 640px) 50vw, 25vw"
-                    >
-                  </picture>
+                  <img
+                    src="{% static 'gallery/img/hero.webp' %}"
+                    alt="{{ category.name }}"
+                    width="600"
+                    height="800"
+                    loading="lazy"
+                    decoding="async"
+                    sizes="(max-width: 640px) 50vw, 25vw"
+                  >
                 {% endif %}
               {% endwith %}
               <h3 class="collection-title">{{ category.name }}</h3>
@@ -73,8 +69,7 @@
                 <div class="product-media">
                   {% if product.image %}
                     <img
-                      src="{{ product.image_card.url|default:product.image.url }}"
-                      srcset="{{ product.get_image_srcset }}"
+                      src="{{ product.image.url }}"
                       alt="{{ product.name }}"
                       width="600"
                       height="800"
@@ -83,18 +78,15 @@
                       sizes="(max-width: 640px) 100vw, (max-width: 1080px) 50vw, 33vw"
                     >
                   {% else %}
-                    <picture>
-                      <source srcset="{% static 'gallery/img/hero.webp' %}" type="image/webp">
-                      <img
-                        src="{% static 'gallery/img/hero.jpg' %}"
-                        alt="{{ product.name }}"
-                        width="600"
-                        height="800"
-                        loading="lazy"
-                        decoding="async"
-                        sizes="(max-width: 640px) 100vw, (max-width: 1080px) 50vw, 33vw"
-                      >
-                    </picture>
+                    <img
+                      src="{% static 'gallery/img/hero.webp' %}"
+                      alt="{{ product.name }}"
+                      width="600"
+                      height="800"
+                      loading="lazy"
+                      decoding="async"
+                      sizes="(max-width: 640px) 100vw, (max-width: 1080px) 50vw, 33vw"
+                    >
                   {% endif %}
                 </div>
                 <div class="product-body">
