@@ -58,6 +58,8 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    # WhiteNoise: سرو static با Gunicorn (حتی وقتی DEBUG=False)
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -198,6 +200,16 @@ STATICFILES_DIRS = [
     BASE_DIR / "static",
 ]
 
+# WhiteNoise: فشرده‌سازی و کش فایل‌های collectstatic
+STORAGES = {
+    "default": {
+        "BACKEND": "django.core.files.storage.FileSystemStorage",
+    },
+    "staticfiles": {
+        "BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage",
+    },
+}
+
 MEDIA_URL = "/media/"
 
 MEDIA_ROOT = BASE_DIR / "media"
@@ -314,7 +326,6 @@ LOGGING = {
             "level": os.getenv("DJANGO_LOG_LEVEL", "INFO"),
             "propagate": False,
         },
-        # درخواست‌های 4xx/5xx و exceptionهای request که خود Django می‌نویسد
         "django.request": {
             "handlers": ["console", "file", "error_file"],
             "level": "WARNING",
@@ -325,7 +336,6 @@ LOGGING = {
             "level": "WARNING",
             "propagate": False,
         },
-        # middleware و لاگ‌های سفارشی سایت
         "site.errors": {
             "handlers": ["console", "file", "error_file"],
             "level": "WARNING",
