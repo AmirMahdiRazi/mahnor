@@ -40,6 +40,7 @@ class Product(models.Model):
     """
     محصول گالری.
     قیمت لحظه‌ای فقط از Redis (منبع زنده طلا) محاسبه می‌شود.
+    عکس محصول هنگام ذخیره به WebP تبدیل می‌شود.
     """
 
     category = models.ForeignKey(
@@ -55,7 +56,7 @@ class Product(models.Model):
         upload_to="products/",
         null=True,
         blank=True,
-        help_text="اختیاری",
+        help_text="پس از آپلود به‌صورت WebP ذخیره می‌شود",
     )
     karat = models.PositiveSmallIntegerField("عیار", default=18)
     weight = models.DecimalField(
@@ -80,6 +81,31 @@ class Product(models.Model):
 
     def __str__(self):
         return f"{self.name} ({self.code})"
+
+    def save(self, *args, **kwargs):
+        # تبدیل عکس جدید به WebP قبل از ذخیره روی دیسک
+        if self.image and hasattr(self.image, "file"):
+            name = (getattr(self.image, "name", "") or "").lower()
+            # فقط اگر هنوز webp نیست یا فایل تازه آپلود شده
+            needs = not name.endswith(".webp")
+            if needs or getattr(self.image, "_file", None) is not None:
+                try:
+                    from products.image_utils import image_file_to_webp_content
+
+                    f = self.image
+                    # فایل در حافظه / TemporaryUploadedFile
+                    if hasattr(f, "open"):
+                        try:
+                            f.open("rb")
+                        except Exception:
+                            pass
+                    content = image_file_to_webp_content(f, basename=self.code or "product")
+                    # جایگزینی فیلد بدون ذخیرهٔ نسخهٔ اصلی
+                    self.image.save(content.name, content, save=False)
+                except Exception:
+                    # اگر تبدیل شکست خورد، فایل اصلی حفظ می‌شود تا ثبت کالا متوقف نشود
+                    pass
+        super().save(*args, **kwargs)
 
     def _gold_price_per_gram(self):
         """قیمت هر گرم طلای ۱۸ فقط از Redis زنده."""

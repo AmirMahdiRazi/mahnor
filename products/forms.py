@@ -71,7 +71,7 @@ class ProductForm(forms.ModelForm):
         help_texts = {
             "category": "دسته نمایش در گالری",
             "detail": "اختیاری — حداکثر ۲۵۵ کاراکتر",
-            "image": "اختیاری — فرمت‌های رایج تصویر",
+            "image": "JPG/PNG/… آپلود کنید؛ به‌صورت WebP فشرده ذخیره می‌شود",
             "karat": "معمولاً ۱۸",
             "weight": "مثلاً ۳.۲۰۰",
             "code": "یکتا؛ برای پیگیری و آدرس صفحه محصول",
@@ -86,7 +86,9 @@ class ProductForm(forms.ModelForm):
             "detail": forms.TextInput(
                 attrs={"class": "staff-input", "placeholder": "توضیح کوتاه اختیاری"}
             ),
-            "image": forms.ClearableFileInput(attrs={"class": "staff-input", "accept": "image/*"}),
+            "image": forms.ClearableFileInput(
+                attrs={"class": "staff-input", "accept": "image/jpeg,image/png,image/webp,image/*"}
+            ),
             "karat": forms.NumberInput(attrs={"class": "staff-input", "min": 1, "max": 24}),
             "weight": forms.NumberInput(
                 attrs={
