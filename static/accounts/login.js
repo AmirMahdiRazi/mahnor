@@ -16,12 +16,12 @@ document.addEventListener("DOMContentLoaded", () => {
         login: {
             title: "ورود به حساب کاربری",
             description: "برای ادامه، شماره موبایل و رمز عبور خود را وارد کنید.",
-            welcome: "به مه‌نوره خوش آمدید"
+            welcome: "به زرین گالری خوش آمدید"
         },
         register: {
             title: "ایجاد حساب کاربری",
             description: "برای ثبت‌نام، اطلاعات زیر را وارد کنید.",
-            welcome: "به خانواده مه‌نوره بپیوندید"
+            welcome: "به خانواده زرین گالری بپیوندید"
         }
     };
 
