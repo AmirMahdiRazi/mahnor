@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}سفارش {{ order.user_order_number }} | مه‌نور{% endblock %}
+{% block title %}سفارش {{ order.user_order_number }} | زرین گالری{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'order/order.css' %}">
@@ -49,7 +49,7 @@
         {% if item.product and item.product.image %}
           <img src="{{ item.product.image.url }}" alt="{{ item.product_name }}" loading="lazy">
         {% else %}
-          <span class="photo-fallback" aria-hidden="true">M</span>
+          <span class="photo-fallback" aria-hidden="true">Z</span>
         {% endif %}
       </div>
       <div class="order-item-info">
@@ -66,7 +66,7 @@
 
   <div class="order-invoice">
     <div class="order-invoice-head">
-      <p class="order-invoice-brand">MAHNOR</p>
+      <p class="order-invoice-brand">ZARRIN</p>
       <p class="order-invoice-title">فاکتور سفارش {{ order.user_order_number }}</p>
     </div>
     <div class="order-invoice-body">
@@ -117,7 +117,7 @@
     </div>
     <div class="order-invoice-foot">
       تهران، زعفرانیه · ۰۲۱−۹۱۰۹۴۵۲۰<br>
-      مه‌نور · درخشش ماندگار
+      زرین گالری · درخشش ماندگار
     </div>
   </div>
 </section>

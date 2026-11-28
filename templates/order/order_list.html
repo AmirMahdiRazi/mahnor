@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}پنل من | مه‌نور{% endblock %}
+{% block title %}پنل من | زرین گالری{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'order/order.css' %}">
@@ -19,7 +19,7 @@
         {% if user.first_name or user.last_name %}
           {{ user.first_name }} {{ user.last_name }}
         {% else %}
-          کاربر مه‌نور
+          کاربر زرین گالری
         {% endif %}
       </p>
       <p class="panel-mobile panel-mobile-row">
