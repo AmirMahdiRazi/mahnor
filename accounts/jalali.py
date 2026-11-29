@@ -10,7 +10,6 @@ def _div(a: int, b: int) -> int:
 
 
 def jalali_to_gregorian(jy: int, jm: int, jd: int) -> date:
-    """تبدیل سال/ماه/روز شمسی به date میلادی."""
     jy -= 979
     jm -= 1
     jd -= 1
@@ -57,7 +56,6 @@ def jalali_to_gregorian(jy: int, jm: int, jd: int) -> date:
 
 
 def gregorian_to_jalali(g: date) -> tuple[int, int, int]:
-    """تبدیل date میلادی به (سال، ماه، روز) شمسی."""
     gy, gm, gd = g.year, g.month, g.day
     g_day_no = (
         365 * (gy - 1600)
@@ -97,7 +95,6 @@ def gregorian_to_jalali(g: date) -> tuple[int, int, int]:
 
 
 def format_jalali_datetime(dt) -> str:
-    """نمایش تاریخ‌زمان به صورت ۱۴۰۳/۰۹/۰۸ ۱۴:۳۰"""
     if dt is None:
         return "—"
     if timezone.is_aware(dt):
@@ -107,14 +104,12 @@ def format_jalali_datetime(dt) -> str:
 
 
 def current_jalali_date_time() -> tuple[str, str]:
-    """تاریخ و ساعت فعلی به صورت شمسی: ('1403/09/08', '14:30')."""
     now = timezone.localtime(timezone.now())
     jy, jm, jd = gregorian_to_jalali(now.date())
     return f"{jy:04d}/{jm:02d}/{jd:02d}", now.strftime("%H:%M")
 
 
 def _to_english_digits(s: str) -> str:
-    """تبدیل ارقام فارسی/عربی به انگلیسی."""
     if not s:
         return s
     trans = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
@@ -122,11 +117,6 @@ def _to_english_digits(s: str) -> str:
 
 
 def parse_jalali_date_time(date_str: str, time_str: str) -> datetime:
-    """
-    پارس تاریخ شمسی و ساعت (پشتیبانی از ارقام فارسی).
-    date_str: 1403/9/8 یا ۱۴۰۳/۰۹/۰۸
-    time_str: 14:30 یا ۱۴:۳۰
-    """
     date_str = _to_english_digits((date_str or "").strip()).replace("-", "/").replace(".", "/")
     time_str = _to_english_digits((time_str or "").strip())
 
@@ -159,17 +149,20 @@ def parse_jalali_date_time(date_str: str, time_str: str) -> datetime:
     return naive
 
 
-def format_toman(amount) -> str:
-    """۵۰۰٬۰۰۰ تومان"""
-    try:
-        return f"{int(amount):,}".replace(",", "٬") + " تومان"
-    except (TypeError, ValueError):
-        return str(amount)
-
-
 def format_number(amount) -> str:
-    """۵۰۰٬۰۰۰"""
     try:
         return f"{int(amount):,}".replace(",", "٬")
     except (TypeError, ValueError):
         return str(amount)
+
+
+def format_rial(amount) -> str:
+    try:
+        return f"{int(amount):,}".replace(",", "٬") + " ریال"
+    except (TypeError, ValueError):
+        return str(amount)
+
+
+def format_toman(amount) -> str:
+    """سازگاری با نام قدیمی — الان ریال برمی‌گرداند."""
+    return format_rial(amount)
