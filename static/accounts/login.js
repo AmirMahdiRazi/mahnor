@@ -8,8 +8,6 @@ document.addEventListener("DOMContentLoaded", () => {
     const modeSwitches = document.querySelectorAll(".mode-switch");
     const mobileMenuButton = document.querySelector(".mobile-menu");
     const mainNav = document.querySelector(".main-nav");
-    const biometricButton = document.getElementById("biometric-button");
-    const biometricNote = document.getElementById("biometric-note");
     const accountCard = document.getElementById("account-card");
 
     const content = {
@@ -134,13 +132,6 @@ document.addEventListener("DOMContentLoaded", () => {
             input.value = input.value.replace(/[^0-9]/g, "").slice(0, 11);
         });
     });
-
-    // Biometric (display only)
-    if (biometricButton && biometricNote) {
-        biometricButton.addEventListener("click", () => {
-            biometricNote.textContent = "ورود با اثر انگشت هنوز فعال نشده است.";
-        });
-    }
 
     // Prevent double submit
     [loginForm, registerForm].forEach(form => {
