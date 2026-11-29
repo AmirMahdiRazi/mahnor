@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}تراکنش‌های واریز | پنل گالری{% endblock %}
+{% block title %}تراکنش‌ها | پنل گالری{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'order/order.css' %}">
@@ -10,114 +10,48 @@
 
 {% block content %}
 <section class="staff-page">
-  <h1>تراکنش‌های واریز کیف پول</h1>
-  <p class="staff-sub">آخرین درخواست‌ها بالا · جستجو با کد پیگیری، موبایل یا شماره بانکی</p>
+  <h1>تراکنش‌های کیف پول</h1>
+  <p class="staff-sub">واریز و برداشت · آخرین‌ها بالا · لیست بدون رفرش به‌روز می‌شود</p>
 
   <nav class="staff-nav" aria-label="بخش‌های پنل">
     <a class="staff-nav-item" href="{% url 'order:staff_order_list' %}">سفارش‌ها</a>
-    <a class="staff-nav-item is-active" href="{% url 'order:staff_deposit_list' %}">تراکنش‌های واریز</a>
+    <a class="staff-nav-item is-active" href="{% url 'order:staff_deposit_list' %}">تراکنش‌ها</a>
     <a class="staff-nav-item" href="{% url 'staff_product_list' %}">لیست کالاها</a>
     <a class="staff-nav-item" href="{% url 'staff_category_list' %}">لیست دسته‌ها</a>
   </nav>
 
   <div class="staff-toolbar">
     <div class="staff-tabs">
-      <a class="staff-tab {% if tab == 'pending' %}is-active{% endif %}"
-         href="{% url 'order:staff_deposit_list' %}?tab=pending{% if q %}&q={{ q }}{% endif %}">
-        در انتظار بررسی
-        <span class="count">({{ counts.pending }})</span>
+      <a class="staff-tab {% if kind == 'deposit' %}is-active{% endif %}" href="{% url 'order:staff_deposit_list' %}?kind=deposit&tab={{ tab }}{% if q %}&q={{ q }}{% endif %}">واریز</a>
+      <a class="staff-tab {% if kind == 'withdraw' %}is-active{% endif %}" href="{% url 'order:staff_deposit_list' %}?kind=withdraw{% if q %}&q={{ q }}{% endif %}">برداشت</a>
+    </div>
+  </div>
+
+  {% if kind == 'deposit' %}
+  <div class="staff-toolbar">
+    <div class="staff-tabs">
+      <a class="staff-tab {% if tab == 'pending' %}is-active{% endif %}" href="{% url 'order:staff_deposit_list' %}?kind=deposit&tab=pending{% if q %}&q={{ q }}{% endif %}">
+        در انتظار بررسی <span class="count" data-count-key="pending">({{ counts.pending }})</span>
       </a>
-      <a class="staff-tab {% if tab == 'reviewed' %}is-active{% endif %}"
-         href="{% url 'order:staff_deposit_list' %}?tab=reviewed{% if q %}&q={{ q }}{% endif %}">
-        بررسی‌شده
-        <span class="count">({{ counts.reviewed }})</span>
+      <a class="staff-tab {% if tab == 'reviewed' %}is-active{% endif %}" href="{% url 'order:staff_deposit_list' %}?kind=deposit&tab=reviewed{% if q %}&q={{ q }}{% endif %}">
+        بررسی‌شده <span class="count" data-count-key="reviewed">({{ counts.reviewed }})</span>
       </a>
     </div>
-
     <form class="staff-search" method="get" action="{% url 'order:staff_deposit_list' %}" id="staff-search-form">
+      <input type="hidden" name="kind" value="deposit">
       <input type="hidden" name="tab" value="{{ tab }}">
-      <input
-        type="search"
-        name="q"
-        id="staff-search-input"
-        value="{{ q }}"
-        placeholder="کد پیگیری / موبایل / پیگیری بانکی…"
-        inputmode="text"
-        autocomplete="off"
-        autofocus
-      >
+      <input type="search" name="q" id="staff-search-input" value="{{ q }}" placeholder="کد پیگیری / موبایل / پیگیری بانکی…" inputmode="text" autocomplete="off" autofocus>
       <button type="submit" class="staff-search-btn">جستجو</button>
     </form>
   </div>
+  {% endif %}
 
-  <div id="staff-results">
-    {% if deposits %}
-      <div class="staff-table-wrap">
-        <table class="staff-table">
-          <thead>
-            <tr>
-              <th>کد</th>
-              <th>مشتری</th>
-              <th>مبلغ</th>
-              <th>زمان ثبت</th>
-              <th>وضعیت</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for d in deposits %}
-              <tr>
-                <td>
-                  <strong style="letter-spacing: 0.12em; color: var(--gold-2);">{{ d.obj.ref_code }}</strong>
-                </td>
-                <td>
-                  {{ d.obj.user.first_name }} {{ d.obj.user.last_name }}
-                  <br>
-                  <span style="color: var(--sand); font-size: 0.82rem;">{{ d.obj.user.mobile }}</span>
-                </td>
-                <td>{{ d.amount_display }} ت</td>
-                <td>{{ d.submitted_display }}</td>
-                <td>
-                  <span class="staff-badge {% if d.obj.status == 'pending' %}is-pending{% elif d.obj.status == 'approved' %}is-delivered{% elif d.obj.status == 'rejected' %}is-cancelled{% endif %}">
-                    {{ d.obj.get_status_display }}
-                  </span>
-                </td>
-                <td>
-                  <a href="{% url 'order:staff_deposit_detail' d.obj.ref_code %}">بررسی</a>
-                </td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
-      </div>
-    {% else %}
-      <div class="staff-empty">
-        {% if tab == 'pending' %}
-          درخواست در انتظار بررسی وجود ندارد.
-        {% else %}
-          تراکنش بررسی‌شده‌ای پیدا نشد.
-        {% endif %}
-      </div>
-    {% endif %}
+  <div id="staff-results" data-latest-id="{{ latest_id }}" data-poll-url="{% if kind == 'deposit' %}{% url 'order:staff_deposit_poll' %}{% endif %}">
+    {% include "order/staff/partials/deposit_results.html" %}
   </div>
 </section>
 {% endblock %}
 
 {% block extra_js %}
-<script>
-(function () {
-  var form = document.getElementById("staff-search-form");
-  var input = document.getElementById("staff-search-input");
-  if (!form || !input) return;
-  var timer = null;
-  function runSearch() {
-    var url = form.action + "?" + new URLSearchParams(new FormData(form)).toString();
-    window.location = url;
-  }
-  input.addEventListener("input", function () {
-    clearTimeout(timer);
-    timer = setTimeout(runSearch, 280);
-  });
-})();
-</script>
+<script src="{% static 'order/staff-live.js' %}"></script>
 {% endblock %}

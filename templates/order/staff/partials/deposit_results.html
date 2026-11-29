@@ -1,0 +1,39 @@
+{% if kind == 'withdraw' %}
+  <div class="staff-empty">بخش برداشت به‌زودی فعال می‌شود.</div>
+{% elif deposits %}
+  <div class="staff-table-wrap">
+    <table class="staff-table">
+      <thead>
+        <tr>
+          <th>کد</th>
+          <th>مشتری</th>
+          <th>مبلغ (ریال)</th>
+          <th>زمان ثبت</th>
+          <th>وضعیت</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in deposits %}
+          <tr>
+            <td><strong style="letter-spacing: 0.12em; color: var(--gold-2);">{{ d.obj.ref_code }}</strong></td>
+            <td>
+              {{ d.obj.user.first_name }} {{ d.obj.user.last_name }}<br>
+              <span style="color: var(--sand); font-size: 0.82rem;">{{ d.obj.user.mobile }}</span>
+            </td>
+            <td>{{ d.amount_display }}</td>
+            <td>{{ d.submitted_display }}</td>
+            <td>
+              <span class="staff-badge {% if d.obj.status == 'pending' %}is-pending{% elif d.obj.status == 'approved' %}is-delivered{% elif d.obj.status == 'rejected' %}is-cancelled{% endif %}">
+                {{ d.obj.get_status_display }}
+              </span>
+            </td>
+            <td><a href="{% url 'order:staff_deposit_detail' d.obj.ref_code %}">بررسی</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="staff-empty">{% if tab == 'pending' %}درخواست در انتظار بررسی وجود ندارد.{% else %}تراکنش بررسی‌شده‌ای پیدا نشد.{% endif %}</div>
+{% endif %}
