@@ -33,7 +33,49 @@ body:has(.staff-page) {
 .staff-page .staff-sub {
   color: var(--sand);
   font-size: 0.9rem;
-  margin-bottom: 22px;
+  margin-bottom: 16px;
+}
+
+/* ناوبری اصلی بخش‌های پنل — مستطیل جدا با فاصله */
+.staff-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 20px;
+}
+
+.staff-nav-item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 42px;
+  padding: 10px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  color: var(--sand);
+  font-size: 0.88rem;
+  font-weight: 500;
+  background: rgba(14, 10, 7, 0.55);
+  text-decoration: none;
+  backdrop-filter: blur(6px);
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.staff-nav-item:hover {
+  border-color: var(--gold);
+  color: var(--gold-2);
+}
+
+.staff-nav-item.is-active {
+  background: rgba(212, 179, 106, 0.16);
+  border-color: var(--gold);
+  color: var(--gold-2);
+}
+
+.staff-nav-item .count {
+  font-size: 0.78rem;
+  opacity: 0.9;
 }
 
 .staff-toolbar {
@@ -47,21 +89,28 @@ body:has(.staff-page) {
 .staff-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px;
+  gap: 10px;
 }
 
 .staff-tab {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  min-height: 40px;
   padding: 8px 14px;
-  border-radius: 999px;
+  border-radius: 12px;
   border: 1px solid var(--line);
   color: var(--sand);
   font-size: 0.88rem;
   background: rgba(14, 10, 7, 0.55);
   text-decoration: none;
   backdrop-filter: blur(6px);
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease;
+}
+
+.staff-tab:hover {
+  border-color: var(--gold);
+  color: var(--gold-2);
 }
 
 .staff-tab.is-active {
@@ -278,7 +327,7 @@ body:has(.staff-page) {
   gap: 8px;
   margin-bottom: 16px;
   padding: 8px 14px;
-  border-radius: 999px;
+  border-radius: 12px;
   border: 1px solid var(--line);
   color: var(--sand);
   font-size: 0.9rem;
