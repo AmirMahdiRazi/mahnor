@@ -4,6 +4,8 @@ from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
+from accounts.models import Wallet
+
 from .models import CartItem, Order
 from .services import (
     EmptyCartError,
@@ -114,10 +116,11 @@ def order_list(request):
         (o for o in orders if o.status == Order.STATUS_CONFIRMED and o.pickup_code),
         None,
     )
+    wallet, _ = Wallet.objects.get_or_create(user=request.user)
     return render(
         request,
         "order/order_list.html",
-        {"orders": orders, "ready_order": ready},
+        {"orders": orders, "ready_order": ready, "wallet": wallet},
     )
 
 
