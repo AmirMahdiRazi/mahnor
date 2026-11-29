@@ -13,12 +13,7 @@
   <h1>تراکنش‌ها</h1>
   <p class="staff-sub">واریز و برداشت · آخرین‌ها بالا</p>
 
-  <nav class="staff-nav" aria-label="بخش‌های پنل">
-    <a class="staff-nav-item" href="{% url 'order:staff_order_list' %}">سفارش‌ها</a>
-    <a class="staff-nav-item is-active" href="{% url 'order:staff_deposit_list' %}">تراکنش‌ها</a>
-    <a class="staff-nav-item" href="{% url 'staff_product_list' %}">لیست کالاها</a>
-    <a class="staff-nav-item" href="{% url 'staff_category_list' %}">لیست دسته‌ها</a>
-  </nav>
+  {% include "order/staff/partials/staff_nav.html" with nav_active="transactions" %}
 
   <div class="staff-toolbar">
     <div class="staff-tabs">
@@ -56,4 +51,5 @@
 
 {% block extra_js %}
 <script src="{% static 'order/staff-live.js' %}"></script>
+<script src="{% static 'order/staff-alerts.js' %}"></script>
 {% endblock %}
