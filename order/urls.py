@@ -5,16 +5,14 @@ from . import staff_views, views
 app_name = "order"
 
 urlpatterns = [
-    # سبد خرید
     path("cart/", views.cart_view, name="cart"),
     path("cart/add/", views.add_to_cart, name="add_to_cart"),
     path("cart/remove/<int:item_id>/", views.remove_from_cart, name="remove_from_cart"),
     path("cart/clear/", views.clear_cart, name="clear_cart"),
     path("cart/checkout/", views.create_order, name="create_order"),
 
-    # پنل ادمین گالری (staff)
-    # واریز باید قبل از staff/<tracking_code>/ باشد تا با آن قاطی نشود
     path("staff/deposits/", staff_views.staff_deposit_list, name="staff_deposit_list"),
+    path("staff/deposits/poll/", staff_views.staff_deposit_poll, name="staff_deposit_poll"),
     path(
         "staff/deposits/<str:ref_code>/",
         staff_views.staff_deposit_detail,
@@ -32,6 +30,7 @@ urlpatterns = [
     ),
 
     path("staff/", staff_views.staff_order_list, name="staff_order_list"),
+    path("staff/poll/", staff_views.staff_order_poll, name="staff_order_poll"),
     path("staff/<str:tracking_code>/", staff_views.staff_order_detail, name="staff_order_detail"),
     path(
         "staff/<str:tracking_code>/confirm/",
@@ -49,7 +48,6 @@ urlpatterns = [
         name="staff_cancel_order",
     ),
 
-    # سفارش‌های کاربر
     path("", views.order_list, name="order_list"),
     path("<int:order_id>/", views.order_detail, name="order_detail"),
     path("<int:order_id>/cancel/", views.cancel_order, name="cancel_order"),
