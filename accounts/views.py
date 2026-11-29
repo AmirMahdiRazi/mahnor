@@ -16,7 +16,7 @@ from .forms import (
     MobileLoginForm,
     RegisterForm,
 )
-from .jalali import format_number
+from .jalali import format_jalali_datetime, format_number
 from .models import Wallet, WalletDeposit, generate_deposit_ref_code
 
 
@@ -72,7 +72,7 @@ def wallet_view(request):
     recent_deposits = (
         WalletDeposit.objects.filter(user=request.user)
         .exclude(status=WalletDeposit.STATUS_EXPIRED)
-        .order_by("-created_at")[:5]
+        .order_by("-created_at")[:8]
     )
     for d in WalletDeposit.objects.filter(
         user=request.user, status=WalletDeposit.STATUS_AWAITING
@@ -86,6 +86,7 @@ def wallet_view(request):
             "status": d.status,
             "ref_code": d.ref_code,
             "status_display": d.get_status_display(),
+            "admin_note": (d.admin_note or "").strip(),
         }
         for d in recent_deposits
     ]
@@ -188,13 +189,24 @@ def deposit_detail(request, ref_code):
             },
         )
 
+    # تأیید / رد / منقضی — نتیجه و پیام ادمین برای کاربر
     if deposit.status in (
         WalletDeposit.STATUS_APPROVED,
         WalletDeposit.STATUS_REJECTED,
         WalletDeposit.STATUS_EXPIRED,
     ):
-        messages.info(request, f"وضعیت این درخواست: {deposit.get_status_display()}")
-        return redirect("accounts:wallet")
+        return render(
+            request,
+            "accounts/deposit_result.html",
+            {
+                "wallet": wallet,
+                "deposit": deposit,
+                "amount_display": format_number(deposit.amount),
+                "balance_display": format_number(wallet.balance),
+                "admin_note": (deposit.admin_note or "").strip(),
+                "reviewed_display": format_jalali_datetime(deposit.reviewed_at),
+            },
+        )
 
     form = DepositProofForm()
     if request.method == "POST":

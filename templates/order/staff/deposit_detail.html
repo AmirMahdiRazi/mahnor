@@ -49,7 +49,7 @@
         <dd>{{ deposit.user_note }}</dd>
         {% endif %}
         {% if deposit.admin_note %}
-        <dt>یادداشت ادمین</dt>
+        <dt>پیام ادمین (برای کاربر)</dt>
         <dd>{{ deposit.admin_note }}</dd>
         {% endif %}
         {% if deposit.reviewed_at %}
@@ -64,11 +64,7 @@
   <div class="staff-card" style="margin-top: 16px;">
     <h2>عکس رسید</h2>
     <a href="{{ deposit.receipt_image.url }}" target="_blank" rel="noopener">
-      <img
-        src="{{ deposit.receipt_image.url }}"
-        alt="رسید پرداخت"
-        style="max-width: 100%; max-height: 420px; border-radius: 12px; border: 1px solid var(--line);"
-      >
+      <img src="{{ deposit.receipt_image.url }}" alt="رسید پرداخت" style="max-width: 100%; max-height: 420px; border-radius: 12px; border: 1px solid var(--line);">
     </a>
   </div>
   {% endif %}
@@ -76,16 +72,16 @@
   <div class="staff-actions staff-card" style="margin-top: 16px;">
     {% if deposit.status == 'pending' %}
       <p style="color: var(--sand); margin: 0 0 8px; font-size: 0.9rem;">
-        پس از بررسی رسید، تأیید یا رد را انتخاب کنید. در صورت تأیید، مبلغ به کیف پول کاربر (ریال) اضافه می‌شود.
+        پیام زیر برای کاربر نمایش داده می‌شود (تأیید یا رد). در صورت تأیید، مبلغ به کیف پول (ریال) اضافه می‌شود.
       </p>
-      <label style="color: var(--sand); font-size: 0.85rem; display: block; margin-bottom: 4px;">یادداشت ادمین (اختیاری)</label>
+      <label style="color: var(--sand); font-size: 0.85rem; display: block; margin-bottom: 4px;">پیام برای کاربر (اختیاری در تأیید — توصیه می‌شود در رد بنویسید)</label>
       <textarea
         name="admin_note"
         id="admin_note_shared"
-        rows="2"
+        rows="3"
         form="form-approve"
-        placeholder="در صورت نیاز توضیح بنویسید"
-        style="width:100%;min-height:64px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,0.35);color:var(--cream);font-family:inherit;margin-bottom:12px;"
+        placeholder="مثلاً: رسید تأیید شد / تصویر رسید خوانا نیست لطفاً دوباره ارسال کنید"
+        style="width:100%;min-height:80px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,0.35);color:var(--cream);font-family:inherit;margin-bottom:12px;"
       ></textarea>
 
       <form method="post" action="{% url 'order:staff_approve_deposit' deposit.ref_code %}" id="form-approve"
@@ -104,8 +100,10 @@
 
     {% elif deposit.status == 'approved' %}
       <p style="color: var(--sand); margin: 0;">این واریز تأیید شده و مبلغ به کیف پول اضافه شده است.</p>
+      {% if deposit.admin_note %}<p style="color: var(--cream); margin: 8px 0 0;">پیام ادمین: {{ deposit.admin_note }}</p>{% endif %}
     {% else %}
       <p style="color: var(--sand); margin: 0;">این درخواست رد شده است.</p>
+      {% if deposit.admin_note %}<p style="color: var(--cream); margin: 8px 0 0;">پیام ادمین: {{ deposit.admin_note }}</p>{% endif %}
     {% endif %}
 
     <p style="margin: 8px 0 0;">

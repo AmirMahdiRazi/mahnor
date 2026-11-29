@@ -13,16 +13,8 @@
 <section class="panel-page">
   <div class="panel-layout">
     <aside class="panel-side">
-      <div class="panel-avatar" aria-hidden="true">
-        {{ user.first_name|default:user.mobile|slice:":1"|upper }}
-      </div>
-      <p class="panel-name">
-        {% if user.first_name or user.last_name %}
-          {{ user.first_name }} {{ user.last_name }}
-        {% else %}
-          کاربر زرین گالری
-        {% endif %}
-      </p>
+      <div class="panel-avatar" aria-hidden="true">{{ user.first_name|default:user.mobile|slice:":1"|upper }}</div>
+      <p class="panel-name">{% if user.first_name or user.last_name %}{{ user.first_name }} {{ user.last_name }}{% else %}کاربر زرین گالری{% endif %}</p>
       <p class="panel-mobile">{{ user.mobile }}</p>
       <a class="panel-wallet-chip" href="{% url 'accounts:wallet' %}">
         <span class="panel-wallet-chip-label">کیف پول</span>
@@ -38,15 +30,15 @@
 
     <div class="panel-main">
       <h1>در انتظار تأیید ادمین</h1>
-      <p class="panel-sub">رسید شما ثبت شد و برای ادمین ایمیل ارسال گردید. پس از بررسی، موجودی کیف پول به‌روز می‌شود.</p>
+      <p class="panel-sub">رسید شما ثبت شد. پس از بررسی، نتیجه و در صورت نیاز پیام ادمین اینجا نمایش داده می‌شود.</p>
 
       <div class="deposit-pay-card">
         <p class="deposit-pay-label">کد پیگیری سامانه</p>
         <p class="deposit-ref-code">{{ deposit.ref_code }}</p>
-        <p class="deposit-ref-hint">این کد را نگه دارید. در صورت تأخیر یا مشکل به پشتیبانی بگویید کد تراکنش در سامانه ما {{ deposit.ref_code }} است.</p>
+        <p class="deposit-ref-hint">این کد را نگه دارید.</p>
 
         <p class="deposit-pay-label" style="margin-top: 16px;">مبلغ</p>
-        <p class="deposit-pay-amount">{{ amount_display }} <span>تومان</span></p>
+        <p class="deposit-pay-amount">{{ amount_display }} <span>ریال</span></p>
 
         <p class="deposit-pay-label" style="margin-top: 12px;">وضعیت</p>
         <p class="panel-pill is-pending" style="display:inline-block;">{{ deposit.get_status_display }}</p>

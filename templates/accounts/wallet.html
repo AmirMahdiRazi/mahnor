@@ -57,10 +57,15 @@
         <div class="wallet-total-head"><span>آخرین درخواست‌های واریز</span></div>
         <ul class="wallet-total-list">
           {% for d in recent_deposits %}
-          <li>
-            <span>{{ d.amount_display }} ریال · کد {{ d.ref_code }} · {{ d.status_display }}</span>
-            {% if d.status == 'awaiting' or d.status == 'pending' %}
-              <a href="{% url 'accounts:deposit_detail' d.ref_code %}" class="btn-ghost" style="width:auto;min-height:32px;padding:0 12px;font-size:0.8rem;">مشاهده</a>
+          <li style="flex-direction: column; align-items: stretch; gap: 8px;">
+            <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;">
+              <span>{{ d.amount_display }} ریال · کد {{ d.ref_code }} · {{ d.status_display }}</span>
+              <a href="{% url 'accounts:deposit_detail' d.ref_code %}" class="btn-ghost" style="width:auto;min-height:32px;padding:0 12px;font-size:0.8rem;">جزئیات</a>
+            </div>
+            {% if d.admin_note %}
+            <div style="font-size:0.85rem;color:var(--sand);line-height:1.5;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,0.2);border:1px solid var(--line);">
+              <strong style="color:var(--gold-2);">پیام ادمین:</strong> {{ d.admin_note }}
+            </div>
             {% endif %}
           </li>
           {% endfor %}
