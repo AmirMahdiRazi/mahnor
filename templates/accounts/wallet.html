@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}کیف پول | زرین گالری{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'order/order.css' %}">
+<link rel="stylesheet" href="{% static 'order/panel.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="panel-page">
+  <div class="panel-layout">
+    <aside class="panel-side">
+      <div class="panel-avatar" aria-hidden="true">
+        {{ user.first_name|default:user.mobile|slice:":1"|upper }}
+      </div>
+      <p class="panel-name">
+        {% if user.first_name or user.last_name %}
+          {{ user.first_name }} {{ user.last_name }}
+        {% else %}
+          کاربر زرین گالری
+        {% endif %}
+      </p>
+      <p class="panel-mobile panel-mobile-row">
+        <span>{{ user.mobile }}</span>
+      </p>
+
+      <a class="panel-wallet-chip is-active" href="{% url 'accounts:wallet' %}">
+        <span class="panel-wallet-chip-label">کیف پول</span>
+        <span class="panel-wallet-chip-value">{{ wallet.balance|floatformat:0 }} ریال</span>
+      </a>
+
+      <nav aria-label="پنل کاربر">
+        <a href="{% url 'order:order_list' %}">سفارش‌های من</a>
+        <a class="is-active" href="{% url 'accounts:wallet' %}">کیف پول</a>
+        <a href="{% url 'order:cart' %}">سبد خرید</a>
+        <a href="/">بازگشت به ویترین</a>
+      </nav>
+    </aside>
+
+    <div class="panel-main">
+      <h1>کیف پول</h1>
+      <p class="panel-sub">موجودی نقدی، طلای آب‌شده و سوت طلایی شما در یک نگاه.</p>
+
+      <div class="wallet-summary">
+        <div class="wallet-card">
+          <span class="wallet-card-label">موجودی نقدی</span>
+          <strong class="wallet-card-value">{{ wallet.balance|floatformat:0 }}</strong>
+          <span class="wallet-card-unit">ریال</span>
+          <p class="wallet-card-hint">پول شارژشده که هنوز خرج نشده</p>
+        </div>
+        <div class="wallet-card">
+          <span class="wallet-card-label">طلای آب‌شده</span>
+          <strong class="wallet-card-value">{{ wallet.melted_gold|floatformat:3 }}</strong>
+          <span class="wallet-card-unit">گرم</span>
+          <p class="wallet-card-hint">طلای آب‌شده خریداری‌شده</p>
+        </div>
+        <div class="wallet-card">
+          <span class="wallet-card-label">سوت طلا</span>
+          <strong class="wallet-card-value">{{ wallet.gold_sot|floatformat:3 }}</strong>
+          <span class="wallet-card-unit">سوت</span>
+          <p class="wallet-card-hint">سوت طلایی موجود</p>
+        </div>
+      </div>
+
+      <div class="wallet-total">
+        <div class="wallet-total-head">
+          <span>جمع کل دارایی</span>
+        </div>
+        <ul class="wallet-total-list">
+          <li>
+            <span>موجودی نقدی</span>
+            <strong>{{ wallet.balance|floatformat:0 }} ریال</strong>
+          </li>
+          <li>
+            <span>طلای آب‌شده</span>
+            <strong>{{ wallet.melted_gold|floatformat:3 }} گرم</strong>
+          </li>
+          <li>
+            <span>سوت طلا</span>
+            <strong>{{ wallet.gold_sot|floatformat:3 }} سوت</strong>
+          </li>
+        </ul>
+        <p class="wallet-total-note">ارزش ریالی طلا بعداً با قیمت روز محاسبه می‌شود.</p>
+      </div>
+
+      <div class="wallet-actions">
+        <button type="button" class="btn-gold wallet-action-btn" disabled title="به‌زودی">
+          واریز
+        </button>
+        <button type="button" class="btn-ghost wallet-action-btn" disabled title="به‌زودی">
+          برداشت
+        </button>
+      </div>
+      <p class="wallet-actions-note">بخش واریز و برداشت به‌زودی فعال می‌شود.</p>
+    </div>
+  </div>
+</section>
+{% endblock %}
