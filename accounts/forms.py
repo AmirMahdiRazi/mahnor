@@ -1,9 +1,11 @@
+from datetime import date
+
 from django import forms
 from django.contrib.auth.forms import UserCreationForm, UserChangeForm
 from django.contrib.auth import authenticate
 from django.core.validators import FileExtensionValidator
 
-from .jalali import current_jalali_date_time, parse_jalali_date_time
+from .jalali import current_jalali_date_time, jalali_to_gregorian, parse_jalali_date_time
 from .models import User
 
 
@@ -21,20 +23,104 @@ class CustomUserChangeForm(UserChangeForm):
         fields = "__all__"
 
 
+def validate_iranian_national_id(raw: str) -> str:
+    """اعتبارسنجی کد ملی ۱۰ رقمی ایران."""
+    digits = "".join(ch for ch in normalize_digits(raw or "") if ch.isdigit())
+    if len(digits) != 10:
+        raise forms.ValidationError("کد ملی باید ۱۰ رقم باشد.")
+    if digits == digits[0] * 10:
+        raise forms.ValidationError("کد ملی معتبر نیست.")
+    check = int(digits[9])
+    s = sum(int(digits[i]) * (10 - i) for i in range(9)) % 11
+    if not ((s < 2 and check == s) or (s >= 2 and check == 11 - s)):
+        raise forms.ValidationError("کد ملی نامعتبر است.")
+    return digits
+
+
+def parse_jalali_date_only(date_str: str) -> date:
+    date_str = normalize_digits((date_str or "").strip()).replace("-", "/").replace(".", "/")
+    parts = [p for p in date_str.split("/") if p]
+    if len(parts) != 3:
+        raise forms.ValidationError("فرمت تاریخ تولد: سال/ماه/روز شمسی، مثلاً 1370/05/15")
+    try:
+        jy, jm, jd = int(parts[0]), int(parts[1]), int(parts[2])
+    except ValueError as exc:
+        raise forms.ValidationError("تاریخ تولد باید عددی باشد.") from exc
+    if not (1300 <= jy <= 1450 and 1 <= jm <= 12 and 1 <= jd <= 31):
+        raise forms.ValidationError("تاریخ تولد شمسی معتبر نیست.")
+    try:
+        g = jalali_to_gregorian(jy, jm, jd)
+    except Exception as exc:
+        raise forms.ValidationError("تاریخ تولد قابل تبدیل نیست.") from exc
+    # حداقل سن تقریبی ۱۸ سال
+    today = date.today()
+    age = today.year - g.year - ((today.month, today.day) < (g.month, g.day))
+    if age < 18:
+        raise forms.ValidationError("حداقل سن ثبت‌نام ۱۸ سال است.")
+    if g > today:
+        raise forms.ValidationError("تاریخ تولد نمی‌تواند در آینده باشد.")
+    return g
+
+
 class RegisterForm(UserCreationForm):
 
     first_name = forms.CharField(label="نام", max_length=150)
     last_name = forms.CharField(label="نام خانوادگی", max_length=150)
+    national_id = forms.CharField(
+        label="کد ملی",
+        max_length=10,
+        widget=forms.TextInput(
+            attrs={
+                "placeholder": "۰۰۱۲۳۴۵۶۷۸",
+                "inputmode": "numeric",
+                "autocomplete": "off",
+                "dir": "ltr",
+                "maxlength": "10",
+            }
+        ),
+        error_messages={"required": "کد ملی را وارد کنید."},
+    )
+    birth_date = forms.CharField(
+        label="تاریخ تولد (شمسی)",
+        max_length=12,
+        widget=forms.TextInput(
+            attrs={
+                "placeholder": "1370/05/15",
+                "inputmode": "numeric",
+                "autocomplete": "bday",
+                "dir": "ltr",
+            }
+        ),
+        error_messages={"required": "تاریخ تولد را وارد کنید."},
+        help_text="مثال: 1370/05/15",
+    )
 
     class Meta:
         model = User
-        fields = ("mobile", "first_name", "last_name")
+        fields = ("mobile", "first_name", "last_name", "national_id", "birth_date")
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["mobile"].label = "شماره موبایل"
         self.fields["password1"].label = "رمز عبور"
         self.fields["password2"].label = "تکرار رمز عبور"
+
+    def clean_national_id(self):
+        nid = validate_iranian_national_id(self.cleaned_data.get("national_id") or "")
+        if User.objects.filter(national_id=nid).exists():
+            raise forms.ValidationError("این کد ملی قبلاً ثبت شده است.")
+        return nid
+
+    def clean_birth_date(self):
+        return parse_jalali_date_only(self.cleaned_data.get("birth_date") or "")
+
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        user.national_id = self.cleaned_data["national_id"]
+        user.birth_date = self.cleaned_data["birth_date"]
+        if commit:
+            user.save()
+        return user
 
 
 class MobileLoginForm(forms.Form):
@@ -62,52 +148,17 @@ class MobileLoginForm(forms.Form):
 MIN_DEPOSIT_RIAL = 5_000_000
 MIN_WITHDRAW_RIAL = 1
 
-# ارقام فارسی / عربی → انگلیسی
 _DIGIT_MAP = str.maketrans(
     "۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩",
     "01234567890123456789",
 )
 
-# پیش‌شماره‌های رایج کارت بانکی ایران (۶ رقم اول / BIN)
-# فهرست برای رد شماره‌های کاملاً نامعتبر؛ کامل نیست و ممکن است بانک‌های جدید اضافه شوند
 IRAN_CARD_BIN_PREFIXES = (
-    "603799",  # ملی
-    "589210",  # سپه
-    "627648",  # توسعه صادرات
-    "627961",  # صنعت و معدن
-    "603770",  # کشاورزی
-    "628023",  # مسکن
-    "627760",  # پست بانک
-    "502908",  # توسعه تعاون
-    "627353",  # تجارت
-    "585983",  # تجارت
-    "502229",  # پاسارگاد
-    "639347",  # پاسارگاد
-    "627884",  # پارسیان
-    "622106",  # پارسیان
-    "639194",  # پارسیان
-    "621986",  # سامان
-    "639346",  # سینا
-    "639607",  # سرمایه
-    "502806",  # شهر
-    "504706",  # شهر
-    "502938",  # دی
-    "603769",  # صادرات
-    "610433",  # ملت
-    "991975",  # ملت
-    "627412",  # اقتصاد نوین
-    "606256",  # ملت (نئو)
-    "505785",  # ایران زمین
-    "636214",  # آینده
-    "627488",  # کارآفرین
-    "621986",  # سامان
-    "589463",  # رفاه
-    "628157",  # مؤسسه اعتباری توسعه
-    "505416",  # گردشگری
-    "636949",  # حکمت ایرانیان
-    "627381",  # انصار (قدیم)
-    "505801",  # کوثر
-    "603769",  # صادرات
+    "603799", "589210", "627648", "627961", "603770", "628023", "627760",
+    "502908", "627353", "585983", "502229", "639347", "627884", "622106",
+    "639194", "621986", "639346", "639607", "502806", "504706", "502938",
+    "603769", "610433", "991975", "627412", "606256", "505785", "636214",
+    "627488", "589463", "628157", "505416", "636949", "627381", "505801",
 )
 
 
@@ -116,7 +167,6 @@ def normalize_digits(value: str) -> str:
 
 
 def luhn_checksum_valid(number: str) -> bool:
-    """الگوریتم Luhn برای صحت رقم کنترل کارت."""
     if not number.isdigit():
         return False
     total = 0
@@ -132,40 +182,18 @@ def luhn_checksum_valid(number: str) -> bool:
 
 
 def normalize_iran_card_number(raw: str) -> str:
-    """
-    نرمال‌سازی و اعتبارسنجی شماره کارت بانکی ایران.
-    خروجی: قالب XXXX-XXXX-XXXX-XXXX
-    در صورت نامعتبر بودن ValidationError پرتاب می‌کند.
-    """
     text = normalize_digits((raw or "").strip())
     digits = "".join(ch for ch in text if ch.isdigit())
-
     if not digits:
         raise forms.ValidationError("شماره کارت را وارد کنید.")
-
     if len(digits) != 16:
         raise forms.ValidationError("شماره کارت باید دقیقاً ۱۶ رقم باشد.")
-
     if digits == digits[0] * 16:
         raise forms.ValidationError("شماره کارت معتبر نیست.")
-
     if not luhn_checksum_valid(digits):
         raise forms.ValidationError(
             "شماره کارت نامعتبر است (رقم کنترل درست نیست). لطفاً دوباره بررسی کنید."
         )
-
-    # هشدار نرم: پیش‌شماره شناخته‌شده بانک‌های ایران
-    bin6 = digits[:6]
-    known = any(bin6.startswith(p[:6]) or p.startswith(bin6[: len(p)]) for p in IRAN_CARD_BIN_PREFIXES)
-    # بعضی BINها ۴–۶ رقم‌اند؛ تطبیق با شروع پیش‌شماره
-    if not known:
-        known = any(digits.startswith(p) for p in IRAN_CARD_BIN_PREFIXES)
-    if not known:
-        # سخت‌گیرانه نیستیم برای بانک‌های جدید؛ فقط Luhn الزامی است
-        # اگر بخواهید سخت‌گیرانه باشد، خط زیر را uncomment کنید:
-        # raise forms.ValidationError("این پیش‌شماره کارت در لیست بانک‌های شناخته‌شده نیست.")
-        pass
-
     return f"{digits[0:4]}-{digits[4:8]}-{digits[8:12]}-{digits[12:16]}"
 
 
@@ -286,8 +314,6 @@ class DepositProofForm(forms.Form):
 
 
 class WithdrawRequestForm(forms.Form):
-    """درخواست برداشت از موجودی نقدی."""
-
     card_number = forms.CharField(
         label="شماره کارت مقصد",
         max_length=23,
