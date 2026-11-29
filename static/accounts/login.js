@@ -28,12 +28,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
         const isLogin = mode === "login";
 
-        // Show / hide forms with smooth transition
         if (isLogin) {
             registerForm.hidden = true;
             registerForm.classList.remove("is-active");
             loginForm.hidden = false;
-            // Force reflow for transition
             void loginForm.offsetWidth;
             loginForm.classList.add("is-active");
         } else {
@@ -44,65 +42,46 @@ document.addEventListener("DOMContentLoaded", () => {
             registerForm.classList.add("is-active");
         }
 
-        // Update card heading
         if (cardTitle) cardTitle.textContent = content[mode].title;
         if (cardDescription) cardDescription.textContent = content[mode].description;
         if (cardWelcome) cardWelcome.textContent = content[mode].welcome;
 
-        // Update header active state
         modeLinks.forEach(link => {
             const linkMode = link.getAttribute("data-mode");
             link.classList.toggle("active", linkMode === mode);
         });
 
-        // Slight card height adjustment class
         if (accountCard) {
             accountCard.classList.toggle("is-register", !isLogin);
         }
-
-        // Accessibility: focus first input of the active form
-        const firstInput = (isLogin ? loginForm : registerForm).querySelector("input:not([type=hidden])");
-        if (firstInput) {
-            setTimeout(() => firstInput.focus(), 180);
-        }
     }
 
-    // Header links (ثبت‌نام / ورود)
     modeLinks.forEach(link => {
         link.addEventListener("click", (e) => {
             e.preventDefault();
-            const mode = link.getAttribute("data-mode");
-            setMode(mode);
+            setMode(link.getAttribute("data-mode"));
         });
     });
 
-    // In-form switch links
     modeSwitches.forEach(link => {
         link.addEventListener("click", (e) => {
             e.preventDefault();
-            const mode = link.getAttribute("data-mode");
-            setMode(mode);
+            setMode(link.getAttribute("data-mode"));
         });
     });
 
-    // Prevent the whole header-account anchor from navigating
     const headerAccount = document.querySelector(".header-account");
     if (headerAccount) {
         headerAccount.addEventListener("click", (e) => {
-            // Only prevent if the click was on a mode-link (already handled)
-            if (e.target.closest(".mode-link")) {
-                e.preventDefault();
-            }
+            if (e.target.closest(".mode-link")) e.preventDefault();
         });
     }
 
-    // Password visibility toggles (works for all forms)
     document.querySelectorAll(".toggle-password").forEach(btn => {
         btn.addEventListener("click", () => {
             const targetId = btn.getAttribute("data-target");
             const input = document.getElementById(targetId);
             if (!input) return;
-
             const willShow = input.type === "password";
             input.type = willShow ? "text" : "password";
             btn.classList.toggle("is-visible", willShow);
@@ -111,29 +90,61 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
-    // Mobile menu
     if (mobileMenuButton && mainNav) {
         mobileMenuButton.addEventListener("click", () => {
             const isOpen = mainNav.classList.toggle("open");
             mobileMenuButton.setAttribute("aria-expanded", String(isOpen));
-            mobileMenuButton.setAttribute("aria-label", isOpen ? "بستن منو" : "باز کردن منو");
-        });
-        mainNav.querySelectorAll("a").forEach(link => {
-            link.addEventListener("click", () => {
-                mainNav.classList.remove("open");
-                mobileMenuButton.setAttribute("aria-expanded", "false");
-            });
         });
     }
 
-    // Mobile number formatting (both forms)
     document.querySelectorAll('input[name="mobile"]').forEach(input => {
         input.addEventListener("input", () => {
-            input.value = input.value.replace(/[^0-9]/g, "").slice(0, 11);
+            input.value = input.value.replace(/[^0-9۰-۹]/g, "").slice(0, 11);
         });
     });
 
-    // Prevent double submit
+    // --- تاریخ تولد شمسی: سال / ماه / روز ---
+    const by = document.getElementById("id_birth_year");
+    const bm = document.getElementById("id_birth_month");
+    const bd = document.getElementById("id_birth_day");
+
+    function jalaliLeap(jy) {
+        // سال‌های کبیسه رایج تقویم جلالی
+        const breaks = [1, 5, 9, 13, 17, 22, 26, 30];
+        return breaks.includes(jy % 33);
+    }
+
+    function maxDay(jy, jm) {
+        if (jm >= 1 && jm <= 6) return 31;
+        if (jm >= 7 && jm <= 11) return 30;
+        if (jm === 12) return jalaliLeap(jy) ? 30 : 29;
+        return 31;
+    }
+
+    function clampBirthDay() {
+        if (!by || !bm || !bd) return;
+        const y = parseInt(by.value, 10) || 0;
+        const m = parseInt(bm.value, 10) || 0;
+        let d = parseInt(bd.value, 10) || 0;
+        if (m < 1 || m > 12) return;
+        const max = maxDay(y || 1400, m);
+        bd.setAttribute("max", String(max));
+        if (d > max) {
+            bd.value = String(max);
+        }
+    }
+
+    [by, bm, bd].forEach(el => {
+        if (!el) return;
+        el.addEventListener("input", () => {
+            el.value = el.value.replace(/[^0-9۰-۹]/g, "");
+            if (el === by) el.value = el.value.slice(0, 4);
+            if (el === bm || el === bd) el.value = el.value.slice(0, 2);
+            clampBirthDay();
+        });
+        el.addEventListener("change", clampBirthDay);
+    });
+
     [loginForm, registerForm].forEach(form => {
         if (!form) return;
         form.addEventListener("submit", () => {
@@ -148,17 +159,10 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     });
 
-    // Auto-switch to register mode if the page was re-rendered with register field errors
-    const hasRegisterErrors =
-        document.getElementById("first-name-error") ||
-        document.getElementById("last-name-error") ||
-        document.getElementById("password1-error") ||
-        document.getElementById("password2-error");
-
-    if (hasRegisterErrors) {
-        setMode("register");
-    } else {
-        // Ensure login is the default visible state
-        setMode("login");
-    }
+    // حالت اولیه از سرور (بعد از خطای ثبت‌نام روی همان فرم می‌ماند)
+    const initialMode =
+        (document.body && document.body.dataset.authMode) ||
+        (accountCard && accountCard.dataset.authMode) ||
+        "login";
+    setMode(initialMode === "register" ? "register" : "login");
 });

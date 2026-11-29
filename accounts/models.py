@@ -51,11 +51,13 @@ class User(AbstractUser):
         verbose_name="کد ملی",
         help_text="۱۰ رقم کد ملی",
     )
-    birth_date = models.DateField(
+    # ذخیره به‌صورت شمسی: ۱۴۰۳/۰۵/۱۵
+    birth_date = models.CharField(
+        max_length=10,
         null=True,
         blank=True,
-        verbose_name="تاریخ تولد",
-        help_text="تاریخ میلادی ذخیره‌شده از ورودی شمسی",
+        verbose_name="تاریخ تولد (شمسی)",
+        help_text="فرمت YYYY/MM/DD شمسی",
     )
 
     USERNAME_FIELD = "mobile"
@@ -64,31 +66,17 @@ class User(AbstractUser):
 
 
 class Wallet(models.Model):
-    """کیف پول کاربر — موجودی نقدی، طلای آب‌شده و سوت."""
-
     user = models.OneToOneField(
         User, on_delete=models.CASCADE, related_name="wallet", verbose_name="کاربر"
     )
     balance = models.DecimalField(
-        max_digits=14,
-        decimal_places=0,
-        default=0,
-        verbose_name="موجودی نقدی (ریال)",
-        help_text="پول شارژشده که هنوز خرج نشده",
+        max_digits=14, decimal_places=0, default=0, verbose_name="موجودی نقدی (ریال)"
     )
     melted_gold = models.DecimalField(
-        max_digits=12,
-        decimal_places=3,
-        default=0,
-        verbose_name="طلای آب‌شده (گرم)",
-        help_text="میزان طلای آب‌شده خریداری‌شده",
+        max_digits=12, decimal_places=3, default=0, verbose_name="طلای آب‌شده (گرم)"
     )
     gold_sot = models.DecimalField(
-        max_digits=12,
-        decimal_places=3,
-        default=0,
-        verbose_name="سوت طلا",
-        help_text="سوت طلایی که کاربر دارد",
+        max_digits=12, decimal_places=3, default=0, verbose_name="سوت طلا"
     )
     updated_at = models.DateTimeField(auto_now=True, verbose_name="آخرین به‌روزرسانی")
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="تاریخ ایجاد")
@@ -136,15 +124,10 @@ class WalletDeposit(models.Model):
         decimal_places=0,
         validators=[MinValueValidator(5_000_000)],
         verbose_name="مبلغ (ریال)",
-        help_text="حداقل ۵٬۰۰۰٬۰۰۰ ریال",
     )
     ref_code = models.CharField(max_length=5, unique=True, verbose_name="کد پیگیری سامانه")
     status = models.CharField(
-        max_length=20,
-        choices=STATUS_CHOICES,
-        default=STATUS_AWAITING,
-        verbose_name="وضعیت",
-        db_index=True,
+        max_length=20, choices=STATUS_CHOICES, default=STATUS_AWAITING, verbose_name="وضعیت", db_index=True
     )
     card_number = models.CharField(max_length=19, verbose_name="شماره کارت نمایش‌داده‌شده")
     expires_at = models.DateTimeField(verbose_name="مهلت پرداخت")
@@ -197,8 +180,6 @@ def generate_withdraw_ref_code():
 
 
 class WalletWithdraw(models.Model):
-    """درخواست برداشت نقدی — انتقال کارت‌به‌کارت توسط ادمین."""
-
     STATUS_PENDING = "pending"
     STATUS_APPROVED = "approved"
     STATUS_REJECTED = "rejected"
@@ -210,34 +191,19 @@ class WalletWithdraw(models.Model):
     ]
 
     user = models.ForeignKey(
-        User,
-        on_delete=models.CASCADE,
-        related_name="wallet_withdrawals",
-        verbose_name="کاربر",
+        User, on_delete=models.CASCADE, related_name="wallet_withdrawals", verbose_name="کاربر"
     )
     amount = models.DecimalField(
-        max_digits=14,
-        decimal_places=0,
-        validators=[MinValueValidator(1)],
-        verbose_name="مبلغ (ریال)",
-        help_text="فقط از موجودی نقدی",
+        max_digits=14, decimal_places=0, validators=[MinValueValidator(1)], verbose_name="مبلغ (ریال)"
     )
     ref_code = models.CharField(max_length=5, unique=True, verbose_name="کد پیگیری سامانه")
     status = models.CharField(
-        max_length=20,
-        choices=STATUS_CHOICES,
-        default=STATUS_PENDING,
-        verbose_name="وضعیت",
-        db_index=True,
+        max_length=20, choices=STATUS_CHOICES, default=STATUS_PENDING, verbose_name="وضعیت", db_index=True
     )
     card_number = models.CharField(max_length=19, verbose_name="شماره کارت مقصد کاربر")
     user_note = models.TextField(blank=True, verbose_name="توضیح کاربر")
     admin_note = models.TextField(blank=True, verbose_name="پیام ادمین برای کاربر")
-    balance_held = models.BooleanField(
-        default=True,
-        verbose_name="مبلغ از موجودی رزرو شده",
-        help_text="با ثبت درخواست از موجودی کم می‌شود؛ در صورت رد برمی‌گردد",
-    )
+    balance_held = models.BooleanField(default=True, verbose_name="مبلغ از موجودی رزرو شده")
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="زمان ثبت")
     reviewed_at = models.DateTimeField(null=True, blank=True, verbose_name="زمان بررسی ادمین")
 
