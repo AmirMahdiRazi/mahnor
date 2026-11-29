@@ -26,7 +26,7 @@
       <p class="panel-mobile">{{ user.mobile }}</p>
       <a class="panel-wallet-chip" href="{% url 'accounts:wallet' %}">
         <span class="panel-wallet-chip-label">کیف پول</span>
-        <span class="panel-wallet-chip-value">{{ wallet.balance|floatformat:0 }} ریال</span>
+        <span class="panel-wallet-chip-value">{{ balance_display }} ریال</span>
       </a>
       <nav aria-label="پنل کاربر">
         <a href="{% url 'order:order_list' %}">سفارش‌های من</a>
@@ -40,6 +40,16 @@
       <h1>واریز کارت‌به‌کارت</h1>
       <p class="panel-sub">مبلغ را به شماره کارت زیر واریز کنید و سپس مشخصات رسید را ارسال نمایید.</p>
 
+      {% if messages %}
+      <div class="deposit-messages" style="margin-bottom:16px;">
+        {% for message in messages %}
+          <div class="deposit-alert {% if message.tags %}deposit-alert-{{ message.tags }}{% endif %}" role="alert">
+            {{ message }}
+          </div>
+        {% endfor %}
+      </div>
+      {% endif %}
+
       <div class="deposit-timer" id="deposit-timer" data-seconds="{{ seconds_remaining }}">
         <span class="deposit-timer-label">مهلت باقی‌مانده</span>
         <strong class="deposit-timer-value" id="timer-display">--:--</strong>
@@ -47,7 +57,7 @@
 
       <div class="deposit-pay-card">
         <p class="deposit-pay-label">مبلغ قابل واریز</p>
-        <p class="deposit-pay-amount">{{ deposit.amount|floatformat:0 }} <span>تومان</span></p>
+        <p class="deposit-pay-amount">{{ amount_display }} <span>تومان</span></p>
 
         <p class="deposit-pay-label">شماره کارت مقصد</p>
         <p class="deposit-pay-cardno" id="card-number">{{ deposit.card_number }}</p>
@@ -62,18 +72,39 @@
         <h2 class="deposit-form-title">پس از واریز، این اطلاعات را ارسال کنید</h2>
         <form method="post" enctype="multipart/form-data" class="deposit-form" id="proof-form" novalidate>
           {% csrf_token %}
-          {% if form.non_field_errors %}
+          {% if form.errors %}
             <div class="deposit-alert" role="alert">
-              {% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}
+              <p><strong>لطفاً خطاهای زیر را برطرف کنید:</strong></p>
+              {% if form.non_field_errors %}
+                {% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}
+              {% endif %}
+              {% for field in form %}
+                {% if field.errors %}
+                  {% for e in field.errors %}<p>{{ field.label }}: {{ e }}</p>{% endfor %}
+                {% endif %}
+              {% endfor %}
             </div>
           {% endif %}
 
-          <div class="deposit-field">
-            <label for="id_paid_at">{{ form.paid_at.label }}</label>
-            {{ form.paid_at }}
-            {% if form.paid_at.errors %}
-              <small class="deposit-error">{{ form.paid_at.errors|striptags }}</small>
-            {% endif %}
+          <div class="deposit-field-row">
+            <div class="deposit-field">
+              <label for="id_paid_date">{{ form.paid_date.label }}</label>
+              {{ form.paid_date }}
+              {% if form.paid_date.errors %}
+                <small class="deposit-error">{{ form.paid_date.errors|striptags }}</small>
+              {% else %}
+                <small class="deposit-hint">شمسی — مثال: 1403/09/08</small>
+              {% endif %}
+            </div>
+            <div class="deposit-field">
+              <label for="id_paid_time">{{ form.paid_time.label }}</label>
+              {{ form.paid_time }}
+              {% if form.paid_time.errors %}
+                <small class="deposit-error">{{ form.paid_time.errors|striptags }}</small>
+              {% else %}
+                <small class="deposit-hint">مثال: 14:30</small>
+              {% endif %}
+            </div>
           </div>
 
           <div class="deposit-field">
