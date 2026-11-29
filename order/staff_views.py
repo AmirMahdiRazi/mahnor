@@ -8,7 +8,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 
 from accounts.jalali import format_jalali_datetime, format_number, format_rial
-from accounts.models import Wallet, WalletDeposit
+from accounts.models import Wallet, WalletDeposit, WalletWithdraw
 
 from .models import Order, OrderStatusLog
 from .services import (
@@ -38,7 +38,6 @@ def _search_orders(qs, q: str):
     q = (q or "").strip()
     if not q:
         return qs
-
     filters = (
         Q(tracking_code__startswith=q)
         | Q(user__mobile__startswith=q)
@@ -46,22 +45,17 @@ def _search_orders(qs, q: str):
         | Q(user__last_name__istartswith=q)
         | Q(pickup_code__startswith=q)
     )
-
     if q.isdigit():
         try:
             filters |= Q(pk=int(q))
         except ValueError:
             pass
-
     return qs.filter(filters)
 
 
 def _status_counts() -> dict:
     row = Order.objects.aggregate(
-        active=Count(
-            "id",
-            filter=Q(status__in=[Order.STATUS_CONFIRMED, Order.STATUS_PENDING]),
-        ),
+        active=Count("id", filter=Q(status__in=[Order.STATUS_CONFIRMED, Order.STATUS_PENDING])),
         delivered=Count("id", filter=Q(status=Order.STATUS_DELIVERED)),
         cancelled=Count("id", filter=Q(status=Order.STATUS_CANCELLED)),
     )
@@ -76,7 +70,6 @@ def _order_list_context(request):
     tab = request.GET.get("tab", "active")
     q = request.GET.get("q", "").strip()
     qs = _base_queryset()
-
     if tab == "delivered":
         qs = qs.filter(status=Order.STATUS_DELIVERED)
     elif tab == "cancelled":
@@ -95,17 +88,10 @@ def _order_list_context(request):
             )
             .order_by("status_rank", "-created_at")
         )
-
     qs = _search_orders(qs, q)
     orders = list(qs[:100])
     latest_id = orders[0].pk if orders else 0
-    return {
-        "orders": orders,
-        "tab": tab,
-        "q": q,
-        "counts": _status_counts(),
-        "latest_id": latest_id,
-    }
+    return {"orders": orders, "tab": tab, "q": q, "counts": _status_counts(), "latest_id": latest_id}
 
 
 @staff_member_required
@@ -120,31 +106,18 @@ def staff_order_list(request):
 @require_GET
 def staff_order_poll(request):
     counts = _status_counts()
-    latest = (
-        Order.objects.order_by("-created_at")
-        .values_list("id", "status")
-        .first()
-    )
-    return JsonResponse(
-        {
-            "counts": counts,
-            "latest_id": latest[0] if latest else 0,
-            "latest_status": latest[1] if latest else "",
-        }
-    )
+    latest = Order.objects.order_by("-created_at").values_list("id", "status").first()
+    return JsonResponse({
+        "counts": counts,
+        "latest_id": latest[0] if latest else 0,
+        "latest_status": latest[1] if latest else "",
+    })
 
 
 @staff_member_required
 def staff_order_detail(request, tracking_code):
     order = _get_order(tracking_code)
-    return render(
-        request,
-        "order/staff/order_detail.html",
-        {
-            "order": order,
-            "status_logs": order.status_logs.all(),
-        },
-    )
+    return render(request, "order/staff/order_detail.html", {"order": order, "status_logs": order.status_logs.all()})
 
 
 @staff_member_required
@@ -156,11 +129,7 @@ def staff_confirm_order(request, tracking_code):
     except InvalidOrderStateError as exc:
         messages.error(request, exc.message)
         return redirect("order:staff_order_detail", tracking_code=order.tracking_code)
-
-    messages.success(
-        request,
-        f"سفارش با کد پیگیری {order.tracking_code} تأیید شد. کد تحویل برای مشتری صادر شد.",
-    )
+    messages.success(request, f"سفارش با کد پیگیری {order.tracking_code} تأیید شد.")
     return redirect("order:staff_order_detail", tracking_code=order.tracking_code)
 
 
@@ -173,8 +142,7 @@ def staff_deliver_order(request, tracking_code):
     except OrderError as exc:
         messages.error(request, exc.message)
         return redirect("order:staff_order_detail", tracking_code=order.tracking_code)
-
-    messages.success(request, f"سفارش {order.tracking_code} با موفقیت تحویل داده شد.")
+    messages.success(request, f"سفارش {order.tracking_code} تحویل داده شد.")
     return redirect("order:staff_order_detail", tracking_code=order.tracking_code)
 
 
@@ -183,16 +151,10 @@ def staff_deliver_order(request, tracking_code):
 def staff_cancel_order(request, tracking_code):
     order = _get_order(tracking_code)
     try:
-        cancel_order_and_restock(
-            order,
-            actor=request.user,
-            by_staff=True,
-            note="لغو توسط پرسنل",
-        )
+        cancel_order_and_restock(order, actor=request.user, by_staff=True, note="لغو توسط پرسنل")
     except OrderError as exc:
         messages.error(request, exc.message)
         return redirect("order:staff_order_detail", tracking_code=order.tracking_code)
-
     messages.success(request, f"سفارش {order.tracking_code} لغو شد.")
     return redirect("order:staff_order_list")
 
@@ -202,32 +164,47 @@ def _deposit_counts() -> dict:
         pending=Count("id", filter=Q(status=WalletDeposit.STATUS_PENDING)),
         reviewed=Count(
             "id",
-            filter=Q(
-                status__in=[
-                    WalletDeposit.STATUS_APPROVED,
-                    WalletDeposit.STATUS_REJECTED,
-                ]
-            ),
+            filter=Q(status__in=[WalletDeposit.STATUS_APPROVED, WalletDeposit.STATUS_REJECTED]),
         ),
     )
-    return {
-        "pending": row["pending"] or 0,
-        "reviewed": row["reviewed"] or 0,
-    }
+    return {"pending": row["pending"] or 0, "reviewed": row["reviewed"] or 0}
+
+
+def _withdraw_counts() -> dict:
+    row = WalletWithdraw.objects.aggregate(
+        pending=Count("id", filter=Q(status=WalletWithdraw.STATUS_PENDING)),
+        reviewed=Count(
+            "id",
+            filter=Q(status__in=[WalletWithdraw.STATUS_APPROVED, WalletWithdraw.STATUS_REJECTED]),
+        ),
+    )
+    return {"pending": row["pending"] or 0, "reviewed": row["reviewed"] or 0}
 
 
 def _search_deposits(qs, q: str):
     q = (q or "").strip()
     if not q:
         return qs
-    filters = (
+    return qs.filter(
         Q(ref_code__startswith=q)
         | Q(user__mobile__startswith=q)
         | Q(user__first_name__istartswith=q)
         | Q(user__last_name__istartswith=q)
         | Q(bank_tracking__icontains=q)
     )
-    return qs.filter(filters)
+
+
+def _search_withdrawals(qs, q: str):
+    q = (q or "").strip()
+    if not q:
+        return qs
+    return qs.filter(
+        Q(ref_code__startswith=q)
+        | Q(user__mobile__startswith=q)
+        | Q(user__first_name__istartswith=q)
+        | Q(user__last_name__istartswith=q)
+        | Q(card_number__icontains=q)
+    )
 
 
 def _deposit_list_context(request):
@@ -238,42 +215,51 @@ def _deposit_list_context(request):
     q = request.GET.get("q", "").strip()
 
     if kind == "withdraw":
+        qs = WalletWithdraw.objects.select_related("user").order_by("-created_at")
+        if tab == "reviewed":
+            qs = qs.filter(status__in=[WalletWithdraw.STATUS_APPROVED, WalletWithdraw.STATUS_REJECTED])
+        else:
+            tab = "pending"
+            qs = qs.filter(status=WalletWithdraw.STATUS_PENDING)
+        qs = _search_withdrawals(qs, q)
+        withdrawals = []
+        for w in qs[:100]:
+            withdrawals.append({
+                "obj": w,
+                "amount_display": format_number(w.amount),
+                "submitted_display": format_jalali_datetime(w.created_at),
+            })
+        latest_id = withdrawals[0]["obj"].pk if withdrawals else 0
         return {
             "deposits": [],
+            "withdrawals": withdrawals,
             "tab": tab,
             "q": q,
             "kind": kind,
-            "counts": {"pending": 0, "reviewed": 0},
-            "latest_id": 0,
+            "counts": _withdraw_counts(),
+            "latest_id": latest_id,
         }
 
     qs = WalletDeposit.objects.select_related("user").order_by("-created_at")
     if tab == "reviewed":
-        qs = qs.filter(
-            status__in=[
-                WalletDeposit.STATUS_APPROVED,
-                WalletDeposit.STATUS_REJECTED,
-            ]
-        )
+        qs = qs.filter(status__in=[WalletDeposit.STATUS_APPROVED, WalletDeposit.STATUS_REJECTED])
     else:
         tab = "pending"
         qs = qs.filter(status=WalletDeposit.STATUS_PENDING)
-
     qs = _search_deposits(qs, q)
     deposits = []
     for d in qs[:100]:
-        deposits.append(
-            {
-                "obj": d,
-                "amount_display": format_number(d.amount),
-                "submitted_display": format_jalali_datetime(d.submitted_at)
-                if d.submitted_at
-                else format_jalali_datetime(d.created_at),
-            }
-        )
+        deposits.append({
+            "obj": d,
+            "amount_display": format_number(d.amount),
+            "submitted_display": format_jalali_datetime(d.submitted_at)
+            if d.submitted_at
+            else format_jalali_datetime(d.created_at),
+        })
     latest_id = deposits[0]["obj"].pk if deposits else 0
     return {
         "deposits": deposits,
+        "withdrawals": [],
         "tab": tab,
         "q": q,
         "kind": kind,
@@ -304,11 +290,21 @@ def staff_deposit_poll(request):
 
 
 @staff_member_required
-def staff_deposit_detail(request, ref_code):
-    deposit = get_object_or_404(
-        WalletDeposit.objects.select_related("user"),
-        ref_code=ref_code,
+@require_GET
+def staff_withdraw_poll(request):
+    counts = _withdraw_counts()
+    latest = (
+        WalletWithdraw.objects.filter(status=WalletWithdraw.STATUS_PENDING)
+        .order_by("-created_at")
+        .values_list("id", flat=True)
+        .first()
     )
+    return JsonResponse({"counts": counts, "latest_id": latest or 0})
+
+
+@staff_member_required
+def staff_deposit_detail(request, ref_code):
+    deposit = get_object_or_404(WalletDeposit.objects.select_related("user"), ref_code=ref_code)
     return render(
         request,
         "order/staff/deposit_detail.html",
@@ -330,21 +326,16 @@ def staff_approve_deposit(request, ref_code):
     if deposit.status != WalletDeposit.STATUS_PENDING:
         messages.error(request, "فقط درخواست‌های در انتظار تأیید قابل تأیید هستند.")
         return redirect("order:staff_deposit_detail", ref_code=deposit.ref_code)
-
     try:
         with transaction.atomic():
             deposit = WalletDeposit.objects.select_for_update().get(pk=deposit.pk)
             if deposit.status != WalletDeposit.STATUS_PENDING:
                 messages.error(request, "وضعیت این درخواست تغییر کرده است.")
                 return redirect("order:staff_deposit_detail", ref_code=deposit.ref_code)
-
-            wallet, _ = Wallet.objects.select_for_update().get_or_create(
-                user=deposit.user
-            )
+            wallet, _ = Wallet.objects.select_for_update().get_or_create(user=deposit.user)
             credit = int(deposit.amount)
             wallet.balance = int(wallet.balance) + credit
             wallet.save(update_fields=["balance", "updated_at"])
-
             note = (request.POST.get("admin_note") or "").strip()
             deposit.status = WalletDeposit.STATUS_APPROVED
             deposit.reviewed_at = timezone.now()
@@ -354,11 +345,9 @@ def staff_approve_deposit(request, ref_code):
     except Exception as exc:
         messages.error(request, f"خطا در تأیید: {exc}")
         return redirect("order:staff_deposit_detail", ref_code=ref_code)
-
     messages.success(
         request,
-        f"واریز {deposit.ref_code} تأیید شد و "
-        f"{format_rial(deposit.amount)} به کیف پول کاربر اضافه شد.",
+        f"واریز {deposit.ref_code} تأیید شد و {format_rial(deposit.amount)} به کیف پول اضافه شد.",
     )
     return redirect("order:staff_deposit_list")
 
@@ -370,16 +359,89 @@ def staff_reject_deposit(request, ref_code):
     if deposit.status != WalletDeposit.STATUS_PENDING:
         messages.error(request, "فقط درخواست‌های در انتظار تأیید قابل رد هستند.")
         return redirect("order:staff_deposit_detail", ref_code=deposit.ref_code)
-
     note = (request.POST.get("admin_note") or "").strip()
     deposit.status = WalletDeposit.STATUS_REJECTED
     deposit.reviewed_at = timezone.now()
     if note:
         deposit.admin_note = note
     deposit.save(update_fields=["status", "reviewed_at", "admin_note"])
+    messages.success(request, f"واریز {deposit.ref_code} رد شد.")
+    return redirect("order:staff_deposit_list")
+
+
+@staff_member_required
+def staff_withdraw_detail(request, ref_code):
+    withdraw = get_object_or_404(WalletWithdraw.objects.select_related("user"), ref_code=ref_code)
+    return render(
+        request,
+        "order/staff/withdraw_detail.html",
+        {
+            "withdraw": withdraw,
+            "amount_display": format_rial(withdraw.amount),
+            "created_display": format_jalali_datetime(withdraw.created_at),
+            "reviewed_display": format_jalali_datetime(withdraw.reviewed_at),
+        },
+    )
+
+
+@staff_member_required
+@require_POST
+def staff_approve_withdraw(request, ref_code):
+    """ادمین انتقال را انجام داده — مبلغ قبلاً از کیف پول کم شده."""
+    withdraw = get_object_or_404(WalletWithdraw, ref_code=ref_code)
+    if withdraw.status != WalletWithdraw.STATUS_PENDING:
+        messages.error(request, "فقط درخواست‌های در انتظار بررسی قابل تأیید هستند.")
+        return redirect("order:staff_withdraw_detail", ref_code=withdraw.ref_code)
+
+    note = (request.POST.get("admin_note") or "").strip()
+    withdraw.status = WalletWithdraw.STATUS_APPROVED
+    withdraw.reviewed_at = timezone.now()
+    if note:
+        withdraw.admin_note = note
+    withdraw.balance_held = False
+    withdraw.save(update_fields=["status", "reviewed_at", "admin_note", "balance_held"])
 
     messages.success(
         request,
-        f"واریز {deposit.ref_code} رد شد. موجودی کاربر تغییر نکرد.",
+        f"برداشت {withdraw.ref_code} تأیید شد. فرض بر این است که مبلغ به کارت کاربر منتقل شده است.",
+    )
+    return redirect("order:staff_deposit_list")
+
+
+@staff_member_required
+@require_POST
+def staff_reject_withdraw(request, ref_code):
+    """رد برداشت — مبلغ رزرو‌شده به کیف پول برمی‌گردد."""
+    withdraw = get_object_or_404(WalletWithdraw, ref_code=ref_code)
+    if withdraw.status != WalletWithdraw.STATUS_PENDING:
+        messages.error(request, "فقط درخواست‌های در انتظار بررسی قابل رد هستند.")
+        return redirect("order:staff_withdraw_detail", ref_code=withdraw.ref_code)
+
+    try:
+        with transaction.atomic():
+            withdraw = WalletWithdraw.objects.select_for_update().get(pk=withdraw.pk)
+            if withdraw.status != WalletWithdraw.STATUS_PENDING:
+                messages.error(request, "وضعیت این درخواست تغییر کرده است.")
+                return redirect("order:staff_withdraw_detail", ref_code=withdraw.ref_code)
+
+            if withdraw.balance_held:
+                wallet, _ = Wallet.objects.select_for_update().get_or_create(user=withdraw.user)
+                wallet.balance = int(wallet.balance) + int(withdraw.amount)
+                wallet.save(update_fields=["balance", "updated_at"])
+
+            note = (request.POST.get("admin_note") or "").strip()
+            withdraw.status = WalletWithdraw.STATUS_REJECTED
+            withdraw.reviewed_at = timezone.now()
+            withdraw.balance_held = False
+            if note:
+                withdraw.admin_note = note
+            withdraw.save(update_fields=["status", "reviewed_at", "admin_note", "balance_held"])
+    except Exception as exc:
+        messages.error(request, f"خطا در رد برداشت: {exc}")
+        return redirect("order:staff_withdraw_detail", ref_code=ref_code)
+
+    messages.success(
+        request,
+        f"برداشت {withdraw.ref_code} رد شد و مبلغ به کیف پول کاربر برگشت.",
     )
     return redirect("order:staff_deposit_list")
