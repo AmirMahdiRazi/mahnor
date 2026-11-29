@@ -150,9 +150,9 @@ class WalletDeposit(models.Model):
     amount = models.DecimalField(
         max_digits=14,
         decimal_places=0,
-        validators=[MinValueValidator(500_000)],
-        verbose_name="مبلغ (تومان)",
-        help_text="حداقل ۵۰۰٬۰۰۰ تومان",
+        validators=[MinValueValidator(5_000_000)],
+        verbose_name="مبلغ (ریال)",
+        help_text="حداقل ۵٬۰۰۰٬۰۰۰ ریال",
     )
     ref_code = models.CharField(
         max_length=5,
@@ -213,7 +213,7 @@ class WalletDeposit(models.Model):
         ordering = ["-created_at"]
 
     def __str__(self):
-        return f"واریز {self.ref_code} — {self.amount:,.0f} تومان ({self.get_status_display()})"
+        return f"واریز {self.ref_code} — {self.amount:,.0f} ریال ({self.get_status_display()})"
 
     @property
     def is_expired(self):
