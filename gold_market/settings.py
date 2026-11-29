@@ -144,7 +144,7 @@ AUTH_PASSWORD_VALIDATORS = [
 
 LANGUAGE_CODE = 'en-us'
 
-TIME_ZONE = 'UTC'
+TIME_ZONE = 'Asia/Tehran'
 
 USE_I18N = True
 
@@ -173,6 +173,17 @@ DEFAULT_FROM_EMAIL = os.getenv(
 ORDER_NOTIFICATION_EMAIL = os.getenv(
     "ORDER_NOTIFICATION_EMAIL",
     "amirmahdirazi@gmail.com",
+)
+
+# ---------------------------------------------------------------------------
+# Wallet deposit (کارت‌به‌کارت)
+# ---------------------------------------------------------------------------
+WALLET_DEPOSIT_CARD_NUMBER = os.getenv(
+    "WALLET_DEPOSIT_CARD_NUMBER",
+    "6037-9975-1234-5678",
+)
+WALLET_DEPOSIT_TIMEOUT_MINUTES = int(
+    os.getenv("WALLET_DEPOSIT_TIMEOUT_MINUTES", "5")
 )
 
 if os.getenv("MAILER_BACKEND"):
