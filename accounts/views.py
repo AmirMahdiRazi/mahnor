@@ -233,6 +233,11 @@ def deposit_detail(request, ref_code):
                 f"کد پیگیری سامانه شما: {deposit.ref_code}",
             )
             return redirect("accounts:deposit_detail", ref_code=deposit.ref_code)
+        else:
+            # خطاهای اعتبارسنجی را در بالای فرم هم نشان می‌دهیم
+            for field, errs in form.errors.items():
+                for e in errs:
+                    messages.error(request, e)
 
     return render(
         request,
