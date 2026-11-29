@@ -10,6 +10,7 @@ from django.views.decorators.http import require_http_methods
 
 from .emails import send_deposit_submitted_notification
 from .forms import (
+    MIN_DEPOSIT_RIAL,
     DepositAmountForm,
     DepositProofForm,
     MobileLoginForm,
@@ -24,14 +25,12 @@ def _login_user(request, user):
 
 
 def login_view(request):
-    """مسیر قدیمی لاگین — به account_view یکپارچه هدایت می‌شود."""
     if request.user.is_authenticated:
         return redirect("home")
     return redirect("accounts:account")
 
 
 def account_view(request):
-    # کاربر لاگین‌شده نباید صفحه ورود را ببیند
     if request.user.is_authenticated:
         return redirect("home")
 
@@ -39,7 +38,6 @@ def account_view(request):
 
     if request.method == "POST":
         mode = request.POST.get("mode", "login")
-
         if mode == "register":
             form = RegisterForm(request.POST)
             if form.is_valid():
@@ -59,11 +57,7 @@ def account_view(request):
             mode = "login"
             form = MobileLoginForm(request=request)
 
-    return render(
-        request,
-        "accounts/login.html",
-        {"form": form, "mode": mode},
-    )
+    return render(request, "accounts/login.html", {"form": form, "mode": mode})
 
 
 def logout_view(request):
@@ -74,7 +68,6 @@ def logout_view(request):
 
 @login_required(login_url="accounts:account")
 def wallet_view(request):
-    """صفحه جزئیات کیف پول کاربر."""
     wallet, _ = Wallet.objects.get_or_create(user=request.user)
     recent_deposits = (
         WalletDeposit.objects.filter(user=request.user)
@@ -110,7 +103,6 @@ def wallet_view(request):
 @login_required(login_url="accounts:account")
 @require_http_methods(["GET", "POST"])
 def deposit_start(request):
-    """مرحله ۱: وارد کردن مبلغ واریز."""
     wallet, _ = Wallet.objects.get_or_create(user=request.user)
 
     active = (
@@ -162,8 +154,8 @@ def deposit_start(request):
         {
             "wallet": wallet,
             "form": form,
-            "min_amount": 500_000,
-            "min_amount_display": format_number(500_000),
+            "min_amount": MIN_DEPOSIT_RIAL,
+            "min_amount_display": format_number(MIN_DEPOSIT_RIAL),
             "balance_display": format_number(wallet.balance),
         },
     )
@@ -172,7 +164,6 @@ def deposit_start(request):
 @login_required(login_url="accounts:account")
 @require_http_methods(["GET", "POST"])
 def deposit_detail(request, ref_code):
-    """مرحله ۲: نمایش کارت + تایمر + فرم رسید."""
     wallet, _ = Wallet.objects.get_or_create(user=request.user)
     deposit = get_object_or_404(
         WalletDeposit, ref_code=ref_code, user=request.user
@@ -224,7 +215,6 @@ def deposit_detail(request, ref_code):
             deposit.submitted_at = timezone.now()
             deposit.save()
 
-            # ایمیل به ادمین (خطا مانع ثبت نمی‌شود)
             send_deposit_submitted_notification(deposit)
 
             messages.success(
@@ -234,7 +224,6 @@ def deposit_detail(request, ref_code):
             )
             return redirect("accounts:deposit_detail", ref_code=deposit.ref_code)
         else:
-            # خطاهای اعتبارسنجی را در بالای فرم هم نشان می‌دهیم
             for field, errs in form.errors.items():
                 for e in errs:
                     messages.error(request, e)
