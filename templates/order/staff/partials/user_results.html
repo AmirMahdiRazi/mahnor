@@ -1,0 +1,30 @@
+{% if users %}
+  <div class="staff-table-wrap">
+    <table class="staff-table">
+      <thead>
+        <tr>
+          <th>موبایل</th>
+          <th>نام</th>
+          <th>کد ملی</th>
+          <th>تاریخ تولد</th>
+          <th>موجودی (ریال)</th>
+          <th>عضویت</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in users %}
+          <tr>
+            <td dir="ltr" style="text-align:right"><strong style="color:var(--gold-2)">{{ row.user.mobile }}</strong></td>
+            <td>{{ row.user.first_name }} {{ row.user.last_name }}</td>
+            <td dir="ltr" style="text-align:right">{{ row.user.national_id|default:"—" }}</td>
+            <td dir="ltr" style="text-align:right">{{ row.user.birth_date|default:"—" }}</td>
+            <td dir="ltr" style="text-align:right">{{ row.balance_display }}</td>
+            <td>{{ row.joined_display }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+{% else %}
+  <div class="staff-empty">کاربری پیدا نشد.</div>
+{% endif %}

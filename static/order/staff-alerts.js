@@ -1,6 +1,5 @@
 /**
- * نشانگر * روی سفارش‌ها و تراکنش‌ها وقتی مورد جدید آمده باشد.
- * با localStorage آخرین id دیده‌شده را نگه می‌دارد.
+ * نشانگر * روی سفارش‌ها، تراکنش‌ها، واریز و برداشت
  */
 (function () {
   var nav = document.getElementById("staff-main-nav");
@@ -8,8 +7,10 @@
 
   var url = nav.getAttribute("data-alerts-url");
   var section = nav.getAttribute("data-section") || "";
+  var txKind = nav.getAttribute("data-tx-kind") || "";
   var KEY_ORDERS = "staff_seen_order_id";
-  var KEY_TX = "staff_seen_tx_id";
+  var KEY_DEP = "staff_seen_deposit_id";
+  var KEY_WD = "staff_seen_withdraw_id";
 
   function getSeen(key) {
     try {
@@ -26,46 +27,52 @@
   }
 
   function showStar(name, on) {
-    var el = nav.querySelector('[data-star="' + name + '"]');
-    if (!el) return;
-    if (on) el.removeAttribute("hidden");
-    else el.setAttribute("hidden", "");
+    document.querySelectorAll('[data-star="' + name + '"]').forEach(function (el) {
+      if (on) el.removeAttribute("hidden");
+      else el.setAttribute("hidden", "");
+    });
   }
 
   function apply(data) {
     if (!data) return;
-    var orderId = parseInt(data.latest_order_id || 0, 10) || 0;
-    var txId = parseInt(data.latest_tx_id || 0, 10) || 0;
-    var pendingTx = parseInt(data.pending_tx || 0, 10) || 0;
-    var pendingOrders = parseInt(data.pending_orders || 0, 10) || 0;
 
-    // هنگام باز بودن همان بخش، id را دیده‌شده ثبت کن
+    var orderId = parseInt(data.latest_order_id || 0, 10) || 0;
+    var depId = parseInt(data.latest_deposit_id || 0, 10) || 0;
+    var wdId = parseInt(data.latest_withdraw_id || 0, 10) || 0;
+    var pendingDep = parseInt(data.pending_deposit || 0, 10) || 0;
+    var pendingWd = parseInt(data.pending_withdraw || 0, 10) || 0;
+    var pendingTx = pendingDep + pendingWd;
+
+    // با باز بودن بخش، دیده شد
     if (section === "orders" && orderId) setSeen(KEY_ORDERS, orderId);
-    if (section === "transactions" && txId) setSeen(KEY_TX, txId);
+    if (section === "transactions") {
+      if (txKind === "deposit" && depId) setSeen(KEY_DEP, depId);
+      if (txKind === "withdraw" && wdId) setSeen(KEY_WD, wdId);
+      // اگر kind خالی بود (صفحه پیش‌فرض واریز) dep را ببین
+      if (!txKind && depId) setSeen(KEY_DEP, depId);
+    }
 
     var seenO = getSeen(KEY_ORDERS);
-    var seenT = getSeen(KEY_TX);
+    var seenD = getSeen(KEY_DEP);
+    var seenW = getSeen(KEY_WD);
 
-    var starOrders =
-      section !== "orders" && (orderId > seenO || (pendingOrders > 0 && orderId > seenO));
-    // اگر هنوز هیچ چیز ندیده و سفارش فعال هست، * نشان بده فقط اگر id > 0 و seen=0 و صفحه orders نیست
-    if (section !== "orders") {
-      starOrders = orderId > seenO;
-    } else {
-      starOrders = false;
-    }
+    var starOrders = section !== "orders" && orderId > seenO;
 
-    var starTx = false;
-    if (section !== "transactions") {
-      starTx = txId > seenT || pendingTx > 0;
-      // اگر pending هست ولی id از قبل دیده شده، باز هم * برای pending
-      if (pendingTx > 0) starTx = true;
-      // اگر کاربر قبلاً صفحه تراکنش را باز کرده و pending همان‌ها هستند،
-      // با دیدن صفحه seen آپدیت می‌شود؛ pending تا صفر نشود * می‌ماند — خوب است.
-    }
+    // ستاره روی تب واریز / برداشت
+    var starDep =
+      !(section === "transactions" && (txKind === "deposit" || !txKind)) &&
+      (pendingDep > 0 || depId > seenD);
+    var starWd =
+      !(section === "transactions" && txKind === "withdraw") &&
+      (pendingWd > 0 || wdId > seenW);
+
+    // ستاره کلی تراکنش‌ها
+    var starTx = section !== "transactions" && (pendingTx > 0 || depId > seenD || wdId > seenW);
 
     showStar("orders", starOrders);
     showStar("transactions", starTx);
+    showStar("deposit", starDep);
+    showStar("withdraw", starWd);
   }
 
   function poll() {

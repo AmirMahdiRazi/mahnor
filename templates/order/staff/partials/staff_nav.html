@@ -1,23 +1,22 @@
 {% load static %}
 <link rel="stylesheet" href="{% static 'order/staff-star.css' %}">
-{# nav_active: orders | transactions | products | categories #}
-<nav class="staff-nav" aria-label="بخش‌های پنل" id="staff-main-nav"
+{# nav_active: orders | transactions | products | categories | users #}
+<nav class="staff-nav staff-nav-5" aria-label="بخش‌های پنل" id="staff-main-nav"
      data-alerts-url="{% url 'order:staff_alerts_poll' %}"
-     data-section="{{ nav_active }}">
+     data-section="{{ nav_active }}"
+     data-tx-kind="{{ kind|default:'' }}">
   <a class="staff-nav-item {% if nav_active == 'orders' %}is-active{% endif %}"
-     href="{% url 'order:staff_order_list' %}"
-     data-nav="orders">
+     href="{% url 'order:staff_order_list' %}" data-nav="orders">
     سفارش‌ها<span class="staff-nav-star" data-star="orders" hidden title="مورد جدید">*</span>
   </a>
   <a class="staff-nav-item {% if nav_active == 'transactions' %}is-active{% endif %}"
-     href="{% url 'order:staff_deposit_list' %}"
-     data-nav="transactions">
+     href="{% url 'order:staff_deposit_list' %}" data-nav="transactions">
     تراکنش‌ها<span class="staff-nav-star" data-star="transactions" hidden title="مورد جدید">*</span>
   </a>
+  <a class="staff-nav-item {% if nav_active == 'users' %}is-active{% endif %}"
+     href="{% url 'order:staff_user_list' %}" data-nav="users">کاربران</a>
   <a class="staff-nav-item {% if nav_active == 'products' %}is-active{% endif %}"
-     href="{% url 'staff_product_list' %}"
-     data-nav="products">لیست کالاها</a>
+     href="{% url 'staff_product_list' %}" data-nav="products">لیست کالاها</a>
   <a class="staff-nav-item {% if nav_active == 'categories' %}is-active{% endif %}"
-     href="{% url 'staff_category_list' %}"
-     data-nav="categories">لیست دسته‌ها</a>
+     href="{% url 'staff_category_list' %}" data-nav="categories">لیست دسته‌ها</a>
 </nav>

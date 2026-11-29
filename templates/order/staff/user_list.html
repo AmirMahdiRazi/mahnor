@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}کاربران | پنل گالری{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'order/order.css' %}">
+<link rel="stylesheet" href="{% static 'order/staff.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="staff-page">
+  <h1>کاربران</h1>
+  <p class="staff-sub">لیست کاربران ثبت‌نام‌شده · جستجو با موبایل، نام یا کد ملی</p>
+
+  {% include "order/staff/partials/staff_nav.html" with nav_active="users" %}
+
+  <div class="staff-toolbar">
+    <div class="staff-tabs">
+      <span class="staff-tab is-active">کل <span class="count">({{ total_count }})</span></span>
+    </div>
+    <form class="staff-search" method="get" action="{% url 'order:staff_user_list' %}" id="staff-search-form">
+      <input type="search" name="q" id="staff-search-input" value="{{ q }}" placeholder="موبایل / نام / کد ملی…" inputmode="text" autocomplete="off" autofocus>
+      <button type="submit" class="staff-search-btn">جستجو</button>
+    </form>
+  </div>
+
+  <div id="staff-results">
+    {% include "order/staff/partials/user_results.html" %}
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'order/staff-live.js' %}"></script>
+<script src="{% static 'order/staff-alerts.js' %}"></script>
+{% endblock %}

@@ -48,6 +48,8 @@ urlpatterns = [
         name="staff_reject_withdraw",
     ),
 
+    path("staff/users/", staff_views.staff_user_list, name="staff_user_list"),
+
     path("staff/", staff_views.staff_order_list, name="staff_order_list"),
     path("staff/poll/", staff_views.staff_order_poll, name="staff_order_poll"),
     path("staff/<str:tracking_code>/", staff_views.staff_order_detail, name="staff_order_detail"),
