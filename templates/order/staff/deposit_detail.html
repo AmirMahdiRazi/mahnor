@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}واریز {{ deposit.ref_code }} | پنل گالری{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'order/order.css' %}">
+<link rel="stylesheet" href="{% static 'order/staff.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="staff-page">
+  <a class="staff-back" href="{% url 'order:staff_deposit_list' %}">← بازگشت به تراکنش‌ها</a>
+
+  <h1>کد {{ deposit.ref_code }}</h1>
+  <p class="staff-sub">
+    <span class="staff-badge {% if deposit.status == 'pending' %}is-pending{% elif deposit.status == 'approved' %}is-delivered{% elif deposit.status == 'rejected' %}is-cancelled{% endif %}">
+      {{ deposit.get_status_display }}
+    </span>
+    · ثبت: {{ created_display }}
+  </p>
+
+  <div class="staff-detail-grid">
+    <div class="staff-card">
+      <h2>مشتری</h2>
+      <dl>
+        <dt>نام</dt>
+        <dd>{{ deposit.user.first_name|default:"—" }} {{ deposit.user.last_name|default:"" }}</dd>
+        <dt>موبایل</dt>
+        <dd>{{ deposit.user.mobile }}</dd>
+        <dt>مبلغ واریز</dt>
+        <dd style="color: var(--gold-2); font-weight: 700;">{{ amount_display }}</dd>
+        <dt>کارت مقصد</dt>
+        <dd style="direction: ltr; text-align: right;">{{ deposit.card_number }}</dd>
+      </dl>
+    </div>
+
+    <div class="staff-card">
+      <h2>اطلاعات اعلام‌شده توسط کاربر</h2>
+      <dl>
+        <dt>تاریخ و ساعت واریز</dt>
+        <dd>{{ paid_at_display }}</dd>
+        <dt>شماره پیگیری بانکی</dt>
+        <dd>{{ deposit.bank_tracking|default:"—" }}</dd>
+        <dt>زمان ارسال رسید</dt>
+        <dd>{{ submitted_display }}</dd>
+        {% if deposit.user_note %}
+        <dt>توضیح کاربر</dt>
+        <dd>{{ deposit.user_note }}</dd>
+        {% endif %}
+        {% if deposit.admin_note %}
+        <dt>یادداشت ادمین</dt>
+        <dd>{{ deposit.admin_note }}</dd>
+        {% endif %}
+        {% if deposit.reviewed_at %}
+        <dt>زمان بررسی</dt>
+        <dd>{{ reviewed_display }}</dd>
+        {% endif %}
+      </dl>
+    </div>
+  </div>
+
+  {% if deposit.receipt_image %}
+  <div class="staff-card" style="margin-top: 16px;">
+    <h2>عکس رسید</h2>
+    <a href="{{ deposit.receipt_image.url }}" target="_blank" rel="noopener">
+      <img
+        src="{{ deposit.receipt_image.url }}"
+        alt="رسید پرداخت"
+        style="max-width: 100%; max-height: 420px; border-radius: 12px; border: 1px solid var(--line);"
+      >
+    </a>
+  </div>
+  {% endif %}
+
+  <div class="staff-actions staff-card" style="margin-top: 16px;">
+    {% if deposit.status == 'pending' %}
+      <p style="color: var(--sand); margin: 0 0 8px; font-size: 0.9rem;">
+        پس از بررسی رسید، تأیید یا رد را انتخاب کنید. در صورت تأیید، مبلغ به کیف پول کاربر (ریال) اضافه می‌شود.
+      </p>
+      <label style="color: var(--sand); font-size: 0.85rem; display: block; margin-bottom: 4px;">یادداشت ادمین (اختیاری)</label>
+      <textarea
+        name="admin_note"
+        id="admin_note_shared"
+        rows="2"
+        form="form-approve"
+        placeholder="در صورت نیاز توضیح بنویسید"
+        style="width:100%;min-height:64px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,0.35);color:var(--cream);font-family:inherit;margin-bottom:12px;"
+      ></textarea>
+
+      <form method="post" action="{% url 'order:staff_approve_deposit' deposit.ref_code %}" id="form-approve"
+            onsubmit="return confirm('تأیید واریز و شارژ کیف پول؟');">
+        {% csrf_token %}
+        <input type="hidden" name="admin_note" id="admin_note_approve" value="">
+        <button type="submit" class="btn-gold" style="width: auto; min-width: 200px;">✓ تأیید و شارژ کیف پول</button>
+      </form>
+
+      <form method="post" action="{% url 'order:staff_reject_deposit' deposit.ref_code %}" id="form-reject"
+            onsubmit="return confirm('رد این درخواست؟ موجودی شارژ نمی‌شود.');">
+        {% csrf_token %}
+        <input type="hidden" name="admin_note" id="admin_note_reject" value="">
+        <button type="submit" class="btn-ghost" style="width: auto; min-width: 160px;">✗ رد درخواست</button>
+      </form>
+
+    {% elif deposit.status == 'approved' %}
+      <p style="color: var(--sand); margin: 0;">این واریز تأیید شده و مبلغ به کیف پول اضافه شده است.</p>
+    {% else %}
+      <p style="color: var(--sand); margin: 0;">این درخواست رد شده است.</p>
+    {% endif %}
+
+    <p style="margin: 8px 0 0;">
+      <a class="staff-back" href="{% url 'order:staff_deposit_list' %}" style="margin: 0;">لیست تراکنش‌ها</a>
+    </p>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  var shared = document.getElementById("admin_note_shared");
+  var a = document.getElementById("admin_note_approve");
+  var r = document.getElementById("admin_note_reject");
+  if (!shared) return;
+  function sync() {
+    if (a) a.value = shared.value;
+    if (r) r.value = shared.value;
+  }
+  shared.addEventListener("input", sync);
+  var fa = document.getElementById("form-approve");
+  var fr = document.getElementById("form-reject");
+  if (fa) fa.addEventListener("submit", sync);
+  if (fr) fr.addEventListener("submit", sync);
+})();
+</script>
+{% endblock %}
