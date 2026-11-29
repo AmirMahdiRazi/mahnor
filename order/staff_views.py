@@ -1,8 +1,13 @@
 from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
+from django.db import transaction
 from django.db.models import Case, Count, IntegerField, Prefetch, Q, Value, When
 from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
 from django.views.decorators.http import require_POST
+
+from accounts.jalali import format_jalali_datetime, format_number, format_toman
+from accounts.models import Wallet, WalletDeposit
 
 from .models import Order, OrderStatusLog
 from .services import (
@@ -29,13 +34,6 @@ def _get_order(tracking_code: str) -> Order:
 
 
 def _search_orders(qs, q: str):
-    """
-    جستجوی پیشوندی:
-    - کد پیگیری (اصلی برای پیدا کردن سفارش)
-    - موبایل، نام، فامیل
-    - کد تحویل
-    - شماره داخلی سفارش (دقیق)
-    """
     q = (q or "").strip()
     if not q:
         return qs
@@ -100,7 +98,6 @@ def staff_order_list(request):
 
     qs = _search_orders(qs, q)
 
-    # بدون redirect خودکار — ادمین خودش جزئیات را باز می‌کند
     return render(
         request,
         "order/staff/order_list.html",
@@ -174,3 +171,166 @@ def staff_cancel_order(request, tracking_code):
 
     messages.success(request, f"سفارش {order.tracking_code} لغو شد.")
     return redirect("order:staff_order_list")
+
+
+# ─── واریز کیف پول ───────────────────────────────────────────
+
+
+def _deposit_counts() -> dict:
+    row = WalletDeposit.objects.aggregate(
+        pending=Count("id", filter=Q(status=WalletDeposit.STATUS_PENDING)),
+        reviewed=Count(
+            "id",
+            filter=Q(
+                status__in=[
+                    WalletDeposit.STATUS_APPROVED,
+                    WalletDeposit.STATUS_REJECTED,
+                ]
+            ),
+        ),
+    )
+    return {
+        "pending": row["pending"] or 0,
+        "reviewed": row["reviewed"] or 0,
+    }
+
+
+def _search_deposits(qs, q: str):
+    q = (q or "").strip()
+    if not q:
+        return qs
+    filters = (
+        Q(ref_code__startswith=q)
+        | Q(user__mobile__startswith=q)
+        | Q(user__first_name__istartswith=q)
+        | Q(user__last_name__istartswith=q)
+        | Q(bank_tracking__icontains=q)
+    )
+    return qs.filter(filters)
+
+
+@staff_member_required
+def staff_deposit_list(request):
+    """لیست تراکنش‌های واریز — آخرین بالا."""
+    tab = request.GET.get("tab", "pending")
+    q = request.GET.get("q", "").strip()
+    qs = WalletDeposit.objects.select_related("user").order_by("-created_at")
+
+    if tab == "reviewed":
+        qs = qs.filter(
+            status__in=[
+                WalletDeposit.STATUS_APPROVED,
+                WalletDeposit.STATUS_REJECTED,
+            ]
+        )
+    else:
+        tab = "pending"
+        qs = qs.filter(status=WalletDeposit.STATUS_PENDING)
+
+    qs = _search_deposits(qs, q)
+
+    deposits = []
+    for d in qs[:100]:
+        deposits.append(
+            {
+                "obj": d,
+                "amount_display": format_number(d.amount),
+                "submitted_display": format_jalali_datetime(d.submitted_at)
+                if d.submitted_at
+                else format_jalali_datetime(d.created_at),
+            }
+        )
+
+    return render(
+        request,
+        "order/staff/deposit_list.html",
+        {
+            "deposits": deposits,
+            "tab": tab,
+            "q": q,
+            "counts": _deposit_counts(),
+        },
+    )
+
+
+@staff_member_required
+def staff_deposit_detail(request, ref_code):
+    deposit = get_object_or_404(
+        WalletDeposit.objects.select_related("user"),
+        ref_code=ref_code,
+    )
+    return render(
+        request,
+        "order/staff/deposit_detail.html",
+        {
+            "deposit": deposit,
+            "amount_display": format_toman(deposit.amount),
+            "paid_at_display": format_jalali_datetime(deposit.paid_at),
+            "submitted_display": format_jalali_datetime(deposit.submitted_at),
+            "reviewed_display": format_jalali_datetime(deposit.reviewed_at),
+            "created_display": format_jalali_datetime(deposit.created_at),
+        },
+    )
+
+
+@staff_member_required
+@require_POST
+def staff_approve_deposit(request, ref_code):
+    deposit = get_object_or_404(WalletDeposit, ref_code=ref_code)
+    if deposit.status != WalletDeposit.STATUS_PENDING:
+        messages.error(request, "فقط درخواست‌های در انتظار تأیید قابل تأیید هستند.")
+        return redirect("order:staff_deposit_detail", ref_code=deposit.ref_code)
+
+    try:
+        with transaction.atomic():
+            deposit = WalletDeposit.objects.select_for_update().get(pk=deposit.pk)
+            if deposit.status != WalletDeposit.STATUS_PENDING:
+                messages.error(request, "وضعیت این درخواست تغییر کرده است.")
+                return redirect("order:staff_deposit_detail", ref_code=deposit.ref_code)
+
+            wallet, _ = Wallet.objects.select_for_update().get_or_create(
+                user=deposit.user
+            )
+            # مبلغ به تومان؛ موجودی کیف پول به ریال
+            credit = int(deposit.amount) * 10
+            wallet.balance = int(wallet.balance) + credit
+            wallet.save(update_fields=["balance", "updated_at"])
+
+            note = (request.POST.get("admin_note") or "").strip()
+            deposit.status = WalletDeposit.STATUS_APPROVED
+            deposit.reviewed_at = timezone.now()
+            if note:
+                deposit.admin_note = note
+            deposit.save(update_fields=["status", "reviewed_at", "admin_note"])
+    except Exception as exc:
+        messages.error(request, f"خطا در تأیید: {exc}")
+        return redirect("order:staff_deposit_detail", ref_code=ref_code)
+
+    messages.success(
+        request,
+        f"واریز {deposit.ref_code} تأیید شد و "
+        f"{format_toman(deposit.amount)} به کیف پول کاربر اضافه شد.",
+    )
+    return redirect("order:staff_deposit_list")
+
+
+@staff_member_required
+@require_POST
+def staff_reject_deposit(request, ref_code):
+    deposit = get_object_or_404(WalletDeposit, ref_code=ref_code)
+    if deposit.status != WalletDeposit.STATUS_PENDING:
+        messages.error(request, "فقط درخواست‌های در انتظار تأیید قابل رد هستند.")
+        return redirect("order:staff_deposit_detail", ref_code=deposit.ref_code)
+
+    note = (request.POST.get("admin_note") or "").strip()
+    deposit.status = WalletDeposit.STATUS_REJECTED
+    deposit.reviewed_at = timezone.now()
+    if note:
+        deposit.admin_note = note
+    deposit.save(update_fields=["status", "reviewed_at", "admin_note"])
+
+    messages.success(
+        request,
+        f"واریز {deposit.ref_code} رد شد. موجودی کاربر تغییر نکرد.",
+    )
+    return redirect("order:staff_deposit_list")
