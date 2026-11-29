@@ -3,6 +3,7 @@ from django.contrib.auth.forms import UserCreationForm, UserChangeForm
 from django.contrib.auth import authenticate
 from django.core.validators import FileExtensionValidator
 
+from .jalali import parse_jalali_date_time
 from .models import User
 
 
@@ -91,55 +92,74 @@ class MobileLoginForm(forms.Form):
 
 
 class DepositAmountForm(forms.Form):
-    """مرحله ۱: مبلغ واریز (حداقل ۵۰۰٬۰۰۰ تومان)."""
+    """مرحله ۱: مبلغ واریز با جداکننده هزارگان (حداقل ۵۰۰٬۰۰۰ تومان)."""
 
-    amount = forms.DecimalField(
+    amount = forms.CharField(
         label="مبلغ واریز (تومان)",
-        min_value=500_000,
-        max_digits=14,
-        decimal_places=0,
-        widget=forms.NumberInput(
+        max_length=20,
+        widget=forms.TextInput(
             attrs={
-                "placeholder": "مثلاً ۵۰۰۰۰۰",
+                "placeholder": "مثلاً 500,000",
                 "inputmode": "numeric",
-                "min": "500000",
-                "step": "1000",
+                "autocomplete": "off",
+                "dir": "ltr",
+                "class": "amount-input",
+                "id": "id_amount",
             }
         ),
         error_messages={
-            "min_value": "حداقل مبلغ واریز ۵۰۰٬۰۰۰ تومان است.",
             "required": "مبلغ را وارد کنید.",
-            "invalid": "مبلغ معتبر وارد کنید.",
         },
     )
 
     def clean_amount(self):
-        amount = self.cleaned_data["amount"]
+        raw = self.cleaned_data["amount"]
+        digits = (
+            str(raw)
+            .replace(",", "")
+            .replace("٬", "")
+            .replace("،", "")
+            .replace(" ", "")
+            .strip()
+        )
+        if not digits.isdigit():
+            raise forms.ValidationError("مبلغ معتبر وارد کنید.")
+        amount = int(digits)
         if amount < 500_000:
             raise forms.ValidationError("حداقل مبلغ واریز ۵۰۰٬۰۰۰ تومان است.")
-        if amount != int(amount):
-            raise forms.ValidationError("مبلغ باید عدد صحیح باشد.")
-        return int(amount)
+        return amount
 
 
 class DepositProofForm(forms.Form):
-    """مرحله ۲: اطلاعات بعد از واریز کارت‌به‌کارت."""
+    """مرحله ۲: اطلاعات بعد از واریز — تاریخ شمسی + ساعت."""
 
-    paid_at = forms.DateTimeField(
-        label="تاریخ و ساعت واریز",
-        input_formats=[
-            "%Y-%m-%dT%H:%M",
-            "%Y-%m-%d %H:%M",
-            "%Y/%m/%d %H:%M",
-        ],
-        widget=forms.DateTimeInput(
-            attrs={"type": "datetime-local"},
-            format="%Y-%m-%dT%H:%M",
+    paid_date = forms.CharField(
+        label="تاریخ واریز (شمسی)",
+        max_length=12,
+        widget=forms.TextInput(
+            attrs={
+                "placeholder": "1403/09/08",
+                "dir": "ltr",
+                "autocomplete": "off",
+                "inputmode": "numeric",
+            }
         ),
-        error_messages={
-            "required": "تاریخ و ساعت واریز را وارد کنید.",
-            "invalid": "تاریخ و ساعت معتبر نیست.",
-        },
+        error_messages={"required": "تاریخ واریز را وارد کنید."},
+        help_text="مثال: 1403/09/08",
+    )
+    paid_time = forms.CharField(
+        label="ساعت واریز",
+        max_length=8,
+        widget=forms.TextInput(
+            attrs={
+                "placeholder": "14:30",
+                "dir": "ltr",
+                "autocomplete": "off",
+                "inputmode": "numeric",
+            }
+        ),
+        error_messages={"required": "ساعت واریز را وارد کنید."},
+        help_text="مثال: 14:30",
     )
     bank_tracking = forms.CharField(
         label="شماره پیگیری بانکی",
@@ -167,6 +187,21 @@ class DepositProofForm(forms.Form):
             attrs={"rows": 2, "placeholder": "در صورت نیاز توضیح بنویسید"}
         ),
     )
+
+    def clean(self):
+        cleaned = super().clean()
+        date_str = cleaned.get("paid_date")
+        time_str = cleaned.get("paid_time")
+        if date_str and time_str:
+            try:
+                cleaned["paid_at"] = parse_jalali_date_time(date_str, time_str)
+            except ValueError as exc:
+                raise forms.ValidationError(str(exc)) from exc
+            except Exception:
+                raise forms.ValidationError(
+                    "تاریخ یا ساعت معتبر نیست. فرمت تاریخ: 1403/09/08 و ساعت: 14:30"
+                )
+        return cleaned
 
     def clean_receipt_image(self):
         image = self.cleaned_data.get("receipt_image")
