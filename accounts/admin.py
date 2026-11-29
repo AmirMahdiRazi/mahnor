@@ -5,7 +5,7 @@ from django.utils import timezone
 from django.utils.html import format_html
 
 from .forms import CustomUserCreationForm, CustomUserChangeForm
-from .models import User, Wallet, WalletDeposit
+from .models import User, Wallet, WalletDeposit, WalletWithdraw
 
 
 @admin.register(User)
@@ -17,19 +17,20 @@ class CustomUserAdmin(UserAdmin):
 
     list_display = (
         "mobile",
+        "first_name",
+        "last_name",
+        "national_id",
+        "birth_date",
         "is_active",
         "is_staff",
-        "is_superuser",
     )
 
     ordering = ("mobile",)
 
     fieldsets = (
-        (None, {
-            "fields": ("mobile", "password"),
-        }),
-        ("Personal info", {
-            "fields": ("first_name", "last_name", "email"),
+        (None, {"fields": ("mobile", "password")}),
+        ("اطلاعات شخصی", {
+            "fields": ("first_name", "last_name", "email", "national_id", "birth_date"),
         }),
         ("Permissions", {
             "fields": (
@@ -40,9 +41,7 @@ class CustomUserAdmin(UserAdmin):
                 "user_permissions",
             ),
         }),
-        ("Important dates", {
-            "fields": ("last_login", "date_joined"),
-        }),
+        ("Important dates", {"fields": ("last_login", "date_joined")}),
     )
 
     add_fieldsets = (
@@ -52,6 +51,10 @@ class CustomUserAdmin(UserAdmin):
                 "mobile",
                 "password1",
                 "password2",
+                "first_name",
+                "last_name",
+                "national_id",
+                "birth_date",
                 "is_active",
                 "is_staff",
                 "is_superuser",
@@ -59,40 +62,21 @@ class CustomUserAdmin(UserAdmin):
         }),
     )
 
-    search_fields = ("mobile",)
-
+    search_fields = ("mobile", "national_id", "first_name", "last_name")
     filter_horizontal = ("groups", "user_permissions")
 
 
 @admin.register(Wallet)
 class WalletAdmin(admin.ModelAdmin):
-    list_display = (
-        "user",
-        "balance",
-        "melted_gold",
-        "gold_sot",
-        "updated_at",
-        "created_at",
-    )
+    list_display = ("user", "balance", "melted_gold", "gold_sot", "updated_at", "created_at")
     search_fields = ("user__mobile",)
     readonly_fields = ("updated_at", "created_at")
     ordering = ("-updated_at",)
-    fieldsets = (
-        (None, {
-            "fields": ("user",),
-        }),
-        ("موجودی", {
-            "fields": ("balance", "melted_gold", "gold_sot"),
-        }),
-        ("زمان", {
-            "fields": ("created_at", "updated_at"),
-        }),
-    )
 
 
 @admin.register(WalletDeposit)
 class WalletDepositAdmin(admin.ModelAdmin):
-    """مدیریت تراکنش‌های واریز کیف پول — تأیید / رد توسط ادمین."""
+    """مدیریت تراکنش‌های واریز."""
 
     list_display = (
         "ref_code",
@@ -106,54 +90,24 @@ class WalletDepositAdmin(admin.ModelAdmin):
         "receipt_preview",
     )
     list_filter = ("status", "created_at", "submitted_at")
-    search_fields = (
-        "ref_code",
-        "user__mobile",
-        "user__first_name",
-        "user__last_name",
-        "bank_tracking",
-    )
+    search_fields = ("ref_code", "user__mobile", "user__first_name", "user__last_name", "bank_tracking")
     ordering = ("-created_at",)
     date_hierarchy = "created_at"
     list_per_page = 25
 
     readonly_fields = (
-        "ref_code",
-        "user",
-        "amount",
-        "card_number",
-        "expires_at",
-        "paid_at",
-        "bank_tracking",
-        "receipt_image",
-        "user_note",
-        "created_at",
-        "submitted_at",
-        "reviewed_at",
-        "receipt_preview",
+        "ref_code", "user", "amount", "card_number", "expires_at", "paid_at",
+        "bank_tracking", "receipt_image", "user_note", "created_at",
+        "submitted_at", "reviewed_at", "receipt_preview",
     )
 
     fieldsets = (
-        ("شناسه تراکنش", {
-            "fields": ("ref_code", "status", "user", "amount"),
-        }),
+        ("شناسه تراکنش", {"fields": ("ref_code", "status", "user", "amount")}),
         ("اطلاعات پرداخت کاربر", {
-            "fields": (
-                "paid_at",
-                "bank_tracking",
-                "card_number",
-                "user_note",
-                "receipt_image",
-                "receipt_preview",
-            ),
+            "fields": ("paid_at", "bank_tracking", "card_number", "user_note", "receipt_image", "receipt_preview"),
         }),
-        ("زمان‌ها", {
-            "fields": ("created_at", "expires_at", "submitted_at", "reviewed_at"),
-        }),
-        ("بررسی ادمین", {
-            "fields": ("admin_note",),
-            "description": "در صورت رد، دلیل را در یادداشت بنویسید. برای تأیید/رد از اکشن‌های بالای لیست استفاده کنید.",
-        }),
+        ("زمان‌ها", {"fields": ("created_at", "expires_at", "submitted_at", "reviewed_at")}),
+        ("بررسی ادمین", {"fields": ("admin_note",)}),
     )
 
     actions = ("approve_deposits", "reject_deposits")
@@ -162,7 +116,7 @@ class WalletDepositAdmin(admin.ModelAdmin):
     def user_mobile(self, obj):
         return obj.user.mobile
 
-    @admin.display(description="مبلغ (تومان)", ordering="amount")
+    @admin.display(description="مبلغ (ریال)", ordering="amount")
     def amount_display(self, obj):
         try:
             return f"{int(obj.amount):,}".replace(",", "٬")
@@ -185,8 +139,7 @@ class WalletDepositAdmin(admin.ModelAdmin):
             return "فایل"
 
     def get_queryset(self, request):
-        qs = super().get_queryset(request)
-        return qs.select_related("user")
+        return super().get_queryset(request).select_related("user")
 
     @admin.action(description="✓ تأیید و شارژ کیف پول")
     def approve_deposits(self, request, queryset):
@@ -198,68 +151,49 @@ class WalletDepositAdmin(admin.ModelAdmin):
                 continue
             try:
                 with transaction.atomic():
-                    deposit = (
-                        WalletDeposit.objects.select_for_update()
-                        .get(pk=deposit.pk)
-                    )
+                    deposit = WalletDeposit.objects.select_for_update().get(pk=deposit.pk)
                     if deposit.status != WalletDeposit.STATUS_PENDING:
                         skipped += 1
                         continue
-                    wallet, _ = Wallet.objects.select_for_update().get_or_create(
-                        user=deposit.user
-                    )
-                    # مبلغ واریز به تومان است؛ موجودی کیف پول به ریال (×۱۰)
-                    credit = int(deposit.amount) * 10
+                    wallet, _ = Wallet.objects.select_for_update().get_or_create(user=deposit.user)
+                    credit = int(deposit.amount)
                     wallet.balance = int(wallet.balance) + credit
                     wallet.save(update_fields=["balance", "updated_at"])
-
                     deposit.status = WalletDeposit.STATUS_APPROVED
                     deposit.reviewed_at = timezone.now()
                     deposit.save(update_fields=["status", "reviewed_at"])
                     approved += 1
             except Exception as exc:
-                self.message_user(
-                    request,
-                    f"خطا در تأیید {deposit.ref_code}: {exc}",
-                    level=messages.ERROR,
-                )
+                self.message_user(request, f"خطا در تأیید {deposit.ref_code}: {exc}", level=messages.ERROR)
         if approved:
-            self.message_user(
-                request,
-                f"{approved} تراکنش تأیید و به کیف پول اضافه شد.",
-                level=messages.SUCCESS,
-            )
+            self.message_user(request, f"{approved} تراکنش تأیید شد.", level=messages.SUCCESS)
         if skipped:
-            self.message_user(
-                request,
-                f"{skipped} مورد رد شد (فقط وضعیت «در انتظار تأیید» قابل تأیید است).",
-                level=messages.WARNING,
-            )
+            self.message_user(request, f"{skipped} مورد رد شد.", level=messages.WARNING)
 
-    @admin.action(description="✗ رد درخواست (بدون شارژ)")
+    @admin.action(description="✗ رد درخواست")
     def reject_deposits(self, request, queryset):
         rejected = 0
-        skipped = 0
         for deposit in queryset:
             if deposit.status != WalletDeposit.STATUS_PENDING:
-                skipped += 1
                 continue
             deposit.status = WalletDeposit.STATUS_REJECTED
             deposit.reviewed_at = timezone.now()
             deposit.save(update_fields=["status", "reviewed_at"])
             rejected += 1
         if rejected:
-            self.message_user(
-                request,
-                f"{rejected} تراکنش رد شد. موجودی کاربر تغییر نکرد.",
-                level=messages.SUCCESS,
-            )
-        if skipped:
-            self.message_user(
-                request,
-                f"{skipped} مورد رد نشد (فقط «در انتظار تأیید» قابل رد است).",
-                level=messages.WARNING,
-            )
+            self.message_user(request, f"{rejected} تراکنش رد شد.", level=messages.SUCCESS)
+
+    def has_add_permission(self, request):
+        return False
+
+
+@admin.register(WalletWithdraw)
+class WalletWithdrawAdmin(admin.ModelAdmin):
+    list_display = ("ref_code", "user", "amount", "status", "card_number", "created_at", "reviewed_at")
+    list_filter = ("status",)
+    search_fields = ("ref_code", "user__mobile", "card_number")
+    ordering = ("-created_at",)
+    readonly_fields = ("ref_code", "user", "amount", "card_number", "user_note", "created_at", "reviewed_at", "balance_held")
 
     def has_add_permission(self, request):
         return False
