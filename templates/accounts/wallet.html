@@ -29,7 +29,7 @@
 
       <a class="panel-wallet-chip is-active" href="{% url 'accounts:wallet' %}">
         <span class="panel-wallet-chip-label">کیف پول</span>
-        <span class="panel-wallet-chip-value">{{ wallet.balance|floatformat:0 }} ریال</span>
+        <span class="panel-wallet-chip-value">{{ balance_display }} ریال</span>
       </a>
 
       <nav aria-label="پنل کاربر">
@@ -47,7 +47,7 @@
       <div class="wallet-summary">
         <div class="wallet-card">
           <span class="wallet-card-label">موجودی نقدی</span>
-          <strong class="wallet-card-value">{{ wallet.balance|floatformat:0 }}</strong>
+          <strong class="wallet-card-value">{{ balance_display }}</strong>
           <span class="wallet-card-unit">ریال</span>
           <p class="wallet-card-hint">پول شارژشده که هنوز خرج نشده</p>
         </div>
@@ -72,7 +72,7 @@
         <ul class="wallet-total-list">
           <li>
             <span>موجودی نقدی</span>
-            <strong>{{ wallet.balance|floatformat:0 }} ریال</strong>
+            <strong>{{ balance_display }} ریال</strong>
           </li>
           <li>
             <span>طلای آب‌شده</span>
@@ -99,9 +99,9 @@
           {% for d in recent_deposits %}
           <li>
             <span>
-              {{ d.amount|floatformat:0 }} تومان
+              {{ d.amount_display }} تومان
               · کد {{ d.ref_code }}
-              · {{ d.get_status_display }}
+              · {{ d.status_display }}
             </span>
             {% if d.status == 'awaiting' %}
               <a href="{% url 'accounts:deposit_detail' d.ref_code %}" class="btn-ghost" style="width:auto;min-height:32px;padding:0 12px;font-size:0.8rem;">ادامه</a>
