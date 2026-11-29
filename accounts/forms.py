@@ -62,6 +62,112 @@ class MobileLoginForm(forms.Form):
 MIN_DEPOSIT_RIAL = 5_000_000
 MIN_WITHDRAW_RIAL = 1
 
+# ارقام فارسی / عربی → انگلیسی
+_DIGIT_MAP = str.maketrans(
+    "۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩",
+    "01234567890123456789",
+)
+
+# پیش‌شماره‌های رایج کارت بانکی ایران (۶ رقم اول / BIN)
+# فهرست برای رد شماره‌های کاملاً نامعتبر؛ کامل نیست و ممکن است بانک‌های جدید اضافه شوند
+IRAN_CARD_BIN_PREFIXES = (
+    "603799",  # ملی
+    "589210",  # سپه
+    "627648",  # توسعه صادرات
+    "627961",  # صنعت و معدن
+    "603770",  # کشاورزی
+    "628023",  # مسکن
+    "627760",  # پست بانک
+    "502908",  # توسعه تعاون
+    "627353",  # تجارت
+    "585983",  # تجارت
+    "502229",  # پاسارگاد
+    "639347",  # پاسارگاد
+    "627884",  # پارسیان
+    "622106",  # پارسیان
+    "639194",  # پارسیان
+    "621986",  # سامان
+    "639346",  # سینا
+    "639607",  # سرمایه
+    "502806",  # شهر
+    "504706",  # شهر
+    "502938",  # دی
+    "603769",  # صادرات
+    "610433",  # ملت
+    "991975",  # ملت
+    "627412",  # اقتصاد نوین
+    "606256",  # ملت (نئو)
+    "505785",  # ایران زمین
+    "636214",  # آینده
+    "627488",  # کارآفرین
+    "621986",  # سامان
+    "589463",  # رفاه
+    "628157",  # مؤسسه اعتباری توسعه
+    "505416",  # گردشگری
+    "636949",  # حکمت ایرانیان
+    "627381",  # انصار (قدیم)
+    "505801",  # کوثر
+    "603769",  # صادرات
+)
+
+
+def normalize_digits(value: str) -> str:
+    return (value or "").translate(_DIGIT_MAP)
+
+
+def luhn_checksum_valid(number: str) -> bool:
+    """الگوریتم Luhn برای صحت رقم کنترل کارت."""
+    if not number.isdigit():
+        return False
+    total = 0
+    reverse_digits = number[::-1]
+    for i, ch in enumerate(reverse_digits):
+        n = int(ch)
+        if i % 2 == 1:
+            n *= 2
+            if n > 9:
+                n -= 9
+        total += n
+    return total % 10 == 0
+
+
+def normalize_iran_card_number(raw: str) -> str:
+    """
+    نرمال‌سازی و اعتبارسنجی شماره کارت بانکی ایران.
+    خروجی: قالب XXXX-XXXX-XXXX-XXXX
+    در صورت نامعتبر بودن ValidationError پرتاب می‌کند.
+    """
+    text = normalize_digits((raw or "").strip())
+    digits = "".join(ch for ch in text if ch.isdigit())
+
+    if not digits:
+        raise forms.ValidationError("شماره کارت را وارد کنید.")
+
+    if len(digits) != 16:
+        raise forms.ValidationError("شماره کارت باید دقیقاً ۱۶ رقم باشد.")
+
+    if digits == digits[0] * 16:
+        raise forms.ValidationError("شماره کارت معتبر نیست.")
+
+    if not luhn_checksum_valid(digits):
+        raise forms.ValidationError(
+            "شماره کارت نامعتبر است (رقم کنترل درست نیست). لطفاً دوباره بررسی کنید."
+        )
+
+    # هشدار نرم: پیش‌شماره شناخته‌شده بانک‌های ایران
+    bin6 = digits[:6]
+    known = any(bin6.startswith(p[:6]) or p.startswith(bin6[: len(p)]) for p in IRAN_CARD_BIN_PREFIXES)
+    # بعضی BINها ۴–۶ رقم‌اند؛ تطبیق با شروع پیش‌شماره
+    if not known:
+        known = any(digits.startswith(p) for p in IRAN_CARD_BIN_PREFIXES)
+    if not known:
+        # سخت‌گیرانه نیستیم برای بانک‌های جدید؛ فقط Luhn الزامی است
+        # اگر بخواهید سخت‌گیرانه باشد، خط زیر را uncomment کنید:
+        # raise forms.ValidationError("این پیش‌شماره کارت در لیست بانک‌های شناخته‌شده نیست.")
+        pass
+
+    return f"{digits[0:4]}-{digits[4:8]}-{digits[8:12]}-{digits[12:16]}"
+
 
 class DepositAmountForm(forms.Form):
     amount = forms.CharField(
@@ -83,7 +189,12 @@ class DepositAmountForm(forms.Form):
     def clean_amount(self):
         raw = self.cleaned_data["amount"]
         digits = (
-            str(raw).replace(",", "").replace("٬", "").replace("،", "").replace(" ", "").strip()
+            normalize_digits(str(raw))
+            .replace(",", "")
+            .replace("٬", "")
+            .replace("،", "")
+            .replace(" ", "")
+            .strip()
         )
         if not digits.isdigit():
             raise forms.ValidationError("مبلغ معتبر وارد کنید.")
@@ -179,7 +290,7 @@ class WithdrawRequestForm(forms.Form):
 
     card_number = forms.CharField(
         label="شماره کارت مقصد",
-        max_length=19,
+        max_length=23,
         widget=forms.TextInput(
             attrs={
                 "placeholder": "6037-9975-1234-5678",
@@ -187,10 +298,11 @@ class WithdrawRequestForm(forms.Form):
                 "autocomplete": "off",
                 "dir": "ltr",
                 "id": "id_card_number",
+                "maxlength": "19",
             }
         ),
         error_messages={"required": "شماره کارت را وارد کنید."},
-        help_text="کارتی که می‌خواهید مبلغ به آن واریز شود",
+        help_text="۱۶ رقم کارت بانکی ایرانی (با یا بدون خط تیره)",
     )
     amount = forms.CharField(
         label="مبلغ برداشت (ریال)",
@@ -221,19 +333,17 @@ class WithdrawRequestForm(forms.Form):
         super().__init__(*args, **kwargs)
 
     def clean_card_number(self):
-        raw = (self.cleaned_data.get("card_number") or "").strip()
-        digits = "".join(ch for ch in raw if ch.isdigit())
-        if len(digits) < 16 or len(digits) > 16:
-            # Iranian cards are 16 digits; allow spaces/dashes in input
-            if len(digits) != 16:
-                raise forms.ValidationError("شماره کارت باید ۱۶ رقم باشد.")
-        # format as XXXX-XXXX-XXXX-XXXX
-        return f"{digits[0:4]}-{digits[4:8]}-{digits[8:12]}-{digits[12:16]}"
+        return normalize_iran_card_number(self.cleaned_data.get("card_number") or "")
 
     def clean_amount(self):
         raw = self.cleaned_data["amount"]
         digits = (
-            str(raw).replace(",", "").replace("٬", "").replace("،", "").replace(" ", "").strip()
+            normalize_digits(str(raw))
+            .replace(",", "")
+            .replace("٬", "")
+            .replace("،", "")
+            .replace(" ", "")
+            .strip()
         )
         if not digits.isdigit():
             raise forms.ValidationError("مبلغ معتبر وارد کنید.")
