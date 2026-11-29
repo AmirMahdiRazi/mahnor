@@ -127,30 +127,16 @@
 
                         <div class="field-group">
                             <label>تاریخ تولد (شمسی)</label>
-                            <div class="field-row" style="gap: 8px;">
-                                <div class="field-group" style="flex:1.2">
-                                    <label for="id_birth_year" style="font-size:0.8rem;opacity:0.85">سال</label>
-                                    <div class="input-wrap">
-                                        <input type="text" name="birth_year" id="id_birth_year" placeholder="1370" inputmode="numeric" maxlength="4" dir="ltr" value="{{ request.POST.birth_year|default:'' }}" required>
-                                    </div>
-                                    {% if form.birth_year.errors %}<small class="field-error">{{ form.birth_year.errors|striptags }}</small>{% endif %}
-                                </div>
-                                <div class="field-group" style="flex:0.9">
-                                    <label for="id_birth_month" style="font-size:0.8rem;opacity:0.85">ماه</label>
-                                    <div class="input-wrap">
-                                        <input type="text" name="birth_month" id="id_birth_month" placeholder="05" inputmode="numeric" maxlength="2" dir="ltr" value="{{ request.POST.birth_month|default:'' }}" required>
-                                    </div>
-                                    {% if form.birth_month.errors %}<small class="field-error">{{ form.birth_month.errors|striptags }}</small>{% endif %}
-                                </div>
-                                <div class="field-group" style="flex:0.9">
-                                    <label for="id_birth_day" style="font-size:0.8rem;opacity:0.85">روز</label>
-                                    <div class="input-wrap">
-                                        <input type="text" name="birth_day" id="id_birth_day" placeholder="15" inputmode="numeric" maxlength="2" dir="ltr" value="{{ request.POST.birth_day|default:'' }}" required>
-                                    </div>
-                                    {% if form.birth_day.errors %}<small class="field-error">{{ form.birth_day.errors|striptags }}</small>{% endif %}
-                                </div>
+                            <div class="birth-date-row" dir="ltr">
+                                <input class="birth-input birth-year" type="text" name="birth_year" id="id_birth_year" placeholder="1370" inputmode="numeric" maxlength="4" value="{{ request.POST.birth_year|default:'' }}" required aria-label="سال">
+                                <span class="birth-sep">/</span>
+                                <input class="birth-input birth-month" type="text" name="birth_month" id="id_birth_month" placeholder="05" inputmode="numeric" maxlength="2" value="{{ request.POST.birth_month|default:'' }}" required aria-label="ماه">
+                                <span class="birth-sep">/</span>
+                                <input class="birth-input birth-day" type="text" name="birth_day" id="id_birth_day" placeholder="15" inputmode="numeric" maxlength="2" value="{{ request.POST.birth_day|default:'' }}" required aria-label="روز">
                             </div>
-                            <small style="opacity:0.7;font-size:0.78rem">مثال: ۱۳۷۰ / ۰۵ / ۱۵ — فقط شمسی</small>
+                            {% if form.birth_year.errors %}<small class="field-error">{{ form.birth_year.errors|striptags }}</small>{% endif %}
+                            {% if form.birth_month.errors %}<small class="field-error">{{ form.birth_month.errors|striptags }}</small>{% endif %}
+                            {% if form.birth_day.errors %}<small class="field-error">{{ form.birth_day.errors|striptags }}</small>{% endif %}
                         </div>
 
                         <div class="field-group">
