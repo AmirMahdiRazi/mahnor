@@ -43,6 +43,21 @@ class User(AbstractUser):
             )
         ],
     )
+    national_id = models.CharField(
+        max_length=10,
+        unique=True,
+        null=True,
+        blank=True,
+        verbose_name="کد ملی",
+        help_text="۱۰ رقم کد ملی",
+    )
+    birth_date = models.DateField(
+        null=True,
+        blank=True,
+        verbose_name="تاریخ تولد",
+        help_text="تاریخ میلادی ذخیره‌شده از ورودی شمسی",
+    )
+
     USERNAME_FIELD = "mobile"
     REQUIRED_FIELDS = []
     objects = UserManager()
