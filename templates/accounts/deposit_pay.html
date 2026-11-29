@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}پرداخت واریز {{ deposit.ref_code }} | زرین گالری{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'order/order.css' %}">
+<link rel="stylesheet" href="{% static 'order/panel.css' %}">
+<link rel="stylesheet" href="{% static 'order/deposit.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="panel-page">
+  <div class="panel-layout">
+    <aside class="panel-side">
+      <div class="panel-avatar" aria-hidden="true">
+        {{ user.first_name|default:user.mobile|slice:":1"|upper }}
+      </div>
+      <p class="panel-name">
+        {% if user.first_name or user.last_name %}
+          {{ user.first_name }} {{ user.last_name }}
+        {% else %}
+          کاربر زرین گالری
+        {% endif %}
+      </p>
+      <p class="panel-mobile">{{ user.mobile }}</p>
+      <a class="panel-wallet-chip" href="{% url 'accounts:wallet' %}">
+        <span class="panel-wallet-chip-label">کیف پول</span>
+        <span class="panel-wallet-chip-value">{{ wallet.balance|floatformat:0 }} ریال</span>
+      </a>
+      <nav aria-label="پنل کاربر">
+        <a href="{% url 'order:order_list' %}">سفارش‌های من</a>
+        <a class="is-active" href="{% url 'accounts:wallet' %}">کیف پول</a>
+        <a href="{% url 'order:cart' %}">سبد خرید</a>
+        <a href="/">بازگشت به ویترین</a>
+      </nav>
+    </aside>
+
+    <div class="panel-main">
+      <h1>واریز کارت‌به‌کارت</h1>
+      <p class="panel-sub">مبلغ را به شماره کارت زیر واریز کنید و سپس مشخصات رسید را ارسال نمایید.</p>
+
+      <div class="deposit-timer" id="deposit-timer" data-seconds="{{ seconds_remaining }}">
+        <span class="deposit-timer-label">مهلت باقی‌مانده</span>
+        <strong class="deposit-timer-value" id="timer-display">--:--</strong>
+      </div>
+
+      <div class="deposit-pay-card">
+        <p class="deposit-pay-label">مبلغ قابل واریز</p>
+        <p class="deposit-pay-amount">{{ deposit.amount|floatformat:0 }} <span>تومان</span></p>
+
+        <p class="deposit-pay-label">شماره کارت مقصد</p>
+        <p class="deposit-pay-cardno" id="card-number">{{ deposit.card_number }}</p>
+        <button type="button" class="btn-ghost deposit-copy-btn" id="copy-card" data-card="{{ deposit.card_number }}">کپی شماره کارت</button>
+
+        <p class="deposit-pay-label" style="margin-top: 18px;">کد پیگیری سامانه (۵ رقمی)</p>
+        <p class="deposit-ref-code">{{ deposit.ref_code }}</p>
+        <p class="deposit-ref-hint">این کد را یادداشت کنید. در صورت مشکل به پشتیبانی بگویید کد تراکنش در سامانه ما {{ deposit.ref_code }} است.</p>
+      </div>
+
+      <div class="deposit-box" style="margin-top: 22px;">
+        <h2 class="deposit-form-title">پس از واریز، این اطلاعات را ارسال کنید</h2>
+        <form method="post" enctype="multipart/form-data" class="deposit-form" id="proof-form" novalidate>
+          {% csrf_token %}
+          {% if form.non_field_errors %}
+            <div class="deposit-alert" role="alert">
+              {% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}
+            </div>
+          {% endif %}
+
+          <div class="deposit-field">
+            <label for="id_paid_at">{{ form.paid_at.label }}</label>
+            {{ form.paid_at }}
+            {% if form.paid_at.errors %}
+              <small class="deposit-error">{{ form.paid_at.errors|striptags }}</small>
+            {% endif %}
+          </div>
+
+          <div class="deposit-field">
+            <label for="id_bank_tracking">{{ form.bank_tracking.label }}</label>
+            {{ form.bank_tracking }}
+            {% if form.bank_tracking.errors %}
+              <small class="deposit-error">{{ form.bank_tracking.errors|striptags }}</small>
+            {% endif %}
+          </div>
+
+          <div class="deposit-field">
+            <label for="id_receipt_image">{{ form.receipt_image.label }}</label>
+            {{ form.receipt_image }}
+            {% if form.receipt_image.errors %}
+              <small class="deposit-error">{{ form.receipt_image.errors|striptags }}</small>
+            {% else %}
+              <small class="deposit-hint">jpg / png / webp — حداکثر ۵ مگابایت</small>
+            {% endif %}
+          </div>
+
+          <div class="deposit-field">
+            <label for="id_user_note">{{ form.user_note.label }}</label>
+            {{ form.user_note }}
+          </div>
+
+          <button type="submit" class="btn-gold deposit-submit" id="proof-submit">ارسال رسید و ثبت درخواست</button>
+        </form>
+      </div>
+
+      <p style="margin-top: 16px;">
+        <a href="{% url 'accounts:deposit_start' %}" class="btn-ghost" style="width:auto;display:inline-flex;padding:0 18px;">انصراف و شروع مجدد</a>
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  const timerEl = document.getElementById("deposit-timer");
+  const display = document.getElementById("timer-display");
+  if (!timerEl || !display) return;
+
+  let remaining = parseInt(timerEl.getAttribute("data-seconds"), 10) || 0;
+  const redirectUrl = "{% url 'accounts:deposit_start' %}";
+
+  function pad(n) { return n < 10 ? "0" + n : String(n); }
+
+  function tick() {
+    if (remaining <= 0) {
+      display.textContent = "۰۰:۰۰";
+      timerEl.classList.add("is-expired");
+      const form = document.getElementById("proof-form");
+      if (form) {
+        form.querySelectorAll("input, textarea, button").forEach(function (el) {
+          el.disabled = true;
+        });
+      }
+      window.setTimeout(function () {
+        window.location.href = redirectUrl;
+      }, 1500);
+      return;
+    }
+    const m = Math.floor(remaining / 60);
+    const s = remaining % 60;
+    display.textContent = pad(m) + ":" + pad(s);
+    if (remaining <= 60) timerEl.classList.add("is-urgent");
+    remaining -= 1;
+    window.setTimeout(tick, 1000);
+  }
+  tick();
+
+  const copyBtn = document.getElementById("copy-card");
+  if (copyBtn) {
+    copyBtn.addEventListener("click", function () {
+      const card = copyBtn.getAttribute("data-card") || "";
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(card.replace(/-/g, "")).then(function () {
+          copyBtn.textContent = "کپی شد";
+          window.setTimeout(function () { copyBtn.textContent = "کپی شماره کارت"; }, 2000);
+        });
+      }
+    });
+  }
+})();
+</script>
+{% endblock %}
