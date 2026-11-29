@@ -32,8 +32,17 @@
           </svg>
         </button>
       </p>
+
+      {% if wallet %}
+      <a class="panel-wallet-chip" href="{% url 'accounts:wallet' %}">
+        <span class="panel-wallet-chip-label">کیف پول</span>
+        <span class="panel-wallet-chip-value">{{ wallet.balance|floatformat:0 }} ریال</span>
+      </a>
+      {% endif %}
+
       <nav aria-label="پنل کاربر">
         <a class="is-active" href="{% url 'order:order_list' %}">سفارش‌های من</a>
+        <a href="{% url 'accounts:wallet' %}">کیف پول</a>
         <a href="{% url 'order:cart' %}">سبد خرید</a>
         <a href="/">بازگشت به ویترین</a>
       </nav>
@@ -82,7 +91,7 @@
       {% else %}
         <div class="panel-empty">
           <p>هنوز سفارشی ثبت نکرده‌اید.</p>
-          <a href="{% url 'home' %}" class="btn-gold" style="display: inline-flex; width: auto; padding: 0 24px; margin-top: 12px;">مشاهده ویترین</a>
+          <a href="{% url 'home' %}" class="btn-gold panel-empty-cta">مشاهده ویترین</a>
         </div>
       {% endif %}
     </div>
