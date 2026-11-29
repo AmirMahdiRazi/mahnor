@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import staff_views, views
+from . import staff_reports, staff_views, views
 
 app_name = "order"
 
@@ -49,7 +49,7 @@ urlpatterns = [
     ),
 
     path("staff/users/", staff_views.staff_user_list, name="staff_user_list"),
-    path("staff/reports/", staff_views.staff_reports, name="staff_reports"),
+    path("staff/reports/", staff_reports.staff_reports, name="staff_reports"),
 
     path("staff/", staff_views.staff_order_list, name="staff_order_list"),
     path("staff/poll/", staff_views.staff_order_poll, name="staff_order_poll"),
