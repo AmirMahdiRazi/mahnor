@@ -6,13 +6,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#170d06">
     <title>ورود و ثبت‌نام | زرین گالری | ZARRIN</title>
-
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Vazirmatn:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{% static 'accounts/login.css' %}">
 </head>
-<body>
+<body data-auth-mode="{{ mode|default:'login' }}">
     <div class="ambient ambient-one"></div>
     <div class="ambient ambient-two"></div>
     <div class="page-shell">
@@ -21,18 +20,16 @@
                 <span class="outline-user" aria-hidden="true">
                     <svg viewBox="0 0 24 24"><circle cx="12" cy="7.5" r="4"></circle><path d="M4.5 21v-2.2a7.5 7.5 0 0 1 15 0V21"></path></svg>
                 </span>
-                <span class="header-link mode-link" data-mode="register">ثبت‌نام</span>
+                <span class="header-link mode-link{% if mode == 'register' %} active{% endif %}" data-mode="register">ثبت‌نام</span>
                 <span class="header-divider"></span>
-                <span class="header-link mode-link active" data-mode="login">ورود</span>
+                <span class="header-link mode-link{% if mode != 'register' %} active{% endif %}" data-mode="login">ورود</span>
             </a>
-
             <a class="brand" href="#" aria-label="صفحه اصلی زرین گالری">
                 <span class="brand-diamond" aria-hidden="true">◆</span>
                 <span class="brand-monogram">Z</span>
                 <span class="brand-name">ZARRIN</span>
                 <span class="brand-persian">زرین گالری</span>
             </a>
-
             <nav class="main-nav" aria-label="منوی اصلی">
                 <a class="nav-link current" href="{% url 'home' %}">خانه</a>
                 <a class="nav-link" href="{% url 'about-us' %}">درباره ما</a>
@@ -50,54 +47,17 @@
                 <div class="story-content">
                     <div class="eyebrow"><span></span> خرید و فروش طلا با اطمینان <span></span></div>
                     <h1>زیبایی، سرمایه‌ای ماندگار</h1>
-                    <p class="story-description">
-                        با زرین گالری، طلای مورد علاقه‌تان را با اطمینان بخرید و بفروشید.
-                        زیبایی که می‌ماند، ارزشی که می‌درخشد.
-                    </p>
-
-                    <div class="feature-row">
-                        <div class="feature">
-                            <span class="feature-icon">
-                                <svg viewBox="0 0 24 24"><path d="M12 2.5 20 6v5.5c0 5-3.4 8.2-8 10-4.6-1.8-8-5-8-10V6z"></path><path d="m8.5 12 2.2 2.2 4.8-5"></path></svg>
-                            </span>
-                            <span>امنیت بالا</span>
-                        </div>
-                        <div class="feature">
-                            <span class="feature-icon">
-                                <svg viewBox="0 0 24 24"><path d="M3 7h12v11H3z"></path><path d="M15 11h4l3 3v4h-7z"></path><circle cx="7" cy="19" r="2"></circle><circle cx="18" cy="19" r="2"></circle><path d="M6 10h6M6 13h4"></path></svg>
-                            </span>
-                            <span>خرید آسان</span>
-                        </div>
-                        <div class="feature">
-                            <span class="feature-icon">
-                                <svg viewBox="0 0 24 24"><path d="M12 2.5 21 8l-9 13.5L3 8z"></path><path d="M3 8h18M12 2.5 9 8l3 13.5L15 8z"></path></svg>
-                            </span>
-                            <span>قیمت شفاف طلا</span>
-                        </div>
-                    </div>
+                    <p class="story-description">با زرین گالری، طلای مورد علاقه‌تان را با اطمینان بخرید و بفروشید.</p>
                 </div>
-
                 <div class="image-caption">ZARRIN <span>·</span> درخشش ماندگار</div>
             </section>
 
             <section class="login-side">
-                <div class="login-card" id="account-card">
-                    <div class="card-ornament" aria-hidden="true">
-                        <svg viewBox="0 0 130 190">
-                            <path d="M72 190C76 130 68 82 38 20"></path>
-                            <path d="M54 68C25 65 11 44 9 20 35 25 52 41 54 68Z"></path>
-                            <path d="M65 104C35 99 22 80 23 56 49 61 64 78 65 104Z"></path>
-                            <path d="M74 145C47 139 36 120 39 98 63 104 76 122 74 145Z"></path>
-                            <path d="M52 75C81 67 95 46 93 22 67 30 53 48 52 75Z"></path>
-                            <path d="M69 119C96 110 108 91 103 68 80 77 68 96 69 119Z"></path>
-                            <path d="M75 157C101 148 113 131 107 111 86 119 75 136 75 157Z"></path>
-                        </svg>
-                    </div>
-
+                <div class="login-card" id="account-card" data-auth-mode="{{ mode|default:'login' }}">
                     <div class="card-heading">
-                        <span class="welcome" id="card-welcome">به زرین گالری خوش آمدید</span>
-                        <h2 id="card-title">ورود به حساب کاربری</h2>
-                        <p id="card-description">برای ادامه، شماره موبایل و رمز عبور خود را وارد کنید.</p>
+                        <span class="welcome" id="card-welcome">{% if mode == 'register' %}به خانواده زرین گالری بپیوندید{% else %}به زرین گالری خوش آمدید{% endif %}</span>
+                        <h2 id="card-title">{% if mode == 'register' %}ایجاد حساب کاربری{% else %}ورود به حساب کاربری{% endif %}</h2>
+                        <p id="card-description">{% if mode == 'register' %}برای ثبت‌نام، اطلاعات زیر را وارد کنید.{% else %}برای ادامه، شماره موبایل و رمز عبور خود را وارد کنید.{% endif %}</p>
                     </div>
 
                     {% if form.non_field_errors %}
@@ -106,153 +66,118 @@
                         </div>
                     {% endif %}
 
-                    <form method="post" action="" class="account-form login-form is-active" id="login-form" novalidate data-mode="login">
+                    <form method="post" action="" class="account-form login-form{% if mode != 'register' %} is-active{% endif %}" id="login-form" novalidate data-mode="login" {% if mode == 'register' %}hidden{% endif %}>
                         {% csrf_token %}
                         <input type="hidden" name="mode" value="login">
-
                         <div class="field-group">
                             <label for="id_mobile">شماره موبایل</label>
                             <div class="input-wrap">
-                                <span class="input-icon" aria-hidden="true">
-                                    <svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2"></rect><path d="M10 5h4M11 18.5h2"></path></svg>
-                                </span>
-                                <input type="tel" name="mobile" id="id_mobile" placeholder="09xxxxxxxxx" inputmode="numeric" autocomplete="tel" maxlength="11" pattern="09[0-9]{9}" value="{{ request.POST.mobile|default:'' }}" required aria-describedby="mobile-error">
+                                <input type="tel" name="mobile" id="id_mobile" placeholder="09xxxxxxxxx" inputmode="numeric" autocomplete="tel" maxlength="11" value="{% if mode != 'register' %}{{ request.POST.mobile|default:'' }}{% endif %}" required>
                             </div>
-                            {% if form.mobile.errors %}<small class="field-error" id="mobile-error">{{ form.mobile.errors|striptags }}</small>{% endif %}
+                            {% if mode != 'register' and form.mobile.errors %}<small class="field-error">{{ form.mobile.errors|striptags }}</small>{% endif %}
                         </div>
-
                         <div class="field-group">
                             <label for="id_password">رمز عبور</label>
                             <div class="input-wrap">
-                                <span class="input-icon" aria-hidden="true">
-                                    <svg viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"></path></svg>
-                                </span>
-                                <input type="password" name="password" id="id_password" placeholder="رمز عبور خود را وارد کنید" autocomplete="current-password" required aria-describedby="password-error">
-                                <button class="toggle-password" type="button" aria-label="نمایش رمز عبور" aria-pressed="false" data-target="id_password">
-                                    <svg class="eye-open" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"></path><circle cx="12" cy="12" r="2.5"></circle></svg>
-                                    <svg class="eye-closed" viewBox="0 0 24 24"><path d="m3 3 18 18M10.6 6.2A10.9 10.9 0 0 1 12 6c6.5 0 10 6 10 6a16 16 0 0 1-3.1 3.6M6.2 6.7C3.5 8.4 2 12 2 12s3.5 6 10 6c1.3 0 2.5-.3 3.5-.7"></path></svg>
-                                </button>
+                                <input type="password" name="password" id="id_password" placeholder="رمز عبور خود را وارد کنید" autocomplete="current-password" required>
+                                <button class="toggle-password" type="button" data-target="id_password" aria-label="نمایش رمز عبور">👁</button>
                             </div>
-                            {% if form.password.errors %}<small class="field-error" id="password-error">{{ form.password.errors|striptags }}</small>{% endif %}
+                            {% if mode != 'register' and form.password.errors %}<small class="field-error">{{ form.password.errors|striptags }}</small>{% endif %}
                         </div>
-
-                        <div class="form-options form-options--forgot-only">
-                            <a class="text-link" href="#">رمز عبور خود را فراموش کرده‌اید؟</a>
-                        </div>
-
-                        <button class="submit-button" type="submit">
-                            <span>ورود</span>
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"></path></svg>
-                            <span class="button-shine"></span>
-                        </button>
-
+                        <button class="submit-button" type="submit"><span>ورود</span></button>
                         <p class="register-prompt">حساب کاربری ندارید؟ <a href="#" class="mode-switch" data-mode="register">ثبت‌نام کنید</a></p>
                     </form>
 
-                    <form method="post" action="" class="account-form register-form" id="register-form" novalidate data-mode="register" hidden>
+                    <form method="post" action="" class="account-form register-form{% if mode == 'register' %} is-active{% endif %}" id="register-form" novalidate data-mode="register" {% if mode != 'register' %}hidden{% endif %}>
                         {% csrf_token %}
                         <input type="hidden" name="mode" value="register">
 
                         <div class="field-group">
                             <label for="id_reg_mobile">شماره موبایل</label>
                             <div class="input-wrap">
-                                <span class="input-icon" aria-hidden="true">
-                                    <svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2"></rect><path d="M10 5h4M11 18.5h2"></path></svg>
-                                </span>
-                                <input type="tel" name="mobile" id="id_reg_mobile" placeholder="09xxxxxxxxx" inputmode="numeric" autocomplete="tel" maxlength="11" pattern="09[0-9]{9}" value="{{ request.POST.mobile|default:'' }}" required aria-describedby="reg-mobile-error">
+                                <input type="tel" name="mobile" id="id_reg_mobile" placeholder="09xxxxxxxxx" inputmode="numeric" autocomplete="tel" maxlength="11" value="{% if mode == 'register' %}{{ request.POST.mobile|default:'' }}{% endif %}" required>
                             </div>
-                            {% if form.mobile.errors %}<small class="field-error" id="reg-mobile-error">{{ form.mobile.errors|striptags }}</small>{% endif %}
+                            {% if mode == 'register' and form.mobile.errors %}<small class="field-error">{{ form.mobile.errors|striptags }}</small>{% endif %}
                         </div>
 
                         <div class="field-row">
                             <div class="field-group">
                                 <label for="id_first_name">نام</label>
                                 <div class="input-wrap">
-                                    <span class="input-icon" aria-hidden="true">
-                                        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20v-1.5a7 7 0 0 1 14 0V20"></path></svg>
-                                    </span>
-                                    <input type="text" name="first_name" id="id_first_name" placeholder="نام" autocomplete="given-name" value="{{ request.POST.first_name|default:'' }}" required aria-describedby="first-name-error">
+                                    <input type="text" name="first_name" id="id_first_name" placeholder="نام" value="{{ request.POST.first_name|default:'' }}" required>
                                 </div>
-                                {% if form.first_name.errors %}<small class="field-error" id="first-name-error">{{ form.first_name.errors|striptags }}</small>{% endif %}
+                                {% if form.first_name.errors %}<small class="field-error">{{ form.first_name.errors|striptags }}</small>{% endif %}
                             </div>
                             <div class="field-group">
                                 <label for="id_last_name">نام خانوادگی</label>
                                 <div class="input-wrap">
-                                    <span class="input-icon" aria-hidden="true">
-                                        <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20v-1.5a7 7 0 0 1 14 0V20"></path></svg>
-                                    </span>
-                                    <input type="text" name="last_name" id="id_last_name" placeholder="نام خانوادگی" autocomplete="family-name" value="{{ request.POST.last_name|default:'' }}" required aria-describedby="last-name-error">
+                                    <input type="text" name="last_name" id="id_last_name" placeholder="نام خانوادگی" value="{{ request.POST.last_name|default:'' }}" required>
                                 </div>
-                                {% if form.last_name.errors %}<small class="field-error" id="last-name-error">{{ form.last_name.errors|striptags }}</small>{% endif %}
+                                {% if form.last_name.errors %}<small class="field-error">{{ form.last_name.errors|striptags }}</small>{% endif %}
                             </div>
                         </div>
 
-                        <div class="field-row">
-                            <div class="field-group">
-                                <label for="id_national_id">کد ملی</label>
-                                <div class="input-wrap">
-                                    <span class="input-icon" aria-hidden="true">
-                                        <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"></rect><path d="M8 8h8M8 12h8M8 16h5"></path></svg>
-                                    </span>
-                                    <input type="text" name="national_id" id="id_national_id" placeholder="0012345678" inputmode="numeric" autocomplete="off" maxlength="10" dir="ltr" value="{{ request.POST.national_id|default:'' }}" required aria-describedby="national-id-error">
-                                </div>
-                                {% if form.national_id.errors %}<small class="field-error" id="national-id-error">{{ form.national_id.errors|striptags }}</small>{% endif %}
+                        <div class="field-group">
+                            <label for="id_national_id">کد ملی</label>
+                            <div class="input-wrap">
+                                <input type="text" name="national_id" id="id_national_id" placeholder="0012345678" inputmode="numeric" maxlength="10" dir="ltr" value="{{ request.POST.national_id|default:'' }}" required>
                             </div>
-                            <div class="field-group">
-                                <label for="id_birth_date">تاریخ تولد (شمسی)</label>
-                                <div class="input-wrap">
-                                    <span class="input-icon" aria-hidden="true">
-                                        <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M8 3v4M16 3v4M3 11h18"></path></svg>
-                                    </span>
-                                    <input type="text" name="birth_date" id="id_birth_date" placeholder="1370/05/15" inputmode="numeric" autocomplete="bday" dir="ltr" value="{{ request.POST.birth_date|default:'' }}" required aria-describedby="birth-date-error">
+                            {% if form.national_id.errors %}<small class="field-error">{{ form.national_id.errors|striptags }}</small>{% endif %}
+                        </div>
+
+                        <div class="field-group">
+                            <label>تاریخ تولد (شمسی)</label>
+                            <div class="field-row" style="gap: 8px;">
+                                <div class="field-group" style="flex:1.2">
+                                    <label for="id_birth_year" style="font-size:0.8rem;opacity:0.85">سال</label>
+                                    <div class="input-wrap">
+                                        <input type="text" name="birth_year" id="id_birth_year" placeholder="1370" inputmode="numeric" maxlength="4" dir="ltr" value="{{ request.POST.birth_year|default:'' }}" required>
+                                    </div>
+                                    {% if form.birth_year.errors %}<small class="field-error">{{ form.birth_year.errors|striptags }}</small>{% endif %}
                                 </div>
-                                {% if form.birth_date.errors %}<small class="field-error" id="birth-date-error">{{ form.birth_date.errors|striptags }}</small>{% endif %}
+                                <div class="field-group" style="flex:0.9">
+                                    <label for="id_birth_month" style="font-size:0.8rem;opacity:0.85">ماه</label>
+                                    <div class="input-wrap">
+                                        <input type="text" name="birth_month" id="id_birth_month" placeholder="05" inputmode="numeric" maxlength="2" dir="ltr" value="{{ request.POST.birth_month|default:'' }}" required>
+                                    </div>
+                                    {% if form.birth_month.errors %}<small class="field-error">{{ form.birth_month.errors|striptags }}</small>{% endif %}
+                                </div>
+                                <div class="field-group" style="flex:0.9">
+                                    <label for="id_birth_day" style="font-size:0.8rem;opacity:0.85">روز</label>
+                                    <div class="input-wrap">
+                                        <input type="text" name="birth_day" id="id_birth_day" placeholder="15" inputmode="numeric" maxlength="2" dir="ltr" value="{{ request.POST.birth_day|default:'' }}" required>
+                                    </div>
+                                    {% if form.birth_day.errors %}<small class="field-error">{{ form.birth_day.errors|striptags }}</small>{% endif %}
+                                </div>
                             </div>
+                            <small style="opacity:0.7;font-size:0.78rem">مثال: ۱۳۷۰ / ۰۵ / ۱۵ — فقط شمسی</small>
                         </div>
 
                         <div class="field-group">
                             <label for="id_password1">رمز عبور</label>
                             <div class="input-wrap">
-                                <span class="input-icon" aria-hidden="true">
-                                    <svg viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"></path></svg>
-                                </span>
-                                <input type="password" name="password1" id="id_password1" placeholder="رمز عبور خود را وارد کنید" autocomplete="new-password" required aria-describedby="password1-error">
-                                <button class="toggle-password" type="button" aria-label="نمایش رمز عبور" aria-pressed="false" data-target="id_password1">
-                                    <svg class="eye-open" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"></path><circle cx="12" cy="12" r="2.5"></circle></svg>
-                                    <svg class="eye-closed" viewBox="0 0 24 24"><path d="m3 3 18 18M10.6 6.2A10.9 10.9 0 0 1 12 6c6.5 0 10 6 10 6a16 16 0 0 1-3.1 3.6M6.2 6.7C3.5 8.4 2 12 2 12s3.5 6 10 6c1.3 0 2.5-.3 3.5-.7"></path></svg>
-                                </button>
+                                <input type="password" name="password1" id="id_password1" placeholder="رمز عبور" autocomplete="new-password" required>
+                                <button class="toggle-password" type="button" data-target="id_password1" aria-label="نمایش رمز عبور">👁</button>
                             </div>
-                            {% if form.password1.errors %}<small class="field-error" id="password1-error">{{ form.password1.errors|striptags }}</small>{% endif %}
+                            {% if form.password1.errors %}<small class="field-error">{{ form.password1.errors|striptags }}</small>{% endif %}
                         </div>
 
                         <div class="field-group">
                             <label for="id_password2">تکرار رمز عبور</label>
                             <div class="input-wrap">
-                                <span class="input-icon" aria-hidden="true">
-                                    <svg viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"></path></svg>
-                                </span>
-                                <input type="password" name="password2" id="id_password2" placeholder="تکرار رمز عبور" autocomplete="new-password" required aria-describedby="password2-error">
-                                <button class="toggle-password" type="button" aria-label="نمایش رمز عبور" aria-pressed="false" data-target="id_password2">
-                                    <svg class="eye-open" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"></path><circle cx="12" cy="12" r="2.5"></circle></svg>
-                                    <svg class="eye-closed" viewBox="0 0 24 24"><path d="m3 3 18 18M10.6 6.2A10.9 10.9 0 0 1 12 6c6.5 0 10 6 10 6a16 16 0 0 1-3.1 3.6M6.2 6.7C3.5 8.4 2 12 2 12s3.5 6 10 6c1.3 0 2.5-.3 3.5-.7"></path></svg>
-                                </button>
+                                <input type="password" name="password2" id="id_password2" placeholder="تکرار رمز عبور" autocomplete="new-password" required>
+                                <button class="toggle-password" type="button" data-target="id_password2" aria-label="نمایش رمز عبور">👁</button>
                             </div>
-                            {% if form.password2.errors %}<small class="field-error" id="password2-error">{{ form.password2.errors|striptags }}</small>{% endif %}
+                            {% if form.password2.errors %}<small class="field-error">{{ form.password2.errors|striptags }}</small>{% endif %}
                         </div>
 
-                        <button class="submit-button" type="submit">
-                            <span>ثبت‌نام</span>
-                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"></path></svg>
-                            <span class="button-shine"></span>
-                        </button>
-
+                        <button class="submit-button" type="submit"><span>ثبت‌نام</span></button>
                         <p class="register-prompt">حساب دارید؟ <a href="#" class="mode-switch" data-mode="login">وارد شوید</a></p>
                     </form>
                 </div>
             </section>
         </main>
     </div>
-
     <script src="{% static 'accounts/login.js' %}"></script>
 </body>
 </html>
