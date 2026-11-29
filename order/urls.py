@@ -12,12 +12,42 @@ urlpatterns = [
     path("cart/clear/", views.clear_cart, name="clear_cart"),
     path("cart/checkout/", views.create_order, name="create_order"),
 
-    # پنل ادمین گالری (staff) — آدرس با کد پیگیری
+    # پنل ادمین گالری (staff)
+    # واریز باید قبل از staff/<tracking_code>/ باشد تا با آن قاطی نشود
+    path("staff/deposits/", staff_views.staff_deposit_list, name="staff_deposit_list"),
+    path(
+        "staff/deposits/<str:ref_code>/",
+        staff_views.staff_deposit_detail,
+        name="staff_deposit_detail",
+    ),
+    path(
+        "staff/deposits/<str:ref_code>/approve/",
+        staff_views.staff_approve_deposit,
+        name="staff_approve_deposit",
+    ),
+    path(
+        "staff/deposits/<str:ref_code>/reject/",
+        staff_views.staff_reject_deposit,
+        name="staff_reject_deposit",
+    ),
+
     path("staff/", staff_views.staff_order_list, name="staff_order_list"),
     path("staff/<str:tracking_code>/", staff_views.staff_order_detail, name="staff_order_detail"),
-    path("staff/<str:tracking_code>/confirm/", staff_views.staff_confirm_order, name="staff_confirm_order"),
-    path("staff/<str:tracking_code>/deliver/", staff_views.staff_deliver_order, name="staff_deliver_order"),
-    path("staff/<str:tracking_code>/cancel/", staff_views.staff_cancel_order, name="staff_cancel_order"),
+    path(
+        "staff/<str:tracking_code>/confirm/",
+        staff_views.staff_confirm_order,
+        name="staff_confirm_order",
+    ),
+    path(
+        "staff/<str:tracking_code>/deliver/",
+        staff_views.staff_deliver_order,
+        name="staff_deliver_order",
+    ),
+    path(
+        "staff/<str:tracking_code>/cancel/",
+        staff_views.staff_cancel_order,
+        name="staff_cancel_order",
+    ),
 
     # سفارش‌های کاربر
     path("", views.order_list, name="order_list"),
