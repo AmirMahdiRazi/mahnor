@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}گزارش‌گیری | پنل گالری{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'order/order.css' %}">
+<link rel="stylesheet" href="{% static 'order/staff.css' %}">
+<link rel="stylesheet" href="{% static 'order/staff-reports.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="staff-page">
+  <h1>گزارش‌گیری پیشرفته</h1>
+  <p class="staff-sub">خلاصه سفارش‌ها، تراکنش‌ها و کاربران · بازه: {{ range_label }}</p>
+
+  {% include "order/staff/partials/staff_nav.html" with nav_active="reports" %}
+
+  <form class="report-filters" method="get" action="{% url 'order:staff_reports' %}">
+    <div class="report-presets">
+      <a class="staff-tab {% if period == 'today' %}is-active{% endif %}" href="?period=today">امروز</a>
+      <a class="staff-tab {% if period == '7d' %}is-active{% endif %}" href="?period=7d">۷ روز</a>
+      <a class="staff-tab {% if period == '30d' %}is-active{% endif %}" href="?period=30d">۳۰ روز</a>
+      <a class="staff-tab {% if period == 'all' %}is-active{% endif %}" href="?period=all">همه</a>
+    </div>
+    <div class="report-range">
+      <label>از (شمسی)
+        <input class="staff-input" type="text" name="from" value="{{ from_jalali }}" placeholder="1403/01/01" dir="ltr">
+      </label>
+      <label>تا (شمسی)
+        <input class="staff-input" type="text" name="to" value="{{ to_jalali }}" placeholder="1403/12/29" dir="ltr">
+      </label>
+      <button type="submit" class="staff-search-btn">اعمال</button>
+    </div>
+  </form>
+
+  <div class="report-cards">
+    <div class="report-card">
+      <span class="report-card-label">سفارش‌ها</span>
+      <strong class="report-card-value">{{ orders.total }}</strong>
+      <span class="report-card-sub">مبلغ کل: {{ orders.amount_display }} ریال</span>
+    </div>
+    <div class="report-card">
+      <span class="report-card-label">واریز تأییدشده</span>
+      <strong class="report-card-value">{{ deposits.approved_count }}</strong>
+      <span class="report-card-sub">{{ deposits.approved_amount_display }} ریال</span>
+    </div>
+    <div class="report-card">
+      <span class="report-card-label">برداشت تأییدشده</span>
+      <strong class="report-card-value">{{ withdraws.approved_count }}</strong>
+      <span class="report-card-sub">{{ withdraws.approved_amount_display }} ریال</span>
+    </div>
+    <div class="report-card">
+      <span class="report-card-label">کاربران جدید</span>
+      <strong class="report-card-value">{{ users.new_count }}</strong>
+      <span class="report-card-sub">کل کاربران: {{ users.total_count }}</span>
+    </div>
+  </div>
+
+  <div class="report-grid">
+    <div class="staff-card">
+      <h2>وضعیت سفارش‌ها</h2>
+      <dl class="report-dl">
+        <dt>در انتظار</dt><dd>{{ orders.pending }}</dd>
+        <dt>تأیید شده</dt><dd>{{ orders.confirmed }}</dd>
+        <dt>تحویل‌شده</dt><dd>{{ orders.delivered }}</dd>
+        <dt>لغو شده</dt><dd>{{ orders.cancelled }}</dd>
+        <dt>جمع مبالغ تحویل‌شده</dt><dd>{{ orders.delivered_amount_display }} ریال</dd>
+      </dl>
+    </div>
+
+    <div class="staff-card">
+      <h2>تراکنش‌ها</h2>
+      <dl class="report-dl">
+        <dt>واریز در انتظار</dt><dd>{{ deposits.pending_count }} ({{ deposits.pending_amount_display }} ریال)</dd>
+        <dt>واریز تأییدشده</dt><dd>{{ deposits.approved_count }} ({{ deposits.approved_amount_display }} ریال)</dd>
+        <dt>واریز ردشده</dt><dd>{{ deposits.rejected_count }}</dd>
+        <dt>برداشت در انتظار</dt><dd>{{ withdraws.pending_count }} ({{ withdraws.pending_amount_display }} ریال)</dd>
+        <dt>برداشت تأییدشده</dt><dd>{{ withdraws.approved_count }} ({{ withdraws.approved_amount_display }} ریال)</dd>
+        <dt>برداشت ردشده</dt><dd>{{ withdraws.rejected_count }}</dd>
+      </dl>
+    </div>
+
+    <div class="staff-card report-span">
+      <h2>پرفروش‌ترین کالاها در بازه</h2>
+      {% if top_products %}
+        <div class="staff-table-wrap">
+          <table class="staff-table">
+            <thead>
+              <tr>
+                <th>کد</th>
+                <th>نام</th>
+                <th>تعداد فروش</th>
+                <th>جمع مبلغ</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for p in top_products %}
+                <tr>
+                  <td dir="ltr" style="text-align:right">{{ p.code }}</td>
+                  <td>{{ p.name }}</td>
+                  <td>{{ p.qty }}</td>
+                  <td dir="ltr" style="text-align:right">{{ p.amount_display }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="staff-empty" style="border:0;padding:12px 0">در این بازه فروشی ثبت نشده.</p>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'order/staff-alerts.js' %}"></script>
+{% endblock %}

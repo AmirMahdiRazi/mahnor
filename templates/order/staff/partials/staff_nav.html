@@ -1,7 +1,8 @@
 {% load static %}
 <link rel="stylesheet" href="{% static 'order/staff-star.css' %}">
-{# nav_active: orders | transactions | products | categories | users #}
-<nav class="staff-nav staff-nav-5" aria-label="بخش‌های پنل" id="staff-main-nav"
+<link rel="stylesheet" href="{% static 'order/staff-reports.css' %}">
+{# nav_active: orders | transactions | products | categories | users | reports #}
+<nav class="staff-nav staff-nav-6" aria-label="بخش‌های پنل" id="staff-main-nav"
      data-alerts-url="{% url 'order:staff_alerts_poll' %}"
      data-section="{{ nav_active }}"
      data-tx-kind="{{ kind|default:'' }}">
@@ -15,6 +16,8 @@
   </a>
   <a class="staff-nav-item {% if nav_active == 'users' %}is-active{% endif %}"
      href="{% url 'order:staff_user_list' %}" data-nav="users">کاربران</a>
+  <a class="staff-nav-item {% if nav_active == 'reports' %}is-active{% endif %}"
+     href="{% url 'order:staff_reports' %}" data-nav="reports">گزارش‌ها</a>
   <a class="staff-nav-item {% if nav_active == 'products' %}is-active{% endif %}"
      href="{% url 'staff_product_list' %}" data-nav="products">لیست کالاها</a>
   <a class="staff-nav-item {% if nav_active == 'categories' %}is-active{% endif %}"

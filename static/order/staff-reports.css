@@ -1,0 +1,125 @@
+.report-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: flex-end;
+  margin-bottom: 18px;
+}
+.report-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.report-range {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: flex-end;
+  flex: 1;
+}
+.report-range label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.82rem;
+  color: var(--sand);
+}
+.report-range .staff-input {
+  min-height: 44px;
+  min-width: 130px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: rgba(0, 0, 0, 0.45);
+  color: var(--cream);
+  font-family: inherit;
+}
+.report-cards {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.report-card {
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  padding: 14px 16px;
+  background: rgba(22, 17, 13, 0.9);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.report-card-label {
+  color: var(--sand);
+  font-size: 0.82rem;
+}
+.report-card-value {
+  font-size: 1.45rem;
+  color: var(--gold-2);
+  font-weight: 700;
+}
+.report-card-sub {
+  color: var(--sand);
+  font-size: 0.8rem;
+  line-height: 1.4;
+}
+.report-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+.report-span {
+  grid-column: 1 / -1;
+}
+.report-dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px 16px;
+  align-items: baseline;
+}
+.report-dl dt {
+  color: var(--sand);
+  font-size: 0.88rem;
+  margin: 0;
+}
+.report-dl dd {
+  margin: 0;
+  color: var(--cream);
+  text-align: left;
+  direction: ltr;
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 900px) {
+  .report-cards {
+    grid-template-columns: 1fr 1fr;
+  }
+  .report-grid {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 520px) {
+  .report-cards {
+    grid-template-columns: 1fr;
+  }
+  .report-range {
+    width: 100%;
+  }
+  .report-range .staff-input {
+    width: 100%;
+  }
+}
+
+.staff-nav-6 {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+@media (max-width: 1100px) {
+  .staff-nav-6 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 720px) {
+  .staff-nav-6 {
+    grid-template-columns: 1fr 1fr;
+  }
+}
