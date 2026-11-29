@@ -63,7 +63,25 @@ class CustomUserAdmin(UserAdmin):
 
 @admin.register(Wallet)
 class WalletAdmin(admin.ModelAdmin):
-    list_display = ("user", "balance", "updated_at", "created_at")
+    list_display = (
+        "user",
+        "balance",
+        "melted_gold",
+        "gold_sot",
+        "updated_at",
+        "created_at",
+    )
     search_fields = ("user__mobile",)
     readonly_fields = ("updated_at", "created_at")
     ordering = ("-updated_at",)
+    fieldsets = (
+        (None, {
+            "fields": ("user",),
+        }),
+        ("موجودی", {
+            "fields": ("balance", "melted_gold", "gold_sot"),
+        }),
+        ("زمان", {
+            "fields": ("created_at", "updated_at"),
+        }),
+    )
