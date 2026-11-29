@@ -106,6 +106,13 @@ def format_jalali_datetime(dt) -> str:
     return f"{jy:04d}/{jm:02d}/{jd:02d} {dt.strftime('%H:%M')}"
 
 
+def current_jalali_date_time() -> tuple[str, str]:
+    """تاریخ و ساعت فعلی به صورت شمسی: ('1403/09/08', '14:30')."""
+    now = timezone.localtime(timezone.now())
+    jy, jm, jd = gregorian_to_jalali(now.date())
+    return f"{jy:04d}/{jm:02d}/{jd:02d}", now.strftime("%H:%M")
+
+
 def _to_english_digits(s: str) -> str:
     """تبدیل ارقام فارسی/عربی به انگلیسی."""
     if not s:
