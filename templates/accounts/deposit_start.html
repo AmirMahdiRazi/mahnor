@@ -26,7 +26,7 @@
       <p class="panel-mobile">{{ user.mobile }}</p>
       <a class="panel-wallet-chip" href="{% url 'accounts:wallet' %}">
         <span class="panel-wallet-chip-label">کیف پول</span>
-        <span class="panel-wallet-chip-value">{{ wallet.balance|floatformat:0 }} ریال</span>
+        <span class="panel-wallet-chip-value">{{ balance_display }} ریال</span>
       </a>
       <nav aria-label="پنل کاربر">
         <a href="{% url 'order:order_list' %}">سفارش‌های من</a>
@@ -38,7 +38,7 @@
 
     <div class="panel-main">
       <h1>واریز به کیف پول</h1>
-      <p class="panel-sub">مبلغ مورد نظر را وارد کنید. حداقل واریز {{ min_amount|floatformat:0 }} تومان است.</p>
+      <p class="panel-sub">مبلغ مورد نظر را وارد کنید. حداقل واریز {{ min_amount_display }} تومان است.</p>
 
       <div class="deposit-box">
         <form method="post" class="deposit-form" novalidate>
@@ -55,7 +55,7 @@
             {% if form.amount.errors %}
               <small class="deposit-error">{{ form.amount.errors|striptags }}</small>
             {% else %}
-              <small class="deposit-hint">حداقل {{ min_amount|floatformat:0 }} تومان</small>
+              <small class="deposit-hint">حداقل {{ min_amount_display }} تومان — با جداکننده هزارگان وارد کنید</small>
             {% endif %}
           </div>
 
@@ -63,9 +63,9 @@
         </form>
 
         <ol class="deposit-steps">
-          <li>مبلغ را وارد کنید (حداقل ۵۰۰٬۰۰۰ تومان).</li>
+          <li>مبلغ را وارد کنید (حداقل {{ min_amount_display }} تومان).</li>
           <li>شماره کارت نمایش داده می‌شود — ظرف <strong>۵ دقیقه</strong> واریز کنید.</li>
-          <li>پس از واریز، ساعت و تاریخ، شماره پیگیری بانکی و عکس رسید را ارسال کنید.</li>
+          <li>پس از واریز، تاریخ شمسی، ساعت، شماره پیگیری بانکی و عکس رسید را ارسال کنید.</li>
           <li>کد ۵ رقمی سامانه را نگه دارید تا در صورت نیاز به پشتیبانی بدهید.</li>
           <li>تا تأیید ادمین، موجودی به‌روز نمی‌شود.</li>
         </ol>
@@ -77,4 +77,28 @@
     </div>
   </div>
 </section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  var input = document.getElementById("id_amount");
+  if (!input) return;
+  function format(val) {
+    var digits = String(val).replace(/[^\d]/g, "");
+    if (!digits) return "";
+    return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+  input.addEventListener("input", function () {
+    var pos = input.selectionStart;
+    var before = input.value.length;
+    input.value = format(input.value);
+    var after = input.value.length;
+    var newPos = pos + (after - before);
+    if (newPos < 0) newPos = 0;
+    input.setSelectionRange(newPos, newPos);
+  });
+  if (input.value) input.value = format(input.value);
+})();
+</script>
 {% endblock %}
