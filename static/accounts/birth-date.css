@@ -1,0 +1,39 @@
+/* تاریخ تولد فشرده در یک خط: سال ۴ رقم · ماه ۲ رقم · روز ۲ رقم */
+.birth-date-row {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 6px;
+    direction: ltr;
+    flex-wrap: nowrap;
+}
+.birth-input {
+    height: 42px;
+    border: 1px solid rgba(204, 151, 68, 0.48);
+    border-radius: 12px;
+    background: linear-gradient(105deg, rgba(255, 255, 255, 0.035), rgba(255, 255, 255, 0.018));
+    color: var(--cream, #fff5e7);
+    text-align: center;
+    outline: 0;
+    font-size: calc(0.88rem * var(--small-text-scale, 1));
+    transition: border-color 0.25s, box-shadow 0.25s;
+    padding: 0 4px;
+}
+.birth-input:focus {
+    border-color: var(--gold-light, #f4d18a);
+    box-shadow: 0 0 0 3px rgba(214, 163, 78, 0.1);
+}
+.birth-year {
+    width: 4.5em;
+    flex: 0 0 4.5em;
+}
+.birth-month,
+.birth-day {
+    width: 2.5em;
+    flex: 0 0 2.5em;
+}
+.birth-sep {
+    color: var(--gold, #d6a34e);
+    font-weight: 600;
+    user-select: none;
+}
