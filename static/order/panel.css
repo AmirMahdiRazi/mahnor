@@ -78,7 +78,7 @@
   text-align: center;
   color: var(--sand);
   font-size: 0.85rem;
-  margin: 0 0 18px;
+  margin: 0 0 14px;
 }
 
 .panel-mobile-row {
@@ -98,6 +98,40 @@
 .panel-phone-edit .icon {
   width: 16px;
   height: 16px;
+}
+
+/* چیپ کیف پول زیر نام */
+.panel-wallet-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  margin: 0 0 16px;
+  padding: 12px 10px;
+  border-radius: 14px;
+  border: 1px solid rgba(212, 179, 106, 0.45);
+  background: linear-gradient(145deg, rgba(40, 30, 18, 0.95), rgba(20, 14, 9, 0.98));
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.panel-wallet-chip:hover,
+.panel-wallet-chip.is-active {
+  border-color: var(--line-strong);
+  box-shadow: 0 0 0 1px rgba(212, 179, 106, 0.15);
+}
+
+.panel-wallet-chip-label {
+  color: var(--sand);
+  font-size: 0.78rem;
+}
+
+.panel-wallet-chip-value {
+  color: var(--gold-2);
+  font-weight: 700;
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
 }
 
 .panel-side nav {
@@ -233,8 +267,172 @@
   color: var(--sand);
 }
 
+/* دکمه مشاهده ویترین — رنگ متن تیره تا روی گرادیان طلا دیده شود */
+.page a.btn-gold,
+.panel-empty .btn-gold,
+.panel-empty-cta {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  width: auto !important;
+  min-height: 48px;
+  padding: 0 28px !important;
+  margin-top: 14px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #f3ddb0 0%, #d4b36a 46%, #b8893e 100%);
+  color: #2a1c0a !important;
+  font-weight: 700;
+  text-decoration: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+
+.page a.btn-gold:hover,
+.panel-empty .btn-gold:hover,
+.panel-empty-cta:hover {
+  filter: brightness(1.06);
+  color: #1a1208 !important;
+}
+
+/* —— کیف پول —— */
+.wallet-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+@media (max-width: 720px) {
+  .wallet-summary {
+    grid-template-columns: 1fr;
+  }
+}
+
+.wallet-card {
+  border: 1px solid rgba(212, 179, 106, 0.4);
+  border-radius: 16px;
+  padding: 18px 16px;
+  background: linear-gradient(160deg, rgba(36, 28, 18, 0.95), rgba(16, 11, 8, 0.98));
+  text-align: center;
+}
+
+.wallet-card-label {
+  display: block;
+  color: var(--sand);
+  font-size: 0.82rem;
+  margin-bottom: 8px;
+}
+
+.wallet-card-value {
+  display: block;
+  color: var(--gold-2);
+  font-family: var(--display);
+  font-size: 1.55rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.wallet-card-unit {
+  display: block;
+  color: var(--sand);
+  font-size: 0.78rem;
+  margin-top: 4px;
+}
+
+.wallet-card-hint {
+  margin: 12px 0 0;
+  color: rgba(203, 185, 154, 0.7);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
+
+.wallet-total {
+  border: 1px solid rgba(212, 179, 106, 0.5);
+  border-radius: 18px;
+  padding: 18px 20px;
+  background: linear-gradient(145deg, rgba(40, 30, 18, 0.95), rgba(16, 11, 8, 0.98));
+  margin-bottom: 22px;
+}
+
+.wallet-total-head {
+  font-family: var(--display);
+  font-size: 1.15rem;
+  color: var(--cream);
+  margin-bottom: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px dashed var(--line);
+}
+
+.wallet-total-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.wallet-total-list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 0;
+  color: var(--sand);
+  font-size: 0.92rem;
+  border-bottom: 1px solid rgba(212, 179, 106, 0.12);
+}
+
+.wallet-total-list li:last-child {
+  border-bottom: 0;
+}
+
+.wallet-total-list strong {
+  color: var(--gold-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.wallet-total-note {
+  margin: 12px 0 0;
+  color: rgba(203, 185, 154, 0.65);
+  font-size: 0.78rem;
+  line-height: 1.6;
+}
+
+.wallet-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.wallet-action-btn {
+  width: auto !important;
+  min-width: 140px;
+  max-width: none;
+  padding: 0 28px;
+}
+
+.wallet-action-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  filter: grayscale(0.25);
+}
+
+.wallet-actions-note {
+  color: rgba(203, 185, 154, 0.65);
+  font-size: 0.8rem;
+  margin: 0;
+}
+
 @media (max-width: 560px) {
   .panel-list-item {
     flex-wrap: wrap;
+  }
+
+  .wallet-actions {
+    flex-direction: column;
+  }
+
+  .wallet-action-btn {
+    width: 100% !important;
   }
 }
