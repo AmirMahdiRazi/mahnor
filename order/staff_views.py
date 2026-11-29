@@ -2,11 +2,12 @@ from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
 from django.db import transaction
 from django.db.models import Case, Count, IntegerField, Prefetch, Q, Value, When
+from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_GET, require_POST
 
-from accounts.jalali import format_jalali_datetime, format_number, format_toman
+from accounts.jalali import format_jalali_datetime, format_number, format_rial
 from accounts.models import Wallet, WalletDeposit
 
 from .models import Order, OrderStatusLog
@@ -71,8 +72,7 @@ def _status_counts() -> dict:
     }
 
 
-@staff_member_required
-def staff_order_list(request):
+def _order_list_context(request):
     tab = request.GET.get("tab", "active")
     q = request.GET.get("q", "").strip()
     qs = _base_queryset()
@@ -97,16 +97,40 @@ def staff_order_list(request):
         )
 
     qs = _search_orders(qs, q)
+    orders = list(qs[:100])
+    latest_id = orders[0].pk if orders else 0
+    return {
+        "orders": orders,
+        "tab": tab,
+        "q": q,
+        "counts": _status_counts(),
+        "latest_id": latest_id,
+    }
 
-    return render(
-        request,
-        "order/staff/order_list.html",
+
+@staff_member_required
+def staff_order_list(request):
+    ctx = _order_list_context(request)
+    if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+        return render(request, "order/staff/partials/order_results.html", ctx)
+    return render(request, "order/staff/order_list.html", ctx)
+
+
+@staff_member_required
+@require_GET
+def staff_order_poll(request):
+    counts = _status_counts()
+    latest = (
+        Order.objects.order_by("-created_at")
+        .values_list("id", "status")
+        .first()
+    )
+    return JsonResponse(
         {
-            "orders": qs[:100],
-            "tab": tab,
-            "q": q,
-            "counts": _status_counts(),
-        },
+            "counts": counts,
+            "latest_id": latest[0] if latest else 0,
+            "latest_status": latest[1] if latest else "",
+        }
     )
 
 
@@ -173,9 +197,6 @@ def staff_cancel_order(request, tracking_code):
     return redirect("order:staff_order_list")
 
 
-# ─── واریز کیف پول ───────────────────────────────────────────
-
-
 def _deposit_counts() -> dict:
     row = WalletDeposit.objects.aggregate(
         pending=Count("id", filter=Q(status=WalletDeposit.STATUS_PENDING)),
@@ -209,13 +230,24 @@ def _search_deposits(qs, q: str):
     return qs.filter(filters)
 
 
-@staff_member_required
-def staff_deposit_list(request):
-    """لیست تراکنش‌های واریز — آخرین بالا."""
+def _deposit_list_context(request):
+    kind = request.GET.get("kind", "deposit")
+    if kind not in ("deposit", "withdraw"):
+        kind = "deposit"
     tab = request.GET.get("tab", "pending")
     q = request.GET.get("q", "").strip()
-    qs = WalletDeposit.objects.select_related("user").order_by("-created_at")
 
+    if kind == "withdraw":
+        return {
+            "deposits": [],
+            "tab": tab,
+            "q": q,
+            "kind": kind,
+            "counts": {"pending": 0, "reviewed": 0},
+            "latest_id": 0,
+        }
+
+    qs = WalletDeposit.objects.select_related("user").order_by("-created_at")
     if tab == "reviewed":
         qs = qs.filter(
             status__in=[
@@ -228,7 +260,6 @@ def staff_deposit_list(request):
         qs = qs.filter(status=WalletDeposit.STATUS_PENDING)
 
     qs = _search_deposits(qs, q)
-
     deposits = []
     for d in qs[:100]:
         deposits.append(
@@ -240,17 +271,36 @@ def staff_deposit_list(request):
                 else format_jalali_datetime(d.created_at),
             }
         )
+    latest_id = deposits[0]["obj"].pk if deposits else 0
+    return {
+        "deposits": deposits,
+        "tab": tab,
+        "q": q,
+        "kind": kind,
+        "counts": _deposit_counts(),
+        "latest_id": latest_id,
+    }
 
-    return render(
-        request,
-        "order/staff/deposit_list.html",
-        {
-            "deposits": deposits,
-            "tab": tab,
-            "q": q,
-            "counts": _deposit_counts(),
-        },
+
+@staff_member_required
+def staff_deposit_list(request):
+    ctx = _deposit_list_context(request)
+    if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+        return render(request, "order/staff/partials/deposit_results.html", ctx)
+    return render(request, "order/staff/deposit_list.html", ctx)
+
+
+@staff_member_required
+@require_GET
+def staff_deposit_poll(request):
+    counts = _deposit_counts()
+    latest = (
+        WalletDeposit.objects.filter(status=WalletDeposit.STATUS_PENDING)
+        .order_by("-created_at")
+        .values_list("id", flat=True)
+        .first()
     )
+    return JsonResponse({"counts": counts, "latest_id": latest or 0})
 
 
 @staff_member_required
@@ -264,7 +314,7 @@ def staff_deposit_detail(request, ref_code):
         "order/staff/deposit_detail.html",
         {
             "deposit": deposit,
-            "amount_display": format_toman(deposit.amount),
+            "amount_display": format_rial(deposit.amount),
             "paid_at_display": format_jalali_datetime(deposit.paid_at),
             "submitted_display": format_jalali_datetime(deposit.submitted_at),
             "reviewed_display": format_jalali_datetime(deposit.reviewed_at),
@@ -291,8 +341,7 @@ def staff_approve_deposit(request, ref_code):
             wallet, _ = Wallet.objects.select_for_update().get_or_create(
                 user=deposit.user
             )
-            # مبلغ به تومان؛ موجودی کیف پول به ریال
-            credit = int(deposit.amount) * 10
+            credit = int(deposit.amount)
             wallet.balance = int(wallet.balance) + credit
             wallet.save(update_fields=["balance", "updated_at"])
 
@@ -309,7 +358,7 @@ def staff_approve_deposit(request, ref_code):
     messages.success(
         request,
         f"واریز {deposit.ref_code} تأیید شد و "
-        f"{format_toman(deposit.amount)} به کیف پول کاربر اضافه شد.",
+        f"{format_rial(deposit.amount)} به کیف پول کاربر اضافه شد.",
     )
     return redirect("order:staff_deposit_list")
 
