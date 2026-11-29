@@ -23,42 +23,23 @@ class CustomUserChangeForm(UserChangeForm):
 
 class RegisterForm(UserCreationForm):
 
-    first_name = forms.CharField(
-        label="نام",
-        max_length=150
-    )
-
-    last_name = forms.CharField(
-        label="نام خانوادگی",
-        max_length=150
-    )
+    first_name = forms.CharField(label="نام", max_length=150)
+    last_name = forms.CharField(label="نام خانوادگی", max_length=150)
 
     class Meta:
         model = User
-        fields = (
-            "mobile",
-            "first_name",
-            "last_name",
-        )
+        fields = ("mobile", "first_name", "last_name")
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-
         self.fields["mobile"].label = "شماره موبایل"
         self.fields["password1"].label = "رمز عبور"
         self.fields["password2"].label = "تکرار رمز عبور"
 
 
 class MobileLoginForm(forms.Form):
-    mobile = forms.CharField(
-        label="شماره موبایل",
-        max_length=11,
-    )
-
-    password = forms.CharField(
-        label="رمز عبور",
-        widget=forms.PasswordInput,
-    )
+    mobile = forms.CharField(label="شماره موبایل", max_length=11)
+    password = forms.CharField(label="رمز عبور", widget=forms.PasswordInput)
 
     def __init__(self, request=None, *args, **kwargs):
         self.request = request
@@ -67,39 +48,29 @@ class MobileLoginForm(forms.Form):
 
     def clean(self):
         cleaned_data = super().clean()
-
         mobile = cleaned_data.get("mobile")
         password = cleaned_data.get("password")
-
         if mobile and password:
-            self.user = authenticate(
-                self.request,
-                mobile=mobile,
-                password=password,
-            )
-
+            self.user = authenticate(self.request, mobile=mobile, password=password)
             if self.user is None:
-                raise forms.ValidationError(
-                    "شماره موبایل یا رمز عبور اشتباه است."
-                )
-
+                raise forms.ValidationError("شماره موبایل یا رمز عبور اشتباه است.")
             if not self.user.is_active:
-                raise forms.ValidationError(
-                    "حساب کاربری شما غیرفعال است."
-                )
-
+                raise forms.ValidationError("حساب کاربری شما غیرفعال است.")
         return cleaned_data
 
 
+MIN_DEPOSIT_RIAL = 5_000_000
+
+
 class DepositAmountForm(forms.Form):
-    """مرحله ۱: مبلغ واریز با جداکننده هزارگان (حداقل ۵۰۰٬۰۰۰ تومان)."""
+    """مرحله ۱: مبلغ واریز به ریال."""
 
     amount = forms.CharField(
-        label="مبلغ واریز (تومان)",
+        label="مبلغ واریز (ریال)",
         max_length=20,
         widget=forms.TextInput(
             attrs={
-                "placeholder": "مثلاً 500,000",
+                "placeholder": "مثلاً 5,000,000",
                 "inputmode": "numeric",
                 "autocomplete": "off",
                 "dir": "ltr",
@@ -107,9 +78,7 @@ class DepositAmountForm(forms.Form):
                 "id": "id_amount",
             }
         ),
-        error_messages={
-            "required": "مبلغ را وارد کنید.",
-        },
+        error_messages={"required": "مبلغ را وارد کنید."},
     )
 
     def clean_amount(self):
@@ -125,14 +94,12 @@ class DepositAmountForm(forms.Form):
         if not digits.isdigit():
             raise forms.ValidationError("مبلغ معتبر وارد کنید.")
         amount = int(digits)
-        if amount < 500_000:
-            raise forms.ValidationError("حداقل مبلغ واریز ۵۰۰٬۰۰۰ تومان است.")
+        if amount < MIN_DEPOSIT_RIAL:
+            raise forms.ValidationError("حداقل مبلغ واریز ۵٬۰۰۰٬۰۰۰ ریال است.")
         return amount
 
 
 class DepositProofForm(forms.Form):
-    """مرحله ۲: اطلاعات بعد از واریز — تاریخ شمسی + ساعت."""
-
     paid_date = forms.CharField(
         label="تاریخ واریز (شمسی)",
         max_length=12,
@@ -161,7 +128,6 @@ class DepositProofForm(forms.Form):
         error_messages={"required": "ساعت واریز را وارد کنید."},
         help_text="به‌صورت پیش‌فرض زمان حال — در صورت نیاز تغییر دهید",
     )
-
     bank_tracking = forms.CharField(
         label="شماره پیگیری بانکی",
         max_length=64,
