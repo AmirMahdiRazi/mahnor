@@ -9,16 +9,12 @@ from django.conf import settings
 from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
 
-from .jalali import format_jalali_datetime, format_toman
+from .jalali import format_jalali_datetime, format_rial
 
 logger = logging.getLogger(__name__)
 
 
 def send_deposit_submitted_notification(deposit) -> bool:
-    """
-    بعد از ارسال رسید توسط کاربر، جزئیات را برای ایمیل ادمین می‌فرستد.
-    در صورت خطا فقط لاگ می‌کند تا ثبت واریز متوقف نشود.
-    """
     recipient = (getattr(settings, "ORDER_NOTIFICATION_EMAIL", "") or "").strip()
     if not recipient:
         logger.warning(
@@ -44,7 +40,7 @@ def send_deposit_submitted_notification(deposit) -> bool:
         "user": user,
         "full_name": full_name,
         "mobile": mobile,
-        "amount_display": format_toman(deposit.amount),
+        "amount_display": format_rial(deposit.amount),
         "paid_at_display": format_jalali_datetime(deposit.paid_at),
         "submitted_at_display": format_jalali_datetime(deposit.submitted_at),
         "ref_code": deposit.ref_code,
