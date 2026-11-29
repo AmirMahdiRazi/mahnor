@@ -1,7 +1,9 @@
 from django.db import models
 from django.contrib.auth.models import AbstractUser, BaseUserManager
-from django.core.validators import RegexValidator
+from django.core.validators import RegexValidator, MinValueValidator
 from django.contrib.auth.password_validation import validate_password
+from django.utils import timezone
+import random
 
 
 class UserManager(BaseUserManager):
@@ -111,3 +113,124 @@ class Wallet(models.Model):
     @property
     def has_assets(self):
         return self.balance > 0 or self.melted_gold > 0 or self.gold_sot > 0
+
+
+def generate_deposit_ref_code():
+    """کد ۵ رقمی یکتا برای پیگیری واریز."""
+    for _ in range(40):
+        code = f"{random.randint(10000, 99999)}"
+        if not WalletDeposit.objects.filter(ref_code=code).exists():
+            return code
+    return f"{random.randint(10000, 99999)}"
+
+
+class WalletDeposit(models.Model):
+    """درخواست واریز به کیف پول — کارت به کارت با تأیید ادمین."""
+
+    STATUS_AWAITING = "awaiting"
+    STATUS_PENDING = "pending"
+    STATUS_APPROVED = "approved"
+    STATUS_REJECTED = "rejected"
+    STATUS_EXPIRED = "expired"
+
+    STATUS_CHOICES = [
+        (STATUS_AWAITING, "در انتظار پرداخت"),
+        (STATUS_PENDING, "در انتظار تأیید"),
+        (STATUS_APPROVED, "تأیید شده"),
+        (STATUS_REJECTED, "رد شده"),
+        (STATUS_EXPIRED, "منقضی شده"),
+    ]
+
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="wallet_deposits",
+        verbose_name="کاربر",
+    )
+    amount = models.DecimalField(
+        max_digits=14,
+        decimal_places=0,
+        validators=[MinValueValidator(500_000)],
+        verbose_name="مبلغ (تومان)",
+        help_text="حداقل ۵۰۰٬۰۰۰ تومان",
+    )
+    ref_code = models.CharField(
+        max_length=5,
+        unique=True,
+        verbose_name="کد پیگیری سامانه",
+        help_text="کد ۵ رقمی برای پیگیری با پشتیبانی",
+    )
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default=STATUS_AWAITING,
+        verbose_name="وضعیت",
+        db_index=True,
+    )
+    card_number = models.CharField(
+        max_length=19,
+        verbose_name="شماره کارت نمایش‌داده‌شده",
+    )
+    expires_at = models.DateTimeField(verbose_name="مهلت پرداخت")
+
+    paid_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        verbose_name="تاریخ و ساعت واریز (اعلام کاربر)",
+    )
+    bank_tracking = models.CharField(
+        max_length=64,
+        blank=True,
+        verbose_name="شماره پیگیری بانکی",
+    )
+    receipt_image = models.ImageField(
+        upload_to="wallet/deposits/%Y/%m/",
+        blank=True,
+        null=True,
+        verbose_name="عکس رسید پرداخت",
+    )
+    user_note = models.TextField(
+        blank=True,
+        verbose_name="توضیح کاربر",
+    )
+
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="زمان ایجاد")
+    submitted_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        verbose_name="زمان ارسال رسید",
+    )
+    reviewed_at = models.DateTimeField(
+        null=True,
+        blank=True,
+        verbose_name="زمان بررسی ادمین",
+    )
+    admin_note = models.TextField(blank=True, verbose_name="یادداشت ادمین")
+
+    class Meta:
+        verbose_name = "واریز کیف پول"
+        verbose_name_plural = "واریزهای کیف پول"
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"واریز {self.ref_code} — {self.amount:,.0f} تومان ({self.get_status_display()})"
+
+    @property
+    def is_expired(self):
+        if self.status != self.STATUS_AWAITING:
+            return self.status == self.STATUS_EXPIRED
+        return timezone.now() >= self.expires_at
+
+    def mark_expired_if_needed(self):
+        if self.status == self.STATUS_AWAITING and timezone.now() >= self.expires_at:
+            self.status = self.STATUS_EXPIRED
+            self.save(update_fields=["status"])
+            return True
+        return False
+
+    @property
+    def seconds_remaining(self):
+        if self.status != self.STATUS_AWAITING:
+            return 0
+        delta = (self.expires_at - timezone.now()).total_seconds()
+        return max(0, int(delta))
