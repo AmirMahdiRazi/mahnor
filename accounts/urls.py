@@ -9,4 +9,10 @@ urlpatterns = [
     path("login/", views.login_view, name="login"),
     path("logout/", views.logout_view, name="logout"),
     path("wallet/", views.wallet_view, name="wallet"),
+    path("wallet/deposit/", views.deposit_start, name="deposit_start"),
+    path(
+        "wallet/deposit/<str:ref_code>/",
+        views.deposit_detail,
+        name="deposit_detail",
+    ),
 ]
