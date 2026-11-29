@@ -115,6 +115,45 @@ def staff_order_poll(request):
 
 
 @staff_member_required
+@require_GET
+def staff_alerts_poll(request):
+    """آخرین سفارش و تراکنش برای نشانگر * در ناوبری پنل."""
+    latest_order = Order.objects.order_by("-created_at").values_list("id", flat=True).first()
+    latest_deposit = (
+        WalletDeposit.objects.filter(status=WalletDeposit.STATUS_PENDING)
+        .order_by("-created_at")
+        .values_list("id", flat=True)
+        .first()
+    )
+    latest_withdraw = (
+        WalletWithdraw.objects.filter(status=WalletWithdraw.STATUS_PENDING)
+        .order_by("-created_at")
+        .values_list("id", flat=True)
+        .first()
+    )
+    # id ترکیبی عددی: حداکثر id واریز/برداشت در انتظار (برای مقایسه با localStorage)
+    d_id = int(latest_deposit or 0)
+    w_id = int(latest_withdraw or 0)
+    # برای اینکه واریز و برداشت با هم تداخل id نداشته باشند، از دو بازه استفاده می‌کنیم
+    latest_tx_id = max(d_id, w_id + 1_000_000_000 if w_id else 0)
+
+    pending_orders = Order.objects.filter(
+        status__in=[Order.STATUS_CONFIRMED, Order.STATUS_PENDING]
+    ).count()
+    pending_tx = (
+        WalletDeposit.objects.filter(status=WalletDeposit.STATUS_PENDING).count()
+        + WalletWithdraw.objects.filter(status=WalletWithdraw.STATUS_PENDING).count()
+    )
+
+    return JsonResponse({
+        "latest_order_id": int(latest_order or 0),
+        "latest_tx_id": int(latest_tx_id),
+        "pending_orders": pending_orders,
+        "pending_tx": pending_tx,
+    })
+
+
+@staff_member_required
 def staff_order_detail(request, tracking_code):
     order = _get_order(tracking_code)
     return render(request, "order/staff/order_detail.html", {"order": order, "status_logs": order.status_logs.all()})
@@ -387,7 +426,6 @@ def staff_withdraw_detail(request, ref_code):
 @staff_member_required
 @require_POST
 def staff_approve_withdraw(request, ref_code):
-    """ادمین انتقال را انجام داده — مبلغ قبلاً از کیف پول کم شده."""
     withdraw = get_object_or_404(WalletWithdraw, ref_code=ref_code)
     if withdraw.status != WalletWithdraw.STATUS_PENDING:
         messages.error(request, "فقط درخواست‌های در انتظار بررسی قابل تأیید هستند.")
@@ -411,7 +449,6 @@ def staff_approve_withdraw(request, ref_code):
 @staff_member_required
 @require_POST
 def staff_reject_withdraw(request, ref_code):
-    """رد برداشت — مبلغ رزرو‌شده به کیف پول برمی‌گردد."""
     withdraw = get_object_or_404(WalletWithdraw, ref_code=ref_code)
     if withdraw.status != WalletWithdraw.STATUS_PENDING:
         messages.error(request, "فقط درخواست‌های در انتظار بررسی قابل رد هستند.")
