@@ -1,8 +1,8 @@
-
 from django.db import models
 from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.core.validators import RegexValidator
 from django.contrib.auth.password_validation import validate_password
+
 
 class UserManager(BaseUserManager):
 
@@ -66,3 +66,29 @@ class User(AbstractUser):
     REQUIRED_FIELDS = []
 
     objects = UserManager()
+
+
+class Wallet(models.Model):
+    """کیف پول کاربر — فقط لایه دیتابیس؛ منطق شارژ/برداشت بعداً اضافه می‌شود."""
+
+    user = models.OneToOneField(
+        User,
+        on_delete=models.CASCADE,
+        related_name="wallet",
+        verbose_name="کاربر",
+    )
+    balance = models.DecimalField(
+        max_digits=14,
+        decimal_places=0,
+        default=0,
+        verbose_name="موجودی (ریال)",
+    )
+    updated_at = models.DateTimeField(auto_now=True, verbose_name="آخرین به‌روزرسانی")
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="تاریخ ایجاد")
+
+    class Meta:
+        verbose_name = "کیف پول"
+        verbose_name_plural = "کیف پول‌ها"
+
+    def __str__(self):
+        return f"کیف پول {self.user.mobile} — {self.balance:,} ریال"
