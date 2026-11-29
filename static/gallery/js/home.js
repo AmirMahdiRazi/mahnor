@@ -197,6 +197,15 @@
     });
   }
 
+  /* قیمت طلا فقط وقتی بلوک قیمت در صفحه باشد (صفحهٔ home) */
+  var hasPriceBlock =
+    document.getElementById("prices") ||
+    document.getElementById("price-updated") ||
+    document.querySelector("[data-price]");
+  if (!hasPriceBlock) {
+    return;
+  }
+
   var priceUrl = "/gold/prices/";
   var PRICE_ERROR = "سامانه قیمت طلا دچار مشکل شده است.";
   var PRODUCT_PRICE_UNKNOWN = "نامشخص";
