@@ -4,17 +4,8 @@ from django.shortcuts import redirect, render
 from .forms import MobileLoginForm, RegisterForm
 
 
-def _apply_session_expiry(request):
-    if request.POST.get("remember_me"):
-        request.session.set_expiry(60 * 60 * 24 * 30)
-    else:
-        request.session.set_expiry(0)
-
-
-def _login_user(request, user, *, handle_remember=False):
+def _login_user(request, user):
     login(request, user)
-    if handle_remember:
-        _apply_session_expiry(request)
 
 
 def login_view(request):
@@ -44,7 +35,7 @@ def account_view(request):
             mode = "login"
             form = MobileLoginForm(request=request, data=request.POST)
             if form.is_valid():
-                _login_user(request, form.user, handle_remember=True)
+                _login_user(request, form.user)
                 return redirect("home")
     else:
         if mode == "register":
