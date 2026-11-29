@@ -177,7 +177,16 @@ class DepositProofForm(forms.Form):
                 message="فرمت مجاز: jpg، png یا webp",
             )
         ],
-        error_messages={"required": "عکس رسید پرداخت را بارگذاری کنید."},
+        widget=forms.ClearableFileInput(
+            attrs={
+                "accept": "image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp",
+            }
+        ),
+        error_messages={
+            "required": "عکس رسید پرداخت را بارگذاری کنید.",
+            "invalid": "فایل تصویر معتبر نیست.",
+            "invalid_image": "فایل انتخاب‌شده یک تصویر معتبر نیست.",
+        },
     )
     user_note = forms.CharField(
         label="توضیحات (اختیاری)",
