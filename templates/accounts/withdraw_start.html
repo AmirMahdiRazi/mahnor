@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}برداشت از کیف پول | زرین گالری{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'order/order.css' %}">
+<link rel="stylesheet" href="{% static 'order/panel.css' %}">
+<link rel="stylesheet" href="{% static 'order/deposit.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="panel-page">
+  <div class="panel-layout">
+    <aside class="panel-side">
+      <div class="panel-avatar" aria-hidden="true">{{ user.first_name|default:user.mobile|slice:":1"|upper }}</div>
+      <p class="panel-name">{% if user.first_name or user.last_name %}{{ user.first_name }} {{ user.last_name }}{% else %}کاربر زرین گالری{% endif %}</p>
+      <p class="panel-mobile">{{ user.mobile }}</p>
+      <a class="panel-wallet-chip" href="{% url 'accounts:wallet' %}">
+        <span class="panel-wallet-chip-label">کیف پول</span>
+        <span class="panel-wallet-chip-value">{{ balance_display }} ریال</span>
+      </a>
+      <nav aria-label="پنل کاربر">
+        <a href="{% url 'order:order_list' %}">سفارش‌های من</a>
+        <a class="is-active" href="{% url 'accounts:wallet' %}">کیف پول</a>
+        <a href="{% url 'order:cart' %}">سبد خرید</a>
+        <a href="/">بازگشت به ویترین</a>
+      </nav>
+    </aside>
+
+    <div class="panel-main">
+      <h1>برداشت موجودی نقدی</h1>
+      <p class="panel-sub">فقط موجودی نقدی قابل برداشت است. طلا و سوت باید ابتدا به نقد تبدیل شوند (به‌زودی).</p>
+
+      <div class="deposit-box">
+        <p style="color: var(--sand); margin: 0 0 12px;">موجودی قابل برداشت: <strong style="color: var(--gold-2);">{{ balance_display }} ریال</strong></p>
+
+        <form method="post" class="deposit-form" novalidate id="withdraw-form">
+          {% csrf_token %}
+          {% if form.non_field_errors %}
+            <div class="deposit-alert" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>
+          {% endif %}
+
+          <div class="deposit-field">
+            <label for="id_card_number">{{ form.card_number.label }}</label>
+            {{ form.card_number }}
+            {% if form.card_number.errors %}<small class="deposit-error">{{ form.card_number.errors|striptags }}</small>
+            {% else %}<small class="deposit-hint">{{ form.card_number.help_text }}</small>{% endif %}
+          </div>
+
+          <div class="deposit-field">
+            <label for="id_amount">{{ form.amount.label }}</label>
+            {{ form.amount }}
+            {% if form.amount.errors %}<small class="deposit-error">{{ form.amount.errors|striptags }}</small>{% endif %}
+            <button type="button" class="btn-ghost" id="btn-all-balance" style="width:auto;margin-top:8px;min-height:36px;padding:0 14px;font-size:0.85rem;">کل دارایی نقدی</button>
+          </div>
+
+          <div class="deposit-field">
+            <label for="id_user_note">{{ form.user_note.label }}</label>
+            {{ form.user_note }}
+          </div>
+
+          <button type="submit" class="btn-gold deposit-submit" {% if balance_raw <= 0 %}disabled{% endif %}>ثبت درخواست برداشت</button>
+        </form>
+
+        <div class="deposit-steps" style="margin-top: 20px;">
+          <p style="color: var(--gold-2); font-weight: 600; margin: 0 0 8px;">قوانین برداشت (در حال تکمیل)</p>
+          <ol style="margin:0;padding-right:18px;color:var(--sand);line-height:1.7;font-size:0.9rem;">
+            <li>فقط موجودی <strong>نقدی</strong> قابل برداشت است.</li>
+            <li>نام صاحب کارت باید با نام صاحب حساب کاربری یکسان باشد. (جزئیات قوانین بعداً تکمیل می‌شود)</li>
+            <li>پس از ثبت درخواست، مبلغ از موجودی شما رزرو می‌شود تا ادمین بررسی کند.</li>
+            <li>ادمین مسئول انتقال به کارت اعلام‌شده است؛ در صورت رد، مبلغ به کیف پول برمی‌گردد.</li>
+            <li>طلای آب‌شده و سوت طلا پس از تبدیل به نقد قابل برداشت خواهند بود.</li>
+          </ol>
+        </div>
+      </div>
+
+      <p style="margin-top: 16px;">
+        <a href="{% url 'accounts:wallet' %}" class="btn-ghost" style="width:auto;display:inline-flex;padding:0 18px;">بازگشت به کیف پول</a>
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  var input = document.getElementById("id_amount");
+  var allBtn = document.getElementById("btn-all-balance");
+  var balance = {{ balance_raw }};
+  function format(val) {
+    var digits = String(val).replace(/[^\d]/g, "");
+    if (!digits) return "";
+    return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+  if (input) {
+    input.addEventListener("input", function () {
+      var pos = input.selectionStart;
+      var before = input.value.length;
+      input.value = format(input.value);
+      var after = input.value.length;
+      var newPos = pos + (after - before);
+      if (newPos < 0) newPos = 0;
+      input.setSelectionRange(newPos, newPos);
+    });
+  }
+  if (allBtn && input) {
+    allBtn.addEventListener("click", function () {
+      input.value = format(String(balance));
+      input.focus();
+    });
+  }
+})();
+</script>
+{% endblock %}

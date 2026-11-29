@@ -29,6 +29,23 @@ urlpatterns = [
         name="staff_reject_deposit",
     ),
 
+    path("staff/withdrawals/poll/", staff_views.staff_withdraw_poll, name="staff_withdraw_poll"),
+    path(
+        "staff/withdrawals/<str:ref_code>/",
+        staff_views.staff_withdraw_detail,
+        name="staff_withdraw_detail",
+    ),
+    path(
+        "staff/withdrawals/<str:ref_code>/approve/",
+        staff_views.staff_approve_withdraw,
+        name="staff_approve_withdraw",
+    ),
+    path(
+        "staff/withdrawals/<str:ref_code>/reject/",
+        staff_views.staff_reject_withdraw,
+        name="staff_reject_withdraw",
+    ),
+
     path("staff/", staff_views.staff_order_list, name="staff_order_list"),
     path("staff/poll/", staff_views.staff_order_poll, name="staff_order_poll"),
     path("staff/<str:tracking_code>/", staff_views.staff_order_detail, name="staff_order_detail"),

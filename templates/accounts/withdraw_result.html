@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}نتیجه برداشت {{ withdraw.ref_code }} | زرین گالری{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'order/order.css' %}">
+<link rel="stylesheet" href="{% static 'order/panel.css' %}">
+<link rel="stylesheet" href="{% static 'order/deposit.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="panel-page">
+  <div class="panel-layout">
+    <aside class="panel-side">
+      <div class="panel-avatar" aria-hidden="true">{{ user.first_name|default:user.mobile|slice:":1"|upper }}</div>
+      <p class="panel-name">{% if user.first_name or user.last_name %}{{ user.first_name }} {{ user.last_name }}{% else %}کاربر زرین گالری{% endif %}</p>
+      <p class="panel-mobile">{{ user.mobile }}</p>
+      <a class="panel-wallet-chip" href="{% url 'accounts:wallet' %}">
+        <span class="panel-wallet-chip-label">کیف پول</span>
+        <span class="panel-wallet-chip-value">{{ balance_display }} ریال</span>
+      </a>
+      <nav aria-label="پنل کاربر">
+        <a href="{% url 'order:order_list' %}">سفارش‌های من</a>
+        <a class="is-active" href="{% url 'accounts:wallet' %}">کیف پول</a>
+        <a href="{% url 'order:cart' %}">سبد خرید</a>
+        <a href="/">بازگشت به ویترین</a>
+      </nav>
+    </aside>
+
+    <div class="panel-main">
+      <h1>نتیجه درخواست برداشت</h1>
+      <p class="panel-sub">کد پیگیری {{ withdraw.ref_code }}</p>
+
+      <div class="deposit-pay-card">
+        <p class="deposit-pay-label">وضعیت</p>
+        <p class="panel-pill {% if withdraw.status == 'approved' %}is-done{% elif withdraw.status == 'rejected' %}is-cancel{% else %}is-pending{% endif %}" style="display:inline-block;">
+          {{ withdraw.get_status_display }}
+        </p>
+
+        <p class="deposit-pay-label" style="margin-top: 16px;">مبلغ</p>
+        <p class="deposit-pay-amount">{{ amount_display }} <span>ریال</span></p>
+
+        <p class="deposit-pay-label" style="margin-top: 12px;">کارت مقصد</p>
+        <p style="color: var(--cream); margin: 0; direction: ltr; text-align: right;">{{ withdraw.card_number }}</p>
+
+        {% if created_display %}
+        <p class="deposit-pay-label" style="margin-top: 12px;">زمان ثبت</p>
+        <p style="color: var(--cream); margin: 0;">{{ created_display }}</p>
+        {% endif %}
+
+        {% if reviewed_display and reviewed_display != '—' %}
+        <p class="deposit-pay-label" style="margin-top: 12px;">زمان بررسی</p>
+        <p style="color: var(--cream); margin: 0;">{{ reviewed_display }}</p>
+        {% endif %}
+
+        {% if admin_note %}
+        <div style="margin-top: 18px; padding: 14px; border-radius: 12px; border: 1px solid var(--line); background: rgba(0,0,0,0.25);">
+          <p class="deposit-pay-label" style="margin: 0 0 6px;">پیام ادمین</p>
+          <p style="color: var(--cream); margin: 0; white-space: pre-wrap; line-height: 1.6;">{{ admin_note }}</p>
+        </div>
+        {% elif withdraw.status == 'pending' %}
+        <p style="color: var(--sand); margin-top: 16px;">درخواست ثبت شد. پس از انتقال توسط ادمین، وضعیت به‌روز می‌شود.</p>
+        {% elif withdraw.status == 'approved' %}
+        <p style="color: var(--sand); margin-top: 16px;">برداشت تأیید و به کارت شما منتقل شده است.</p>
+        {% elif withdraw.status == 'rejected' %}
+        <p style="color: var(--sand); margin-top: 16px;">درخواست رد شد و مبلغ به موجودی نقدی شما برگشت.</p>
+        {% endif %}
+      </div>
+
+      <p style="margin-top: 20px;">
+        <a href="{% url 'accounts:wallet' %}" class="btn-gold" style="width:auto;display:inline-flex;padding:0 24px;color:#2a1c0a !important;">بازگشت به کیف پول</a>
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}

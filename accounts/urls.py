@@ -15,4 +15,10 @@ urlpatterns = [
         views.deposit_detail,
         name="deposit_detail",
     ),
+    path("wallet/withdraw/", views.withdraw_start, name="withdraw_start"),
+    path(
+        "wallet/withdraw/<str:ref_code>/",
+        views.withdraw_detail,
+        name="withdraw_detail",
+    ),
 ]
