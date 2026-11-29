@@ -1,12 +1,11 @@
-from datetime import date
-
 from django import forms
 from django.contrib.auth.forms import UserCreationForm, UserChangeForm
 from django.contrib.auth import authenticate
 from django.core.validators import FileExtensionValidator
 
-from .jalali import current_jalali_date_time, jalali_to_gregorian, parse_jalali_date_time
+from .jalali import current_jalali_date_time, gregorian_to_jalali, parse_jalali_date_time
 from .models import User
+from django.utils import timezone
 
 
 class CustomUserCreationForm(UserCreationForm):
@@ -23,8 +22,17 @@ class CustomUserChangeForm(UserChangeForm):
         fields = "__all__"
 
 
+_DIGIT_MAP = str.maketrans(
+    "۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩",
+    "01234567890123456789",
+)
+
+
+def normalize_digits(value: str) -> str:
+    return (value or "").translate(_DIGIT_MAP)
+
+
 def validate_iranian_national_id(raw: str) -> str:
-    """اعتبارسنجی کد ملی ۱۰ رقمی ایران."""
     digits = "".join(ch for ch in normalize_digits(raw or "") if ch.isdigit())
     if len(digits) != 10:
         raise forms.ValidationError("کد ملی باید ۱۰ رقم باشد.")
@@ -37,29 +45,23 @@ def validate_iranian_national_id(raw: str) -> str:
     return digits
 
 
-def parse_jalali_date_only(date_str: str) -> date:
-    date_str = normalize_digits((date_str or "").strip()).replace("-", "/").replace(".", "/")
-    parts = [p for p in date_str.split("/") if p]
-    if len(parts) != 3:
-        raise forms.ValidationError("فرمت تاریخ تولد: سال/ماه/روز شمسی، مثلاً 1370/05/15")
-    try:
-        jy, jm, jd = int(parts[0]), int(parts[1]), int(parts[2])
-    except ValueError as exc:
-        raise forms.ValidationError("تاریخ تولد باید عددی باشد.") from exc
-    if not (1300 <= jy <= 1450 and 1 <= jm <= 12 and 1 <= jd <= 31):
-        raise forms.ValidationError("تاریخ تولد شمسی معتبر نیست.")
-    try:
-        g = jalali_to_gregorian(jy, jm, jd)
-    except Exception as exc:
-        raise forms.ValidationError("تاریخ تولد قابل تبدیل نیست.") from exc
-    # حداقل سن تقریبی ۱۸ سال
-    today = date.today()
-    age = today.year - g.year - ((today.month, today.day) < (g.month, g.day))
-    if age < 18:
-        raise forms.ValidationError("حداقل سن ثبت‌نام ۱۸ سال است.")
-    if g > today:
-        raise forms.ValidationError("تاریخ تولد نمی‌تواند در آینده باشد.")
-    return g
+def _is_jalali_leap(jy: int) -> bool:
+    return (jy % 33) in (1, 5, 9, 13, 17, 22, 26, 30)
+
+
+def _max_day_jalali(jy: int, jm: int) -> int:
+    if 1 <= jm <= 6:
+        return 31
+    if 7 <= jm <= 11:
+        return 30
+    if jm == 12:
+        return 30 if _is_jalali_leap(jy) else 29
+    return 0
+
+
+def _current_jalali_ymd() -> tuple[int, int, int]:
+    now = timezone.localtime(timezone.now()).date()
+    return gregorian_to_jalali(now)
 
 
 class RegisterForm(UserCreationForm):
@@ -71,33 +73,62 @@ class RegisterForm(UserCreationForm):
         max_length=10,
         widget=forms.TextInput(
             attrs={
-                "placeholder": "۰۰۱۲۳۴۵۶۷۸",
+                "placeholder": "0012345678",
                 "inputmode": "numeric",
                 "autocomplete": "off",
                 "dir": "ltr",
                 "maxlength": "10",
+                "id": "id_national_id",
             }
         ),
         error_messages={"required": "کد ملی را وارد کنید."},
     )
-    birth_date = forms.CharField(
-        label="تاریخ تولد (شمسی)",
-        max_length=12,
+    birth_year = forms.CharField(
+        label="سال",
+        max_length=4,
         widget=forms.TextInput(
             attrs={
-                "placeholder": "1370/05/15",
+                "placeholder": "1370",
                 "inputmode": "numeric",
-                "autocomplete": "bday",
                 "dir": "ltr",
+                "maxlength": "4",
+                "id": "id_birth_year",
             }
         ),
-        error_messages={"required": "تاریخ تولد را وارد کنید."},
-        help_text="مثال: 1370/05/15",
+        error_messages={"required": "سال تولد را وارد کنید."},
+    )
+    birth_month = forms.CharField(
+        label="ماه",
+        max_length=2,
+        widget=forms.TextInput(
+            attrs={
+                "placeholder": "05",
+                "inputmode": "numeric",
+                "dir": "ltr",
+                "maxlength": "2",
+                "id": "id_birth_month",
+            }
+        ),
+        error_messages={"required": "ماه تولد را وارد کنید."},
+    )
+    birth_day = forms.CharField(
+        label="روز",
+        max_length=2,
+        widget=forms.TextInput(
+            attrs={
+                "placeholder": "15",
+                "inputmode": "numeric",
+                "dir": "ltr",
+                "maxlength": "2",
+                "id": "id_birth_day",
+            }
+        ),
+        error_messages={"required": "روز تولد را وارد کنید."},
     )
 
     class Meta:
         model = User
-        fields = ("mobile", "first_name", "last_name", "national_id", "birth_date")
+        fields = ("mobile", "first_name", "last_name", "national_id")
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
@@ -107,17 +138,65 @@ class RegisterForm(UserCreationForm):
 
     def clean_national_id(self):
         nid = validate_iranian_national_id(self.cleaned_data.get("national_id") or "")
-        if User.objects.filter(national_id=nid).exists():
+        qs = User.objects.filter(national_id=nid)
+        if self.instance and self.instance.pk:
+            qs = qs.exclude(pk=self.instance.pk)
+        if qs.exists():
             raise forms.ValidationError("این کد ملی قبلاً ثبت شده است.")
         return nid
 
-    def clean_birth_date(self):
-        return parse_jalali_date_only(self.cleaned_data.get("birth_date") or "")
+    def clean(self):
+        cleaned = super().clean()
+        y_raw = normalize_digits(str(cleaned.get("birth_year") or "")).strip()
+        m_raw = normalize_digits(str(cleaned.get("birth_month") or "")).strip()
+        d_raw = normalize_digits(str(cleaned.get("birth_day") or "")).strip()
+
+        if not (y_raw and m_raw and d_raw):
+            # فیلدهای required جداگانه خطا می‌دهند
+            return cleaned
+
+        if not (y_raw.isdigit() and m_raw.isdigit() and d_raw.isdigit()):
+            raise forms.ValidationError("سال، ماه و روز باید عددی باشند.")
+
+        jy, jm, jd = int(y_raw), int(m_raw), int(d_raw)
+        cy, cm, cd = _current_jalali_ymd()
+
+        if jy < 1300:
+            self.add_error("birth_year", "سال تولد خیلی قدیمی است.")
+        if jy > cy:
+            self.add_error("birth_year", f"سال تولد نمی‌تواند بعد از {cy} باشد.")
+
+        if not (1 <= jm <= 12):
+            self.add_error("birth_month", "ماه باید بین ۱ تا ۱۲ باشد.")
+
+        max_d = _max_day_jalali(jy, jm) if 1 <= jm <= 12 else 31
+        if not (1 <= jd <= max_d):
+            self.add_error(
+                "birth_day",
+                f"روز این ماه باید بین ۱ تا {max_d} باشد." if max_d else "روز معتبر نیست.",
+            )
+
+        # تاریخ در آینده (همان سال جاری)
+        if not self.errors and (jy, jm, jd) > (cy, cm, cd):
+            raise forms.ValidationError("تاریخ تولد نمی‌تواند در آینده باشد.")
+
+        # حداقل سن ۱۸ سال شمسی تقریبی
+        if not self.errors:
+            age = cy - jy
+            if (cm, cd) < (jm, jd):
+                age -= 1
+            if age < 18:
+                raise forms.ValidationError("حداقل سن ثبت‌نام ۱۸ سال است.")
+
+        if not self.errors:
+            cleaned["birth_date"] = f"{jy:04d}/{jm:02d}/{jd:02d}"
+
+        return cleaned
 
     def save(self, commit=True):
         user = super().save(commit=False)
         user.national_id = self.cleaned_data["national_id"]
-        user.birth_date = self.cleaned_data["birth_date"]
+        user.birth_date = self.cleaned_data["birth_date"]  # شمسی YYYY/MM/DD
         if commit:
             user.save()
         return user
@@ -148,11 +227,6 @@ class MobileLoginForm(forms.Form):
 MIN_DEPOSIT_RIAL = 5_000_000
 MIN_WITHDRAW_RIAL = 1
 
-_DIGIT_MAP = str.maketrans(
-    "۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩",
-    "01234567890123456789",
-)
-
 IRAN_CARD_BIN_PREFIXES = (
     "603799", "589210", "627648", "627961", "603770", "628023", "627760",
     "502908", "627353", "585983", "502229", "639347", "627884", "622106",
@@ -160,10 +234,6 @@ IRAN_CARD_BIN_PREFIXES = (
     "603769", "610433", "991975", "627412", "606256", "505785", "636214",
     "627488", "589463", "628157", "505416", "636949", "627381", "505801",
 )
-
-
-def normalize_digits(value: str) -> str:
-    return (value or "").translate(_DIGIT_MAP)
 
 
 def luhn_checksum_valid(number: str) -> bool:
@@ -240,7 +310,6 @@ class DepositProofForm(forms.Form):
             attrs={"placeholder": "1403/09/08", "dir": "ltr", "autocomplete": "off", "inputmode": "numeric"}
         ),
         error_messages={"required": "تاریخ واریز را وارد کنید."},
-        help_text="به‌صورت پیش‌فرض زمان حال — در صورت نیاز تغییر دهید",
     )
     paid_time = forms.CharField(
         label="ساعت واریز",
@@ -249,7 +318,6 @@ class DepositProofForm(forms.Form):
             attrs={"placeholder": "14:30", "dir": "ltr", "autocomplete": "off", "inputmode": "numeric"}
         ),
         error_messages={"required": "ساعت واریز را وارد کنید."},
-        help_text="به‌صورت پیش‌فرض زمان حال — در صورت نیاز تغییر دهید",
     )
     bank_tracking = forms.CharField(
         label="شماره پیگیری بانکی",
@@ -328,7 +396,7 @@ class WithdrawRequestForm(forms.Form):
             }
         ),
         error_messages={"required": "شماره کارت را وارد کنید."},
-        help_text="۱۶ رقم کارت بانکی ایرانی (با یا بدون خط تیره)",
+        help_text="۱۶ رقم کارت بانکی ایرانی",
     )
     amount = forms.CharField(
         label="مبلغ برداشت (ریال)",
