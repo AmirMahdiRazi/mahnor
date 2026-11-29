@@ -200,3 +200,20 @@
   align-items: center;
   justify-content: center;
 }
+
+.deposit-field-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+@media (max-width: 560px) {
+  .deposit-field-row {
+    grid-template-columns: 1fr;
+  }
+}
+
+.amount-input {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
