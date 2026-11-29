@@ -8,7 +8,7 @@ from django.utils import timezone
 from django.views.decorators.http import require_GET, require_POST
 
 from accounts.jalali import format_jalali_datetime, format_number, format_rial
-from accounts.models import Wallet, WalletDeposit, WalletWithdraw
+from accounts.models import User, Wallet, WalletDeposit, WalletWithdraw
 
 from .models import Order, OrderStatusLog
 from .services import (
@@ -117,7 +117,7 @@ def staff_order_poll(request):
 @staff_member_required
 @require_GET
 def staff_alerts_poll(request):
-    """آخرین سفارش و تراکنش برای نشانگر * در ناوبری پنل."""
+    """آخرین سفارش / واریز / برداشت برای نشانگر * ."""
     latest_order = Order.objects.order_by("-created_at").values_list("id", flat=True).first()
     latest_deposit = (
         WalletDeposit.objects.filter(status=WalletDeposit.STATUS_PENDING)
@@ -131,25 +131,21 @@ def staff_alerts_poll(request):
         .values_list("id", flat=True)
         .first()
     )
-    # id ترکیبی عددی: حداکثر id واریز/برداشت در انتظار (برای مقایسه با localStorage)
-    d_id = int(latest_deposit or 0)
-    w_id = int(latest_withdraw or 0)
-    # برای اینکه واریز و برداشت با هم تداخل id نداشته باشند، از دو بازه استفاده می‌کنیم
-    latest_tx_id = max(d_id, w_id + 1_000_000_000 if w_id else 0)
 
     pending_orders = Order.objects.filter(
         status__in=[Order.STATUS_CONFIRMED, Order.STATUS_PENDING]
     ).count()
-    pending_tx = (
-        WalletDeposit.objects.filter(status=WalletDeposit.STATUS_PENDING).count()
-        + WalletWithdraw.objects.filter(status=WalletWithdraw.STATUS_PENDING).count()
-    )
+    pending_deposit = WalletDeposit.objects.filter(status=WalletDeposit.STATUS_PENDING).count()
+    pending_withdraw = WalletWithdraw.objects.filter(status=WalletWithdraw.STATUS_PENDING).count()
 
     return JsonResponse({
         "latest_order_id": int(latest_order or 0),
-        "latest_tx_id": int(latest_tx_id),
+        "latest_deposit_id": int(latest_deposit or 0),
+        "latest_withdraw_id": int(latest_withdraw or 0),
         "pending_orders": pending_orders,
-        "pending_tx": pending_tx,
+        "pending_deposit": pending_deposit,
+        "pending_withdraw": pending_withdraw,
+        "pending_tx": pending_deposit + pending_withdraw,
     })
 
 
@@ -482,3 +478,34 @@ def staff_reject_withdraw(request, ref_code):
         f"برداشت {withdraw.ref_code} رد شد و مبلغ به کیف پول کاربر برگشت.",
     )
     return redirect("order:staff_deposit_list")
+
+
+@staff_member_required
+def staff_user_list(request):
+    """لیست کاربران با جستجو (موبایل، نام، کد ملی)."""
+    q = (request.GET.get("q") or "").strip()
+    qs = User.objects.order_by("-date_joined").select_related("wallet")
+    if q:
+        qs = qs.filter(
+            Q(mobile__icontains=q)
+            | Q(first_name__icontains=q)
+            | Q(last_name__icontains=q)
+            | Q(national_id__icontains=q)
+        )
+    total_count = User.objects.count()
+    users = []
+    for u in qs[:200]:
+        bal = 0
+        try:
+            bal = int(u.wallet.balance)
+        except Exception:
+            bal = 0
+        users.append({
+            "user": u,
+            "balance_display": format_number(bal),
+            "joined_display": format_jalali_datetime(u.date_joined),
+        })
+    ctx = {"users": users, "q": q, "total_count": total_count}
+    if request.headers.get("X-Requested-With") == "XMLHttpRequest":
+        return render(request, "order/staff/partials/user_results.html", ctx)
+    return render(request, "order/staff/user_list.html", ctx)
