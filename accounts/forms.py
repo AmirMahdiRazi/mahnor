@@ -60,11 +60,10 @@ class MobileLoginForm(forms.Form):
 
 
 MIN_DEPOSIT_RIAL = 5_000_000
+MIN_WITHDRAW_RIAL = 1
 
 
 class DepositAmountForm(forms.Form):
-    """مرحله ۱: مبلغ واریز به ریال."""
-
     amount = forms.CharField(
         label="مبلغ واریز (ریال)",
         max_length=20,
@@ -84,12 +83,7 @@ class DepositAmountForm(forms.Form):
     def clean_amount(self):
         raw = self.cleaned_data["amount"]
         digits = (
-            str(raw)
-            .replace(",", "")
-            .replace("٬", "")
-            .replace("،", "")
-            .replace(" ", "")
-            .strip()
+            str(raw).replace(",", "").replace("٬", "").replace("،", "").replace(" ", "").strip()
         )
         if not digits.isdigit():
             raise forms.ValidationError("مبلغ معتبر وارد کنید.")
@@ -104,12 +98,7 @@ class DepositProofForm(forms.Form):
         label="تاریخ واریز (شمسی)",
         max_length=12,
         widget=forms.TextInput(
-            attrs={
-                "placeholder": "1403/09/08",
-                "dir": "ltr",
-                "autocomplete": "off",
-                "inputmode": "numeric",
-            }
+            attrs={"placeholder": "1403/09/08", "dir": "ltr", "autocomplete": "off", "inputmode": "numeric"}
         ),
         error_messages={"required": "تاریخ واریز را وارد کنید."},
         help_text="به‌صورت پیش‌فرض زمان حال — در صورت نیاز تغییر دهید",
@@ -118,12 +107,7 @@ class DepositProofForm(forms.Form):
         label="ساعت واریز",
         max_length=8,
         widget=forms.TextInput(
-            attrs={
-                "placeholder": "14:30",
-                "dir": "ltr",
-                "autocomplete": "off",
-                "inputmode": "numeric",
-            }
+            attrs={"placeholder": "14:30", "dir": "ltr", "autocomplete": "off", "inputmode": "numeric"}
         ),
         error_messages={"required": "ساعت واریز را وارد کنید."},
         help_text="به‌صورت پیش‌فرض زمان حال — در صورت نیاز تغییر دهید",
@@ -131,9 +115,7 @@ class DepositProofForm(forms.Form):
     bank_tracking = forms.CharField(
         label="شماره پیگیری بانکی",
         max_length=64,
-        widget=forms.TextInput(
-            attrs={"placeholder": "شماره پیگیری رسید بانکی", "autocomplete": "off"}
-        ),
+        widget=forms.TextInput(attrs={"placeholder": "شماره پیگیری رسید بانکی", "autocomplete": "off"}),
         error_messages={"required": "شماره پیگیری بانکی را وارد کنید."},
     )
     receipt_image = forms.ImageField(
@@ -145,9 +127,7 @@ class DepositProofForm(forms.Form):
             )
         ],
         widget=forms.ClearableFileInput(
-            attrs={
-                "accept": "image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp",
-            }
+            attrs={"accept": "image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"}
         ),
         error_messages={
             "required": "عکس رسید پرداخت را بارگذاری کنید.",
@@ -159,9 +139,7 @@ class DepositProofForm(forms.Form):
         label="توضیحات (اختیاری)",
         required=False,
         max_length=500,
-        widget=forms.Textarea(
-            attrs={"rows": 2, "placeholder": "در صورت نیاز توضیح بنویسید (اختیاری)"}
-        ),
+        widget=forms.Textarea(attrs={"rows": 2, "placeholder": "در صورت نیاز توضیح بنویسید (اختیاری)"}),
     )
 
     def __init__(self, *args, **kwargs):
@@ -187,11 +165,86 @@ class DepositProofForm(forms.Form):
         return cleaned
 
     def clean_user_note(self):
-        note = self.cleaned_data.get("user_note") or ""
-        return note.strip()
+        return (self.cleaned_data.get("user_note") or "").strip()
 
     def clean_receipt_image(self):
         image = self.cleaned_data.get("receipt_image")
         if image and image.size > 5 * 1024 * 1024:
             raise forms.ValidationError("حجم عکس نباید بیشتر از ۵ مگابایت باشد.")
         return image
+
+
+class WithdrawRequestForm(forms.Form):
+    """درخواست برداشت از موجودی نقدی."""
+
+    card_number = forms.CharField(
+        label="شماره کارت مقصد",
+        max_length=19,
+        widget=forms.TextInput(
+            attrs={
+                "placeholder": "6037-9975-1234-5678",
+                "inputmode": "numeric",
+                "autocomplete": "off",
+                "dir": "ltr",
+                "id": "id_card_number",
+            }
+        ),
+        error_messages={"required": "شماره کارت را وارد کنید."},
+        help_text="کارتی که می‌خواهید مبلغ به آن واریز شود",
+    )
+    amount = forms.CharField(
+        label="مبلغ برداشت (ریال)",
+        max_length=20,
+        widget=forms.TextInput(
+            attrs={
+                "placeholder": "مثلاً 1,000,000",
+                "inputmode": "numeric",
+                "autocomplete": "off",
+                "dir": "ltr",
+                "class": "amount-input",
+                "id": "id_amount",
+            }
+        ),
+        error_messages={"required": "مبلغ را وارد کنید."},
+    )
+    user_note = forms.CharField(
+        label="پیام (اختیاری)",
+        required=False,
+        max_length=500,
+        widget=forms.Textarea(
+            attrs={"rows": 2, "placeholder": "در صورت نیاز توضیح بنویسید (اختیاری)"}
+        ),
+    )
+
+    def __init__(self, *args, available_balance=0, **kwargs):
+        self.available_balance = int(available_balance or 0)
+        super().__init__(*args, **kwargs)
+
+    def clean_card_number(self):
+        raw = (self.cleaned_data.get("card_number") or "").strip()
+        digits = "".join(ch for ch in raw if ch.isdigit())
+        if len(digits) < 16 or len(digits) > 16:
+            # Iranian cards are 16 digits; allow spaces/dashes in input
+            if len(digits) != 16:
+                raise forms.ValidationError("شماره کارت باید ۱۶ رقم باشد.")
+        # format as XXXX-XXXX-XXXX-XXXX
+        return f"{digits[0:4]}-{digits[4:8]}-{digits[8:12]}-{digits[12:16]}"
+
+    def clean_amount(self):
+        raw = self.cleaned_data["amount"]
+        digits = (
+            str(raw).replace(",", "").replace("٬", "").replace("،", "").replace(" ", "").strip()
+        )
+        if not digits.isdigit():
+            raise forms.ValidationError("مبلغ معتبر وارد کنید.")
+        amount = int(digits)
+        if amount < MIN_WITHDRAW_RIAL:
+            raise forms.ValidationError("مبلغ برداشت باید بیشتر از صفر باشد.")
+        if amount > self.available_balance:
+            raise forms.ValidationError(
+                f"مبلغ بیشتر از موجودی نقدی شماست (موجودی: {self.available_balance:,} ریال)."
+            )
+        return amount
+
+    def clean_user_note(self):
+        return (self.cleaned_data.get("user_note") or "").strip()
