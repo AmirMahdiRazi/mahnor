@@ -11,6 +11,8 @@ urlpatterns = [
     path("cart/clear/", views.clear_cart, name="clear_cart"),
     path("cart/checkout/", views.create_order, name="create_order"),
 
+    path("staff/alerts/", staff_views.staff_alerts_poll, name="staff_alerts_poll"),
+
     path("staff/deposits/", staff_views.staff_deposit_list, name="staff_deposit_list"),
     path("staff/deposits/poll/", staff_views.staff_deposit_poll, name="staff_deposit_poll"),
     path(
