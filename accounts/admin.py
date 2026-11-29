@@ -1,7 +1,7 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 
-from .models import User, Wallet
+from .models import User, Wallet, WalletDeposit
 from .forms import CustomUserCreationForm, CustomUserChangeForm
 
 
@@ -85,3 +85,34 @@ class WalletAdmin(admin.ModelAdmin):
             "fields": ("created_at", "updated_at"),
         }),
     )
+
+
+@admin.register(WalletDeposit)
+class WalletDepositAdmin(admin.ModelAdmin):
+    """فقط مشاهده برای الان — تأیید ادمین بعداً اضافه می‌شود."""
+
+    list_display = (
+        "ref_code",
+        "user",
+        "amount",
+        "status",
+        "created_at",
+        "submitted_at",
+    )
+    list_filter = ("status",)
+    search_fields = ("ref_code", "user__mobile", "bank_tracking")
+    readonly_fields = (
+        "ref_code",
+        "user",
+        "amount",
+        "card_number",
+        "expires_at",
+        "paid_at",
+        "bank_tracking",
+        "receipt_image",
+        "user_note",
+        "created_at",
+        "submitted_at",
+        "status",
+    )
+    ordering = ("-created_at",)
