@@ -196,9 +196,10 @@
 
 .deposit-ref-code {
   margin: 0 0 8px;
-  font-family: var(--latin);
-  font-size: 2rem;
-  letter-spacing: 0.2em;
+  font-family: var(--display);
+  font-size: 1.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
   color: var(--gold-2);
 }
 
