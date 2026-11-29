@@ -1,0 +1,202 @@
+/* —— واریز کیف پول —— */
+.deposit-box {
+  border: 1px solid rgba(212, 179, 106, 0.4);
+  border-radius: 18px;
+  padding: 22px 20px;
+  background: linear-gradient(160deg, rgba(36, 28, 18, 0.95), rgba(16, 11, 8, 0.98));
+}
+
+.deposit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.deposit-form-title {
+  font-family: var(--display);
+  font-size: 1.15rem;
+  margin: 0 0 14px;
+  color: var(--cream);
+}
+
+.deposit-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.deposit-field label {
+  color: var(--cream);
+  font-size: 0.9rem;
+}
+
+.deposit-field input[type="number"],
+.deposit-field input[type="text"],
+.deposit-field input[type="datetime-local"],
+.deposit-field input[type="file"],
+.deposit-field textarea {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.35);
+  color: var(--cream);
+  font-family: inherit;
+  font-size: 0.95rem;
+}
+
+.deposit-field textarea {
+  min-height: 72px;
+  resize: vertical;
+}
+
+.deposit-field input[type="file"] {
+  padding: 10px 12px;
+  font-size: 0.85rem;
+}
+
+.deposit-hint {
+  color: rgba(203, 185, 154, 0.7);
+  font-size: 0.78rem;
+}
+
+.deposit-error {
+  color: var(--gold-2);
+  font-size: 0.82rem;
+}
+
+.deposit-alert {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: rgba(160, 80, 80, 0.2);
+  color: #e0a0a0;
+  font-size: 0.9rem;
+}
+
+.deposit-alert p {
+  margin: 0;
+}
+
+.deposit-submit {
+  width: 100% !important;
+  max-width: 100%;
+  margin-top: 6px;
+  color: #2a1c0a !important;
+}
+
+.deposit-steps {
+  margin: 22px 0 0;
+  padding: 0 0 0 1.2em;
+  color: var(--sand);
+  font-size: 0.88rem;
+  line-height: 1.9;
+}
+
+.deposit-steps li {
+  margin-bottom: 4px;
+}
+
+.deposit-timer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+  padding: 14px 18px;
+  border-radius: 14px;
+  border: 1px solid rgba(212, 179, 106, 0.45);
+  background: rgba(40, 30, 18, 0.9);
+}
+
+.deposit-timer-label {
+  color: var(--sand);
+  font-size: 0.9rem;
+}
+
+.deposit-timer-value {
+  font-family: var(--latin);
+  font-size: 1.6rem;
+  letter-spacing: 0.08em;
+  color: var(--gold-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.deposit-timer.is-urgent .deposit-timer-value {
+  color: #e8a060;
+}
+
+.deposit-timer.is-expired .deposit-timer-value {
+  color: #e0a0a0;
+}
+
+.deposit-pay-card {
+  border: 1px solid rgba(212, 179, 106, 0.5);
+  border-radius: 18px;
+  padding: 22px 20px;
+  background: linear-gradient(145deg, rgba(40, 30, 18, 0.95), rgba(16, 11, 8, 0.98));
+  text-align: center;
+}
+
+.deposit-pay-label {
+  margin: 0 0 6px;
+  color: var(--sand);
+  font-size: 0.82rem;
+}
+
+.deposit-pay-amount {
+  margin: 0 0 18px;
+  color: var(--gold-2);
+  font-family: var(--display);
+  font-size: 1.8rem;
+  font-weight: 700;
+}
+
+.deposit-pay-amount span {
+  font-size: 0.95rem;
+  color: var(--sand);
+  font-weight: 500;
+}
+
+.deposit-pay-cardno {
+  margin: 0 0 12px;
+  font-family: var(--latin);
+  font-size: 1.35rem;
+  letter-spacing: 0.12em;
+  color: var(--cream);
+  direction: ltr;
+  unicode-bidi: isolate;
+}
+
+.deposit-copy-btn {
+  width: auto !important;
+  min-height: 40px;
+  padding: 0 18px;
+  display: inline-flex;
+  margin: 0 auto;
+}
+
+.deposit-ref-code {
+  margin: 0 0 8px;
+  font-family: var(--latin);
+  font-size: 2rem;
+  letter-spacing: 0.2em;
+  color: var(--gold-2);
+}
+
+.deposit-ref-hint {
+  margin: 0;
+  color: rgba(203, 185, 154, 0.75);
+  font-size: 0.82rem;
+  line-height: 1.7;
+  max-width: 36em;
+  margin-inline: auto;
+}
+
+.wallet-action-btn.btn-gold {
+  color: #2a1c0a !important;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
