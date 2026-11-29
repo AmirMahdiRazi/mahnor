@@ -1,5 +1,43 @@
 {% if kind == 'withdraw' %}
-  <div class="staff-empty">بخش برداشت به‌زودی فعال می‌شود.</div>
+  {% if withdrawals %}
+  <div class="staff-table-wrap">
+    <table class="staff-table">
+      <thead>
+        <tr>
+          <th>کد</th>
+          <th>مشتری</th>
+          <th>مبلغ (ریال)</th>
+          <th>کارت مقصد</th>
+          <th>زمان</th>
+          <th>وضعیت</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for w in withdrawals %}
+          <tr>
+            <td><strong style="letter-spacing: 0.12em; color: var(--gold-2);">{{ w.obj.ref_code }}</strong></td>
+            <td>
+              {{ w.obj.user.first_name }} {{ w.obj.user.last_name }}<br>
+              <span style="color: var(--sand); font-size: 0.82rem;">{{ w.obj.user.mobile }}</span>
+            </td>
+            <td>{{ w.amount_display }}</td>
+            <td style="direction:ltr;text-align:right;">{{ w.obj.card_number }}</td>
+            <td>{{ w.submitted_display }}</td>
+            <td>
+              <span class="staff-badge {% if w.obj.status == 'pending' %}is-pending{% elif w.obj.status == 'approved' %}is-delivered{% else %}is-cancelled{% endif %}">
+                {{ w.obj.get_status_display }}
+              </span>
+            </td>
+            <td><a href="{% url 'order:staff_withdraw_detail' w.obj.ref_code %}">بررسی</a></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="staff-empty">{% if tab == 'pending' %}درخواست برداشت در انتظار نیست.{% else %}برداشت بررسی‌شده‌ای پیدا نشد.{% endif %}</div>
+  {% endif %}
 {% elif deposits %}
   <div class="staff-table-wrap">
     <table class="staff-table">

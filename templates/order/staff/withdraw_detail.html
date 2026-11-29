@@ -1,0 +1,104 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}برداشت {{ withdraw.ref_code }} | پنل گالری{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'order/order.css' %}">
+<link rel="stylesheet" href="{% static 'order/staff.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="staff-page">
+  <a class="staff-back" href="{% url 'order:staff_deposit_list' %}?kind=withdraw">← بازگشت به برداشت‌ها</a>
+
+  <h1>برداشت {{ withdraw.ref_code }}</h1>
+  <p class="staff-sub">
+    <span class="staff-badge {% if withdraw.status == 'pending' %}is-pending{% elif withdraw.status == 'approved' %}is-delivered{% else %}is-cancelled{% endif %}">
+      {{ withdraw.get_status_display }}
+    </span>
+    · ثبت: {{ created_display }}
+  </p>
+
+  <div class="staff-detail-grid">
+    <div class="staff-card">
+      <h2>مشتری</h2>
+      <dl>
+        <dt>نام</dt>
+        <dd>{{ withdraw.user.first_name|default:"—" }} {{ withdraw.user.last_name|default:"" }}</dd>
+        <dt>موبایل</dt>
+        <dd>{{ withdraw.user.mobile }}</dd>
+        <dt>مبلغ برداشت</dt>
+        <dd style="color: var(--gold-2); font-weight: 700;">{{ amount_display }}</dd>
+      </dl>
+    </div>
+    <div class="staff-card">
+      <h2>اطلاعات کارت</h2>
+      <dl>
+        <dt>شماره کارت مقصد</dt>
+        <dd style="direction: ltr; text-align: right; font-size: 1.1rem;">{{ withdraw.card_number }}</dd>
+        {% if withdraw.user_note %}
+        <dt>پیام کاربر</dt>
+        <dd>{{ withdraw.user_note }}</dd>
+        {% endif %}
+        {% if withdraw.admin_note %}
+        <dt>پیام ادمین</dt>
+        <dd>{{ withdraw.admin_note }}</dd>
+        {% endif %}
+        {% if withdraw.reviewed_at %}
+        <dt>زمان بررسی</dt>
+        <dd>{{ reviewed_display }}</dd>
+        {% endif %}
+      </dl>
+    </div>
+  </div>
+
+  <div class="staff-actions staff-card" style="margin-top: 16px;">
+    {% if withdraw.status == 'pending' %}
+      <p style="color: var(--sand); margin: 0 0 8px; font-size: 0.9rem;">
+        مبلغ از موجودی کاربر <strong>رزرو شده</strong> است. پس از انتقال واقعی به کارت، تأیید کنید.
+        در صورت رد، مبلغ به کیف پول برمی‌گردد.
+      </p>
+      <label style="color: var(--sand); font-size: 0.85rem; display: block; margin-bottom: 4px;">پیام برای کاربر (اختیاری)</label>
+      <textarea id="admin_note_shared" rows="3" form="form-approve"
+        placeholder="مثلاً: مبلغ به کارت واریز شد / کارت نامعتبر است"
+        style="width:100%;min-height:80px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,0.35);color:var(--cream);font-family:inherit;margin-bottom:12px;"></textarea>
+
+      <form method="post" action="{% url 'order:staff_approve_withdraw' withdraw.ref_code %}" id="form-approve"
+            onsubmit="return confirm('تأیید می‌کنید که مبلغ به کارت کاربر منتقل شده است؟');">
+        {% csrf_token %}
+        <input type="hidden" name="admin_note" id="admin_note_approve" value="">
+        <button type="submit" class="btn-gold" style="width:auto;min-width:220px;">✓ تأیید انتقال انجام شد</button>
+      </form>
+
+      <form method="post" action="{% url 'order:staff_reject_withdraw' withdraw.ref_code %}" id="form-reject"
+            onsubmit="return confirm('رد درخواست؟ مبلغ به کیف پول کاربر برمی‌گردد.');">
+        {% csrf_token %}
+        <input type="hidden" name="admin_note" id="admin_note_reject" value="">
+        <button type="submit" class="btn-ghost" style="width:auto;min-width:160px;">✗ رد و بازگشت موجودی</button>
+      </form>
+    {% elif withdraw.status == 'approved' %}
+      <p style="color: var(--sand); margin: 0;">این برداشت تأیید و پرداخت شده است.</p>
+    {% else %}
+      <p style="color: var(--sand); margin: 0;">رد شده — مبلغ به کیف پول برگشت داده شده است.</p>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  var shared = document.getElementById("admin_note_shared");
+  var a = document.getElementById("admin_note_approve");
+  var r = document.getElementById("admin_note_reject");
+  if (!shared) return;
+  function sync() { if (a) a.value = shared.value; if (r) r.value = shared.value; }
+  shared.addEventListener("input", sync);
+  var fa = document.getElementById("form-approve");
+  var fr = document.getElementById("form-reject");
+  if (fa) fa.addEventListener("submit", sync);
+  if (fr) fr.addEventListener("submit", sync);
+})();
+</script>
+{% endblock %}
