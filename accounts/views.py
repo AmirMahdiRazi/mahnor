@@ -1,9 +1,20 @@
+from datetime import timedelta
+
+from django.conf import settings
+from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
+from django.views.decorators.http import require_http_methods
 
-from .forms import MobileLoginForm, RegisterForm
-from .models import Wallet
+from .forms import (
+    DepositAmountForm,
+    DepositProofForm,
+    MobileLoginForm,
+    RegisterForm,
+)
+from .models import Wallet, WalletDeposit, generate_deposit_ref_code
 
 
 def _login_user(request, user):
@@ -63,8 +74,149 @@ def logout_view(request):
 def wallet_view(request):
     """صفحه جزئیات کیف پول کاربر."""
     wallet, _ = Wallet.objects.get_or_create(user=request.user)
+    recent_deposits = (
+        WalletDeposit.objects.filter(user=request.user)
+        .exclude(status=WalletDeposit.STATUS_EXPIRED)
+        .order_by("-created_at")[:5]
+    )
+    for d in WalletDeposit.objects.filter(
+        user=request.user, status=WalletDeposit.STATUS_AWAITING
+    ):
+        d.mark_expired_if_needed()
+
     return render(
         request,
         "accounts/wallet.html",
-        {"wallet": wallet},
+        {
+            "wallet": wallet,
+            "recent_deposits": recent_deposits,
+        },
+    )
+
+
+@login_required(login_url="accounts:account")
+@require_http_methods(["GET", "POST"])
+def deposit_start(request):
+    """مرحله ۱: وارد کردن مبلغ واریز."""
+    wallet, _ = Wallet.objects.get_or_create(user=request.user)
+
+    active = (
+        WalletDeposit.objects.filter(
+            user=request.user,
+            status=WalletDeposit.STATUS_AWAITING,
+            expires_at__gt=timezone.now(),
+        )
+        .order_by("-created_at")
+        .first()
+    )
+    if active and request.method == "GET":
+        return redirect("accounts:deposit_detail", ref_code=active.ref_code)
+
+    if request.method == "POST":
+        form = DepositAmountForm(request.POST)
+        if form.is_valid():
+            for d in WalletDeposit.objects.filter(
+                user=request.user, status=WalletDeposit.STATUS_AWAITING
+            ):
+                d.status = WalletDeposit.STATUS_EXPIRED
+                d.save(update_fields=["status"])
+
+            card = getattr(
+                settings,
+                "WALLET_DEPOSIT_CARD_NUMBER",
+                "6037-9975-1234-5678",
+            )
+            minutes = int(getattr(settings, "WALLET_DEPOSIT_TIMEOUT_MINUTES", 5))
+            deposit = WalletDeposit.objects.create(
+                user=request.user,
+                amount=form.cleaned_data["amount"],
+                ref_code=generate_deposit_ref_code(),
+                status=WalletDeposit.STATUS_AWAITING,
+                card_number=card,
+                expires_at=timezone.now() + timedelta(minutes=minutes),
+            )
+            messages.info(
+                request,
+                f"مهلت واریز {minutes} دقیقه است. مبلغ را به کارت اعلام‌شده واریز کنید.",
+            )
+            return redirect("accounts:deposit_detail", ref_code=deposit.ref_code)
+    else:
+        form = DepositAmountForm()
+
+    return render(
+        request,
+        "accounts/deposit_start.html",
+        {
+            "wallet": wallet,
+            "form": form,
+            "min_amount": 500_000,
+        },
+    )
+
+
+@login_required(login_url="accounts:account")
+@require_http_methods(["GET", "POST"])
+def deposit_detail(request, ref_code):
+    """مرحله ۲: نمایش کارت + تایمر + فرم رسید."""
+    wallet, _ = Wallet.objects.get_or_create(user=request.user)
+    deposit = get_object_or_404(
+        WalletDeposit, ref_code=ref_code, user=request.user
+    )
+
+    if deposit.mark_expired_if_needed():
+        messages.warning(
+            request,
+            "مهلت ۵ دقیقه‌ای این واریز تمام شد. لطفاً از ابتدا مبلغ را وارد کنید.",
+        )
+        return redirect("accounts:deposit_start")
+
+    if deposit.status == WalletDeposit.STATUS_PENDING:
+        return render(
+            request,
+            "accounts/deposit_pending.html",
+            {"wallet": wallet, "deposit": deposit},
+        )
+
+    if deposit.status in (
+        WalletDeposit.STATUS_APPROVED,
+        WalletDeposit.STATUS_REJECTED,
+        WalletDeposit.STATUS_EXPIRED,
+    ):
+        messages.info(request, f"وضعیت این درخواست: {deposit.get_status_display()}")
+        return redirect("accounts:wallet")
+
+    form = DepositProofForm()
+    if request.method == "POST":
+        if deposit.mark_expired_if_needed():
+            messages.warning(
+                request,
+                "مهلت پرداخت تمام شد. لطفاً دوباره از ابتدا شروع کنید.",
+            )
+            return redirect("accounts:deposit_start")
+
+        form = DepositProofForm(request.POST, request.FILES)
+        if form.is_valid():
+            deposit.paid_at = form.cleaned_data["paid_at"]
+            deposit.bank_tracking = form.cleaned_data["bank_tracking"].strip()
+            deposit.receipt_image = form.cleaned_data["receipt_image"]
+            deposit.user_note = (form.cleaned_data.get("user_note") or "").strip()
+            deposit.status = WalletDeposit.STATUS_PENDING
+            deposit.submitted_at = timezone.now()
+            deposit.save()
+            messages.success(
+                request,
+                "اطلاعات واریز ثبت شد و در انتظار تأیید ادمین است. "
+                f"کد پیگیری سامانه شما: {deposit.ref_code}",
+            )
+            return redirect("accounts:deposit_detail", ref_code=deposit.ref_code)
+
+    return render(
+        request,
+        "accounts/deposit_pay.html",
+        {
+            "wallet": wallet,
+            "deposit": deposit,
+            "form": form,
+            "seconds_remaining": deposit.seconds_remaining,
+        },
     )
