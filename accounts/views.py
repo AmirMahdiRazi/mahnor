@@ -1,7 +1,9 @@
 from django.contrib.auth import login, logout
+from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 
 from .forms import MobileLoginForm, RegisterForm
+from .models import Wallet
 
 
 def _login_user(request, user):
@@ -55,3 +57,14 @@ def logout_view(request):
     if request.method == "POST":
         logout(request)
     return redirect("home")
+
+
+@login_required(login_url="accounts:account")
+def wallet_view(request):
+    """صفحه جزئیات کیف پول کاربر."""
+    wallet, _ = Wallet.objects.get_or_create(user=request.user)
+    return render(
+        request,
+        "accounts/wallet.html",
+        {"wallet": wallet},
+    )
