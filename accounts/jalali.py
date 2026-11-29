@@ -81,9 +81,10 @@ def gregorian_to_jalali(g: date) -> tuple[int, int, int]:
         j_day_no = (j_day_no - 1) % 365
 
     jm = 0
-    jd = 1
     for i in range(1, 13):
         ml = 31 if i <= 6 else 30
+        if i == 12 and j_day_no < 30:
+            ml = 29 if (jy % 33) % 4 != 1 else 30
         if j_day_no < ml:
             jm = i
             jd = j_day_no + 1
@@ -105,27 +106,42 @@ def format_jalali_datetime(dt) -> str:
     return f"{jy:04d}/{jm:02d}/{jd:02d} {dt.strftime('%H:%M')}"
 
 
+def _to_english_digits(s: str) -> str:
+    """تبدیل ارقام فارسی/عربی به انگلیسی."""
+    if not s:
+        return s
+    trans = str.maketrans("۰۱۲۳۴۵۶۷۸۹٠١٢٣٤٥٦٧٨٩", "01234567890123456789")
+    return s.translate(trans)
+
+
 def parse_jalali_date_time(date_str: str, time_str: str) -> datetime:
     """
-    پارس تاریخ شمسی و ساعت.
-    date_str: 1403/9/8 یا 1403/09/08
-    time_str: 14:30 یا 14:30:00
+    پارس تاریخ شمسی و ساعت (پشتیبانی از ارقام فارسی).
+    date_str: 1403/9/8 یا ۱۴۰۳/۰۹/۰۸
+    time_str: 14:30 یا ۱۴:۳۰
     """
-    date_str = (date_str or "").strip().replace("-", "/").replace(".", "/")
-    time_str = (time_str or "").strip()
+    date_str = _to_english_digits((date_str or "").strip()).replace("-", "/").replace(".", "/")
+    time_str = _to_english_digits((time_str or "").strip())
 
     parts = [p for p in date_str.split("/") if p]
     if len(parts) != 3:
         raise ValueError("فرمت تاریخ باید سال/ماه/روز باشد، مثلاً 1403/09/08")
 
-    jy, jm, jd = int(parts[0]), int(parts[1]), int(parts[2])
+    try:
+        jy, jm, jd = int(parts[0]), int(parts[1]), int(parts[2])
+    except ValueError as exc:
+        raise ValueError("تاریخ باید فقط عدد باشد، مثلاً 1403/09/08") from exc
+
     if not (1300 <= jy <= 1500 and 1 <= jm <= 12 and 1 <= jd <= 31):
         raise ValueError("تاریخ شمسی معتبر نیست")
 
     tparts = time_str.replace(".", ":").split(":")
     if len(tparts) < 2:
         raise ValueError("فرمت ساعت باید ساعت:دقیقه باشد، مثلاً 14:30")
-    hour, minute = int(tparts[0]), int(tparts[1])
+    try:
+        hour, minute = int(tparts[0]), int(tparts[1])
+    except ValueError as exc:
+        raise ValueError("ساعت باید فقط عدد باشد، مثلاً 14:30") from exc
     if not (0 <= hour <= 23 and 0 <= minute <= 59):
         raise ValueError("ساعت معتبر نیست")
 
