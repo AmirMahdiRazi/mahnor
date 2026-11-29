@@ -69,7 +69,7 @@ class User(AbstractUser):
 
 
 class Wallet(models.Model):
-    """کیف پول کاربر — فقط لایه دیتابیس؛ منطق شارژ/برداشت بعداً اضافه می‌شود."""
+    """کیف پول کاربر — موجودی نقدی، طلای آب‌شده و سوت."""
 
     user = models.OneToOneField(
         User,
@@ -81,7 +81,22 @@ class Wallet(models.Model):
         max_digits=14,
         decimal_places=0,
         default=0,
-        verbose_name="موجودی (ریال)",
+        verbose_name="موجودی نقدی (ریال)",
+        help_text="پول شارژشده که هنوز خرج نشده",
+    )
+    melted_gold = models.DecimalField(
+        max_digits=12,
+        decimal_places=3,
+        default=0,
+        verbose_name="طلای آب‌شده (گرم)",
+        help_text="میزان طلای آب‌شده خریداری‌شده",
+    )
+    gold_sot = models.DecimalField(
+        max_digits=12,
+        decimal_places=3,
+        default=0,
+        verbose_name="سوت طلا",
+        help_text="سوت طلایی که کاربر دارد",
     )
     updated_at = models.DateTimeField(auto_now=True, verbose_name="آخرین به‌روزرسانی")
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="تاریخ ایجاد")
@@ -92,3 +107,7 @@ class Wallet(models.Model):
 
     def __str__(self):
         return f"کیف پول {self.user.mobile} — {self.balance:,} ریال"
+
+    @property
+    def has_assets(self):
+        return self.balance > 0 or self.melted_gold > 0 or self.gold_sot > 0
