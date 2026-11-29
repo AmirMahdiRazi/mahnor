@@ -3,7 +3,7 @@ from django.contrib.auth.forms import UserCreationForm, UserChangeForm
 from django.contrib.auth import authenticate
 from django.core.validators import FileExtensionValidator
 
-from .jalali import parse_jalali_date_time
+from .jalali import current_jalali_date_time, parse_jalali_date_time
 from .models import User
 
 
@@ -145,7 +145,7 @@ class DepositProofForm(forms.Form):
             }
         ),
         error_messages={"required": "تاریخ واریز را وارد کنید."},
-        help_text="مثال: 1403/09/08",
+        help_text="به‌صورت پیش‌فرض زمان حال — در صورت نیاز تغییر دهید",
     )
     paid_time = forms.CharField(
         label="ساعت واریز",
@@ -159,8 +159,9 @@ class DepositProofForm(forms.Form):
             }
         ),
         error_messages={"required": "ساعت واریز را وارد کنید."},
-        help_text="مثال: 14:30",
+        help_text="به‌صورت پیش‌فرض زمان حال — در صورت نیاز تغییر دهید",
     )
+
     bank_tracking = forms.CharField(
         label="شماره پیگیری بانکی",
         max_length=64,
@@ -196,6 +197,14 @@ class DepositProofForm(forms.Form):
             attrs={"rows": 2, "placeholder": "در صورت نیاز توضیح بنویسید"}
         ),
     )
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        # فقط وقتی داده POST نیست، تاریخ/ساعت فعلی را پیش‌فرض بگذار
+        if not self.is_bound:
+            j_date, j_time = current_jalali_date_time()
+            self.fields["paid_date"].initial = j_date
+            self.fields["paid_time"].initial = j_time
 
     def clean(self):
         cleaned = super().clean()
