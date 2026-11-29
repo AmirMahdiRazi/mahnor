@@ -68,6 +68,7 @@
           <ol style="margin:0;padding-right:18px;color:var(--sand);line-height:1.7;font-size:0.9rem;">
             <li>فقط موجودی <strong>نقدی</strong> قابل برداشت است.</li>
             <li>نام صاحب کارت باید با نام صاحب حساب کاربری یکسان باشد. (جزئیات قوانین بعداً تکمیل می‌شود)</li>
+            <li>شماره کارت باید ۱۶ رقم معتبر بانکی باشد.</li>
             <li>پس از ثبت درخواست، مبلغ از موجودی شما رزرو می‌شود تا ادمین بررسی کند.</li>
             <li>ادمین مسئول انتقال به کارت اعلام‌شده است؛ در صورت رد، مبلغ به کیف پول برمی‌گردد.</li>
             <li>طلای آب‌شده و سوت طلا پس از تبدیل به نقد قابل برداشت خواهند بود.</li>
@@ -86,29 +87,62 @@
 {% block extra_js %}
 <script>
 (function () {
-  var input = document.getElementById("id_amount");
+  var amountInput = document.getElementById("id_amount");
+  var cardInput = document.getElementById("id_card_number");
   var allBtn = document.getElementById("btn-all-balance");
   var balance = {{ balance_raw }};
-  function format(val) {
-    var digits = String(val).replace(/[^\d]/g, "");
+
+  var faDigits = {"۰":"0","۱":"1","۲":"2","۳":"3","۴":"4","۵":"5","۶":"6","۷":"7","۸":"8","۹":"9",
+                  "٠":"0","١":"1","٢":"2","٣":"3","٤":"4","٥":"5","٦":"6","٧":"7","٨":"8","٩":"9"};
+
+  function toEnDigits(s) {
+    return String(s).replace(/[۰-۹٠-٩]/g, function (ch) { return faDigits[ch] || ch; });
+  }
+
+  function formatAmount(val) {
+    var digits = toEnDigits(val).replace(/[^\d]/g, "");
     if (!digits) return "";
     return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
   }
-  if (input) {
-    input.addEventListener("input", function () {
-      var pos = input.selectionStart;
-      var before = input.value.length;
-      input.value = format(input.value);
-      var after = input.value.length;
-      var newPos = pos + (after - before);
-      if (newPos < 0) newPos = 0;
-      input.setSelectionRange(newPos, newPos);
+
+  function formatCard(val) {
+    var digits = toEnDigits(val).replace(/[^\d]/g, "").slice(0, 16);
+    var parts = [];
+    for (var i = 0; i < digits.length; i += 4) {
+      parts.push(digits.slice(i, i + 4));
+    }
+    return parts.join("-");
+  }
+
+  if (amountInput) {
+    amountInput.addEventListener("input", function () {
+      var pos = amountInput.selectionStart;
+      var before = amountInput.value.length;
+      amountInput.value = formatAmount(amountInput.value);
+      var after = amountInput.value.length;
+      var newPos = Math.max(0, pos + (after - before));
+      amountInput.setSelectionRange(newPos, newPos);
     });
   }
-  if (allBtn && input) {
+
+  if (cardInput) {
+    cardInput.addEventListener("input", function () {
+      var digitsBefore = toEnDigits(cardInput.value.slice(0, cardInput.selectionStart)).replace(/[^\d]/g, "").length;
+      cardInput.value = formatCard(cardInput.value);
+      // restore caret near same digit count
+      var pos = 0, count = 0;
+      while (pos < cardInput.value.length && count < digitsBefore) {
+        if (/\d/.test(cardInput.value[pos])) count++;
+        pos++;
+      }
+      cardInput.setSelectionRange(pos, pos);
+    });
+  }
+
+  if (allBtn && amountInput) {
     allBtn.addEventListener("click", function () {
-      input.value = format(String(balance));
-      input.focus();
+      amountInput.value = formatAmount(String(balance));
+      amountInput.focus();
     });
   }
 })();
