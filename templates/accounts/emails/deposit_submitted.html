@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <title>درخواست واریز {{ ref_code }}</title>
+</head>
+<body style="font-family: Tahoma, sans-serif; background:#0e0a07; color:#f4ecdf; padding:24px;">
+  <div style="max-width:560px;margin:0 auto;border:1px solid rgba(212,179,106,0.4);border-radius:16px;padding:24px;background:#16110d;">
+    <h1 style="color:#f0d59a;font-size:1.25rem;margin:0 0 8px;">درخواست واریز کیف پول</h1>
+    <p style="color:#cbb99a;margin:0 0 20px;">زرین گالری — اعلان خودکار</p>
+
+    <table style="width:100%;border-collapse:collapse;font-size:0.95rem;">
+      <tr>
+        <td style="padding:8px 0;color:#cbb99a;">کد پیگیری سامانه</td>
+        <td style="padding:8px 0;color:#f0d59a;font-weight:bold;letter-spacing:0.15em;">{{ ref_code }}</td>
+      </tr>
+      <tr>
+        <td style="padding:8px 0;color:#cbb99a;">وضعیت</td>
+        <td style="padding:8px 0;">{{ status_display }}</td>
+      </tr>
+      <tr>
+        <td style="padding:8px 0;color:#cbb99a;">مبلغ</td>
+        <td style="padding:8px 0;color:#f0d59a;font-weight:bold;">{{ amount_display }}</td>
+      </tr>
+      <tr>
+        <td style="padding:8px 0;color:#cbb99a;">نام مشتری</td>
+        <td style="padding:8px 0;">{{ full_name }}</td>
+      </tr>
+      <tr>
+        <td style="padding:8px 0;color:#cbb99a;">موبایل</td>
+        <td style="padding:8px 0;direction:ltr;text-align:right;">{{ mobile }}</td>
+      </tr>
+      <tr>
+        <td style="padding:8px 0;color:#cbb99a;">تاریخ و ساعت واریز</td>
+        <td style="padding:8px 0;">{{ paid_at_display }}</td>
+      </tr>
+      <tr>
+        <td style="padding:8px 0;color:#cbb99a;">پیگیری بانکی</td>
+        <td style="padding:8px 0;">{{ bank_tracking }}</td>
+      </tr>
+      <tr>
+        <td style="padding:8px 0;color:#cbb99a;">کارت مقصد</td>
+        <td style="padding:8px 0;direction:ltr;text-align:right;">{{ card_number }}</td>
+      </tr>
+      <tr>
+        <td style="padding:8px 0;color:#cbb99a;">زمان ثبت سامانه</td>
+        <td style="padding:8px 0;">{{ submitted_at_display }}</td>
+      </tr>
+      {% if user_note and user_note != "—" %}
+      <tr>
+        <td style="padding:8px 0;color:#cbb99a;">توضیح کاربر</td>
+        <td style="padding:8px 0;">{{ user_note }}</td>
+      </tr>
+      {% endif %}
+    </table>
+
+    <p style="margin:20px 0 0;color:#cbb99a;font-size:0.85rem;">
+      عکس رسید در صورت وجود به این ایمیل ضمیمه شده است.
+    </p>
+  </div>
+</body>
+</html>
