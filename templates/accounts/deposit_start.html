@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}واریز به کیف پول | زرین گالری{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'order/order.css' %}">
+<link rel="stylesheet" href="{% static 'order/panel.css' %}">
+<link rel="stylesheet" href="{% static 'order/deposit.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="panel-page">
+  <div class="panel-layout">
+    <aside class="panel-side">
+      <div class="panel-avatar" aria-hidden="true">
+        {{ user.first_name|default:user.mobile|slice:":1"|upper }}
+      </div>
+      <p class="panel-name">
+        {% if user.first_name or user.last_name %}
+          {{ user.first_name }} {{ user.last_name }}
+        {% else %}
+          کاربر زرین گالری
+        {% endif %}
+      </p>
+      <p class="panel-mobile">{{ user.mobile }}</p>
+      <a class="panel-wallet-chip" href="{% url 'accounts:wallet' %}">
+        <span class="panel-wallet-chip-label">کیف پول</span>
+        <span class="panel-wallet-chip-value">{{ wallet.balance|floatformat:0 }} ریال</span>
+      </a>
+      <nav aria-label="پنل کاربر">
+        <a href="{% url 'order:order_list' %}">سفارش‌های من</a>
+        <a class="is-active" href="{% url 'accounts:wallet' %}">کیف پول</a>
+        <a href="{% url 'order:cart' %}">سبد خرید</a>
+        <a href="/">بازگشت به ویترین</a>
+      </nav>
+    </aside>
+
+    <div class="panel-main">
+      <h1>واریز به کیف پول</h1>
+      <p class="panel-sub">مبلغ مورد نظر را وارد کنید. حداقل واریز {{ min_amount|floatformat:0 }} تومان است.</p>
+
+      <div class="deposit-box">
+        <form method="post" class="deposit-form" novalidate>
+          {% csrf_token %}
+          {% if form.non_field_errors %}
+            <div class="deposit-alert" role="alert">
+              {% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}
+            </div>
+          {% endif %}
+
+          <div class="deposit-field">
+            <label for="id_amount">{{ form.amount.label }}</label>
+            {{ form.amount }}
+            {% if form.amount.errors %}
+              <small class="deposit-error">{{ form.amount.errors|striptags }}</small>
+            {% else %}
+              <small class="deposit-hint">حداقل {{ min_amount|floatformat:0 }} تومان</small>
+            {% endif %}
+          </div>
+
+          <button type="submit" class="btn-gold deposit-submit">ادامه و دریافت شماره کارت</button>
+        </form>
+
+        <ol class="deposit-steps">
+          <li>مبلغ را وارد کنید (حداقل ۵۰۰٬۰۰۰ تومان).</li>
+          <li>شماره کارت نمایش داده می‌شود — ظرف <strong>۵ دقیقه</strong> واریز کنید.</li>
+          <li>پس از واریز، ساعت و تاریخ، شماره پیگیری بانکی و عکس رسید را ارسال کنید.</li>
+          <li>کد ۵ رقمی سامانه را نگه دارید تا در صورت نیاز به پشتیبانی بدهید.</li>
+          <li>تا تأیید ادمین، موجودی به‌روز نمی‌شود.</li>
+        </ol>
+      </div>
+
+      <p style="margin-top: 16px;">
+        <a href="{% url 'accounts:wallet' %}" class="btn-ghost" style="width:auto;display:inline-flex;padding:0 18px;">بازگشت به کیف پول</a>
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}
