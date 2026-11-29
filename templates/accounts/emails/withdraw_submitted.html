@@ -1,0 +1,14 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head><meta charset="utf-8"><title>برداشت {{ ref_code }}</title></head>
+<body style="font-family:Tahoma,sans-serif;direction:rtl;">
+  <h2>درخواست برداشت جدید</h2>
+  <p><strong>کد پیگیری:</strong> {{ ref_code }}</p>
+  <p><strong>کاربر:</strong> {{ full_name }} — {{ mobile }}</p>
+  <p><strong>مبلغ:</strong> {{ amount_display }}</p>
+  <p><strong>کارت مقصد:</strong> <span dir="ltr">{{ card_number }}</span></p>
+  <p><strong>توضیح کاربر:</strong> {{ user_note }}</p>
+  <p><strong>زمان ثبت:</strong> {{ created_display }}</p>
+  <p>لطفاً در پنل تراکنش‌ها → برداشت بررسی و انتقال را انجام دهید.</p>
+</body>
+</html>

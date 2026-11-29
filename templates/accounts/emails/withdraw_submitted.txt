@@ -1,0 +1,9 @@
+درخواست برداشت جدید
+====================
+کد پیگیری: {{ ref_code }}
+کاربر: {{ full_name }} ({{ mobile }})
+مبلغ: {{ amount_display }}
+کارت مقصد: {{ card_number }}
+توضیح کاربر: {{ user_note }}
+زمان ثبت: {{ created_display }}
+وضعیت: {{ status_display }}
