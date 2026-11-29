@@ -1,8 +1,7 @@
-
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin
 
-from .models import User
+from .models import User, Wallet
 from .forms import CustomUserCreationForm, CustomUserChangeForm
 
 
@@ -60,3 +59,11 @@ class CustomUserAdmin(UserAdmin):
     search_fields = ("mobile",)
 
     filter_horizontal = ("groups", "user_permissions")
+
+
+@admin.register(Wallet)
+class WalletAdmin(admin.ModelAdmin):
+    list_display = ("user", "balance", "updated_at", "created_at")
+    search_fields = ("user__mobile",)
+    readonly_fields = ("updated_at", "created_at")
+    ordering = ("-updated_at",)
