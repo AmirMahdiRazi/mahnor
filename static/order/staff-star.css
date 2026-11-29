@@ -10,3 +10,19 @@
   0%, 100% { opacity: 1; transform: scale(1); }
   50% { opacity: 0.55; transform: scale(1.15); }
 }
+
+.staff-nav-5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+@media (max-width: 900px) {
+  .staff-nav-5 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .staff-nav-5 {
+    grid-template-columns: 1fr 1fr;
+  }
+}
