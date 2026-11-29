@@ -1,3 +1,4 @@
+
 /* —— واریز کیف پول —— */
 .deposit-box {
   border: 1px solid rgba(212, 179, 106, 0.4);
@@ -62,20 +63,37 @@
 }
 
 .deposit-error {
-  color: var(--gold-2);
-  font-size: 0.82rem;
+  color: #f0a0a0;
+  font-size: 0.88rem;
+  font-weight: 600;
 }
 
 .deposit-alert {
   padding: 12px 14px;
   border-radius: 12px;
-  background: rgba(160, 80, 80, 0.2);
-  color: #e0a0a0;
-  font-size: 0.9rem;
+  background: rgba(160, 80, 80, 0.25);
+  border: 1px solid rgba(224, 160, 160, 0.45);
+  color: #f0c0c0;
+  font-size: 0.92rem;
+  margin-bottom: 8px;
 }
 
 .deposit-alert p {
   margin: 0;
+}
+
+.deposit-alert-success,
+.deposit-alert-info {
+  background: rgba(80, 140, 90, 0.22);
+  border-color: rgba(140, 200, 150, 0.4);
+  color: #c8e8c8;
+}
+
+.deposit-alert-error,
+.deposit-alert-warning {
+  background: rgba(160, 80, 80, 0.25);
+  border-color: rgba(224, 160, 160, 0.45);
+  color: #f0c0c0;
 }
 
 .deposit-submit {
