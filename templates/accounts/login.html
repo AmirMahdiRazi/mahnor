@@ -77,7 +77,6 @@
                     </div>
                 </div>
 
-                
                 <div class="image-caption">ZARRIN <span>·</span> درخشش ماندگار</div>
             </section>
 
@@ -107,7 +106,6 @@
                         </div>
                     {% endif %}
 
-                    <!-- ========== LOGIN FORM ========== -->
                     <form method="post" action="" class="account-form login-form is-active" id="login-form" novalidate data-mode="login">
                         {% csrf_token %}
                         <input type="hidden" name="mode" value="login">
@@ -118,22 +116,9 @@
                                 <span class="input-icon" aria-hidden="true">
                                     <svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2"></rect><path d="M10 5h4M11 18.5h2"></path></svg>
                                 </span>
-                                <input
-                                    type="tel"
-                                    name="mobile"
-                                    id="id_mobile"
-                                    placeholder="09xxxxxxxxx"
-                                    inputmode="numeric"
-                                    autocomplete="tel"
-                                    maxlength="11"
-                                    pattern="09[0-9]{9}"
-                                    value="{{ request.POST.mobile|default:'' }}"
-                                    required
-                                    aria-describedby="mobile-error">
+                                <input type="tel" name="mobile" id="id_mobile" placeholder="09xxxxxxxxx" inputmode="numeric" autocomplete="tel" maxlength="11" pattern="09[0-9]{9}" value="{{ request.POST.mobile|default:'' }}" required aria-describedby="mobile-error">
                             </div>
-                            {% if form.mobile.errors %}
-                                <small class="field-error" id="mobile-error">{{ form.mobile.errors|striptags }}</small>
-                            {% endif %}
+                            {% if form.mobile.errors %}<small class="field-error" id="mobile-error">{{ form.mobile.errors|striptags }}</small>{% endif %}
                         </div>
 
                         <div class="field-group">
@@ -142,22 +127,13 @@
                                 <span class="input-icon" aria-hidden="true">
                                     <svg viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"></path></svg>
                                 </span>
-                                <input
-                                    type="password"
-                                    name="password"
-                                    id="id_password"
-                                    placeholder="رمز عبور خود را وارد کنید"
-                                    autocomplete="current-password"
-                                    required
-                                    aria-describedby="password-error">
+                                <input type="password" name="password" id="id_password" placeholder="رمز عبور خود را وارد کنید" autocomplete="current-password" required aria-describedby="password-error">
                                 <button class="toggle-password" type="button" aria-label="نمایش رمز عبور" aria-pressed="false" data-target="id_password">
                                     <svg class="eye-open" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"></path><circle cx="12" cy="12" r="2.5"></circle></svg>
                                     <svg class="eye-closed" viewBox="0 0 24 24"><path d="m3 3 18 18M10.6 6.2A10.9 10.9 0 0 1 12 6c6.5 0 10 6 10 6a16 16 0 0 1-3.1 3.6M6.2 6.7C3.5 8.4 2 12 2 12s3.5 6 10 6c1.3 0 2.5-.3 3.5-.7"></path></svg>
                                 </button>
                             </div>
-                            {% if form.password.errors %}
-                                <small class="field-error" id="password-error">{{ form.password.errors|striptags }}</small>
-                            {% endif %}
+                            {% if form.password.errors %}<small class="field-error" id="password-error">{{ form.password.errors|striptags }}</small>{% endif %}
                         </div>
 
                         <div class="form-options form-options--forgot-only">
@@ -173,7 +149,6 @@
                         <p class="register-prompt">حساب کاربری ندارید؟ <a href="#" class="mode-switch" data-mode="register">ثبت‌نام کنید</a></p>
                     </form>
 
-                    <!-- ========== SIGN UP FORM ========== -->
                     <form method="post" action="" class="account-form register-form" id="register-form" novalidate data-mode="register" hidden>
                         {% csrf_token %}
                         <input type="hidden" name="mode" value="register">
@@ -184,22 +159,9 @@
                                 <span class="input-icon" aria-hidden="true">
                                     <svg viewBox="0 0 24 24"><rect x="6" y="2.5" width="12" height="19" rx="2"></rect><path d="M10 5h4M11 18.5h2"></path></svg>
                                 </span>
-                                <input
-                                    type="tel"
-                                    name="mobile"
-                                    id="id_reg_mobile"
-                                    placeholder="09xxxxxxxxx"
-                                    inputmode="numeric"
-                                    autocomplete="tel"
-                                    maxlength="11"
-                                    pattern="09[0-9]{9}"
-                                    value="{{ request.POST.mobile|default:'' }}"
-                                    required
-                                    aria-describedby="reg-mobile-error">
+                                <input type="tel" name="mobile" id="id_reg_mobile" placeholder="09xxxxxxxxx" inputmode="numeric" autocomplete="tel" maxlength="11" pattern="09[0-9]{9}" value="{{ request.POST.mobile|default:'' }}" required aria-describedby="reg-mobile-error">
                             </div>
-                            {% if form.mobile.errors %}
-                                <small class="field-error" id="reg-mobile-error">{{ form.mobile.errors|striptags }}</small>
-                            {% endif %}
+                            {% if form.mobile.errors %}<small class="field-error" id="reg-mobile-error">{{ form.mobile.errors|striptags }}</small>{% endif %}
                         </div>
 
                         <div class="field-row">
@@ -209,40 +171,42 @@
                                     <span class="input-icon" aria-hidden="true">
                                         <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20v-1.5a7 7 0 0 1 14 0V20"></path></svg>
                                     </span>
-                                    <input
-                                        type="text"
-                                        name="first_name"
-                                        id="id_first_name"
-                                        placeholder="نام"
-                                        autocomplete="given-name"
-                                        value="{{ request.POST.first_name|default:'' }}"
-                                        required
-                                        aria-describedby="first-name-error">
+                                    <input type="text" name="first_name" id="id_first_name" placeholder="نام" autocomplete="given-name" value="{{ request.POST.first_name|default:'' }}" required aria-describedby="first-name-error">
                                 </div>
-                                {% if form.first_name.errors %}
-                                    <small class="field-error" id="first-name-error">{{ form.first_name.errors|striptags }}</small>
-                                {% endif %}
+                                {% if form.first_name.errors %}<small class="field-error" id="first-name-error">{{ form.first_name.errors|striptags }}</small>{% endif %}
                             </div>
-
                             <div class="field-group">
                                 <label for="id_last_name">نام خانوادگی</label>
                                 <div class="input-wrap">
                                     <span class="input-icon" aria-hidden="true">
                                         <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.5"></circle><path d="M5 20v-1.5a7 7 0 0 1 14 0V20"></path></svg>
                                     </span>
-                                    <input
-                                        type="text"
-                                        name="last_name"
-                                        id="id_last_name"
-                                        placeholder="نام خانوادگی"
-                                        autocomplete="family-name"
-                                        value="{{ request.POST.last_name|default:'' }}"
-                                        required
-                                        aria-describedby="last-name-error">
+                                    <input type="text" name="last_name" id="id_last_name" placeholder="نام خانوادگی" autocomplete="family-name" value="{{ request.POST.last_name|default:'' }}" required aria-describedby="last-name-error">
                                 </div>
-                                {% if form.last_name.errors %}
-                                    <small class="field-error" id="last-name-error">{{ form.last_name.errors|striptags }}</small>
-                                {% endif %}
+                                {% if form.last_name.errors %}<small class="field-error" id="last-name-error">{{ form.last_name.errors|striptags }}</small>{% endif %}
+                            </div>
+                        </div>
+
+                        <div class="field-row">
+                            <div class="field-group">
+                                <label for="id_national_id">کد ملی</label>
+                                <div class="input-wrap">
+                                    <span class="input-icon" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"></rect><path d="M8 8h8M8 12h8M8 16h5"></path></svg>
+                                    </span>
+                                    <input type="text" name="national_id" id="id_national_id" placeholder="0012345678" inputmode="numeric" autocomplete="off" maxlength="10" dir="ltr" value="{{ request.POST.national_id|default:'' }}" required aria-describedby="national-id-error">
+                                </div>
+                                {% if form.national_id.errors %}<small class="field-error" id="national-id-error">{{ form.national_id.errors|striptags }}</small>{% endif %}
+                            </div>
+                            <div class="field-group">
+                                <label for="id_birth_date">تاریخ تولد (شمسی)</label>
+                                <div class="input-wrap">
+                                    <span class="input-icon" aria-hidden="true">
+                                        <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"></rect><path d="M8 3v4M16 3v4M3 11h18"></path></svg>
+                                    </span>
+                                    <input type="text" name="birth_date" id="id_birth_date" placeholder="1370/05/15" inputmode="numeric" autocomplete="bday" dir="ltr" value="{{ request.POST.birth_date|default:'' }}" required aria-describedby="birth-date-error">
+                                </div>
+                                {% if form.birth_date.errors %}<small class="field-error" id="birth-date-error">{{ form.birth_date.errors|striptags }}</small>{% endif %}
                             </div>
                         </div>
 
@@ -252,22 +216,13 @@
                                 <span class="input-icon" aria-hidden="true">
                                     <svg viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"></path></svg>
                                 </span>
-                                <input
-                                    type="password"
-                                    name="password1"
-                                    id="id_password1"
-                                    placeholder="رمز عبور خود را وارد کنید"
-                                    autocomplete="new-password"
-                                    required
-                                    aria-describedby="password1-error">
+                                <input type="password" name="password1" id="id_password1" placeholder="رمز عبور خود را وارد کنید" autocomplete="new-password" required aria-describedby="password1-error">
                                 <button class="toggle-password" type="button" aria-label="نمایش رمز عبور" aria-pressed="false" data-target="id_password1">
                                     <svg class="eye-open" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"></path><circle cx="12" cy="12" r="2.5"></circle></svg>
                                     <svg class="eye-closed" viewBox="0 0 24 24"><path d="m3 3 18 18M10.6 6.2A10.9 10.9 0 0 1 12 6c6.5 0 10 6 10 6a16 16 0 0 1-3.1 3.6M6.2 6.7C3.5 8.4 2 12 2 12s3.5 6 10 6c1.3 0 2.5-.3 3.5-.7"></path></svg>
                                 </button>
                             </div>
-                            {% if form.password1.errors %}
-                                <small class="field-error" id="password1-error">{{ form.password1.errors|striptags }}</small>
-                            {% endif %}
+                            {% if form.password1.errors %}<small class="field-error" id="password1-error">{{ form.password1.errors|striptags }}</small>{% endif %}
                         </div>
 
                         <div class="field-group">
@@ -276,22 +231,13 @@
                                 <span class="input-icon" aria-hidden="true">
                                     <svg viewBox="0 0 24 24"><rect x="4.5" y="10" width="15" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"></path></svg>
                                 </span>
-                                <input
-                                    type="password"
-                                    name="password2"
-                                    id="id_password2"
-                                    placeholder="تکرار رمز عبور"
-                                    autocomplete="new-password"
-                                    required
-                                    aria-describedby="password2-error">
+                                <input type="password" name="password2" id="id_password2" placeholder="تکرار رمز عبور" autocomplete="new-password" required aria-describedby="password2-error">
                                 <button class="toggle-password" type="button" aria-label="نمایش رمز عبور" aria-pressed="false" data-target="id_password2">
                                     <svg class="eye-open" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"></path><circle cx="12" cy="12" r="2.5"></circle></svg>
                                     <svg class="eye-closed" viewBox="0 0 24 24"><path d="m3 3 18 18M10.6 6.2A10.9 10.9 0 0 1 12 6c6.5 0 10 6 10 6a16 16 0 0 1-3.1 3.6M6.2 6.7C3.5 8.4 2 12 2 12s3.5 6 10 6c1.3 0 2.5-.3 3.5-.7"></path></svg>
                                 </button>
                             </div>
-                            {% if form.password2.errors %}
-                                <small class="field-error" id="password2-error">{{ form.password2.errors|striptags }}</small>
-                            {% endif %}
+                            {% if form.password2.errors %}<small class="field-error" id="password2-error">{{ form.password2.errors|striptags }}</small>{% endif %}
                         </div>
 
                         <button class="submit-button" type="submit">
@@ -300,20 +246,11 @@
                             <span class="button-shine"></span>
                         </button>
 
-                        <p class="register-prompt">قبلاً ثبت‌نام کرده‌اید؟ <a href="#" class="mode-switch" data-mode="login">وارد شوید</a></p>
+                        <p class="register-prompt">حساب دارید؟ <a href="#" class="mode-switch" data-mode="login">وارد شوید</a></p>
                     </form>
-
-                    <div class="card-bottom-line" aria-hidden="true"></div>
-                    <p class="secure-note"><span class="secure-dot"></span> ارتباط امن با زرین گالری</p>
                 </div>
             </section>
         </main>
-
-        <footer class="page-footer">
-            <span>© زرین گالری</span>
-            <span class="footer-separator">·</span>
-            <span>درخشش ماندگار</span>
-        </footer>
     </div>
 
     <script src="{% static 'accounts/login.js' %}"></script>
