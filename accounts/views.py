@@ -8,12 +8,14 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 
+from .emails import send_deposit_submitted_notification
 from .forms import (
     DepositAmountForm,
     DepositProofForm,
     MobileLoginForm,
     RegisterForm,
 )
+from .jalali import format_number
 from .models import Wallet, WalletDeposit, generate_deposit_ref_code
 
 
@@ -84,12 +86,23 @@ def wallet_view(request):
     ):
         d.mark_expired_if_needed()
 
+    deposits_display = [
+        {
+            "obj": d,
+            "amount_display": format_number(d.amount),
+            "status": d.status,
+            "ref_code": d.ref_code,
+            "status_display": d.get_status_display(),
+        }
+        for d in recent_deposits
+    ]
     return render(
         request,
         "accounts/wallet.html",
         {
             "wallet": wallet,
-            "recent_deposits": recent_deposits,
+            "recent_deposits": deposits_display,
+            "balance_display": format_number(wallet.balance),
         },
     )
 
@@ -150,6 +163,8 @@ def deposit_start(request):
             "wallet": wallet,
             "form": form,
             "min_amount": 500_000,
+            "min_amount_display": format_number(500_000),
+            "balance_display": format_number(wallet.balance),
         },
     )
 
@@ -174,7 +189,12 @@ def deposit_detail(request, ref_code):
         return render(
             request,
             "accounts/deposit_pending.html",
-            {"wallet": wallet, "deposit": deposit},
+            {
+                "wallet": wallet,
+                "deposit": deposit,
+                "amount_display": format_number(deposit.amount),
+                "balance_display": format_number(wallet.balance),
+            },
         )
 
     if deposit.status in (
@@ -203,6 +223,10 @@ def deposit_detail(request, ref_code):
             deposit.status = WalletDeposit.STATUS_PENDING
             deposit.submitted_at = timezone.now()
             deposit.save()
+
+            # ایمیل به ادمین (خطا مانع ثبت نمی‌شود)
+            send_deposit_submitted_notification(deposit)
+
             messages.success(
                 request,
                 "اطلاعات واریز ثبت شد و در انتظار تأیید ادمین است. "
@@ -218,5 +242,7 @@ def deposit_detail(request, ref_code):
             "deposit": deposit,
             "form": form,
             "seconds_remaining": deposit.seconds_remaining,
+            "amount_display": format_number(deposit.amount),
+            "balance_display": format_number(wallet.balance),
         },
     )
