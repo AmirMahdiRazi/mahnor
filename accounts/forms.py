@@ -194,13 +194,12 @@ class DepositProofForm(forms.Form):
         required=False,
         max_length=500,
         widget=forms.Textarea(
-            attrs={"rows": 2, "placeholder": "در صورت نیاز توضیح بنویسید"}
+            attrs={"rows": 2, "placeholder": "در صورت نیاز توضیح بنویسید (اختیاری)"}
         ),
     )
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
-        # فقط وقتی داده POST نیست، تاریخ/ساعت فعلی را پیش‌فرض بگذار
         if not self.is_bound:
             j_date, j_time = current_jalali_date_time()
             self.fields["paid_date"].initial = j_date
@@ -220,6 +219,10 @@ class DepositProofForm(forms.Form):
                     "تاریخ یا ساعت معتبر نیست. فرمت تاریخ: 1403/09/08 و ساعت: 14:30"
                 )
         return cleaned
+
+    def clean_user_note(self):
+        note = self.cleaned_data.get("user_note") or ""
+        return note.strip()
 
     def clean_receipt_image(self):
         image = self.cleaned_data.get("receipt_image")
