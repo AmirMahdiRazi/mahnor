@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}در انتظار تأیید | زرین گالری{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'order/order.css' %}">
+<link rel="stylesheet" href="{% static 'order/panel.css' %}">
+<link rel="stylesheet" href="{% static 'order/deposit.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="panel-page">
+  <div class="panel-layout">
+    <aside class="panel-side">
+      <div class="panel-avatar" aria-hidden="true">
+        {{ user.first_name|default:user.mobile|slice:":1"|upper }}
+      </div>
+      <p class="panel-name">
+        {% if user.first_name or user.last_name %}
+          {{ user.first_name }} {{ user.last_name }}
+        {% else %}
+          کاربر زرین گالری
+        {% endif %}
+      </p>
+      <p class="panel-mobile">{{ user.mobile }}</p>
+      <a class="panel-wallet-chip" href="{% url 'accounts:wallet' %}">
+        <span class="panel-wallet-chip-label">کیف پول</span>
+        <span class="panel-wallet-chip-value">{{ wallet.balance|floatformat:0 }} ریال</span>
+      </a>
+      <nav aria-label="پنل کاربر">
+        <a href="{% url 'order:order_list' %}">سفارش‌های من</a>
+        <a class="is-active" href="{% url 'accounts:wallet' %}">کیف پول</a>
+        <a href="{% url 'order:cart' %}">سبد خرید</a>
+        <a href="/">بازگشت به ویترین</a>
+      </nav>
+    </aside>
+
+    <div class="panel-main">
+      <h1>در انتظار تأیید ادمین</h1>
+      <p class="panel-sub">رسید شما ثبت شد. پس از بررسی، موجودی کیف پول به‌روز می‌شود.</p>
+
+      <div class="deposit-pay-card">
+        <p class="deposit-pay-label">کد پیگیری سامانه</p>
+        <p class="deposit-ref-code">{{ deposit.ref_code }}</p>
+        <p class="deposit-ref-hint">این کد را نگه دارید. در صورت تأخیر یا مشکل به پشتیبانی بگویید کد تراکنش در سامانه ما {{ deposit.ref_code }} است.</p>
+
+        <p class="deposit-pay-label" style="margin-top: 16px;">مبلغ</p>
+        <p class="deposit-pay-amount">{{ deposit.amount|floatformat:0 }} <span>تومان</span></p>
+
+        <p class="deposit-pay-label" style="margin-top: 12px;">وضعیت</p>
+        <p class="panel-pill is-pending" style="display:inline-block;">{{ deposit.get_status_display }}</p>
+
+        {% if deposit.bank_tracking %}
+        <p class="deposit-pay-label" style="margin-top: 12px;">پیگیری بانکی</p>
+        <p style="color: var(--cream); margin: 0;">{{ deposit.bank_tracking }}</p>
+        {% endif %}
+      </div>
+
+      <p style="margin-top: 20px;">
+        <a href="{% url 'accounts:wallet' %}" class="btn-gold" style="width:auto;display:inline-flex;padding:0 24px;color:#2a1c0a !important;">بازگشت به کیف پول</a>
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}
