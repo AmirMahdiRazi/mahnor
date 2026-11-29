@@ -1,0 +1,12 @@
+.staff-nav-star {
+  color: #ff6b6b;
+  font-weight: 800;
+  font-size: 1.15em;
+  line-height: 1;
+  margin-right: 2px;
+  animation: staffStarPulse 1.2s ease-in-out infinite;
+}
+@keyframes staffStarPulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.55; transform: scale(1.15); }
+}

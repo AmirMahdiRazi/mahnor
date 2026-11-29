@@ -1,3 +1,5 @@
+{% load static %}
+<link rel="stylesheet" href="{% static 'order/staff-star.css' %}">
 {# nav_active: orders | transactions | products | categories #}
 <nav class="staff-nav" aria-label="بخش‌های پنل" id="staff-main-nav"
      data-alerts-url="{% url 'order:staff_alerts_poll' %}"
