@@ -4,20 +4,28 @@ from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login, logout
 from django.contrib.auth.decorators import login_required
+from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods
 
-from .emails import send_deposit_submitted_notification
+from .emails import send_deposit_submitted_notification, send_withdraw_submitted_notification
 from .forms import (
     MIN_DEPOSIT_RIAL,
     DepositAmountForm,
     DepositProofForm,
     MobileLoginForm,
     RegisterForm,
+    WithdrawRequestForm,
 )
 from .jalali import format_jalali_datetime, format_number
-from .models import Wallet, WalletDeposit, generate_deposit_ref_code
+from .models import (
+    Wallet,
+    WalletDeposit,
+    WalletWithdraw,
+    generate_deposit_ref_code,
+    generate_withdraw_ref_code,
+)
 
 
 def _login_user(request, user):
@@ -90,12 +98,29 @@ def wallet_view(request):
         }
         for d in recent_deposits
     ]
+
+    recent_withdrawals = (
+        WalletWithdraw.objects.filter(user=request.user).order_by("-created_at")[:8]
+    )
+    withdrawals_display = [
+        {
+            "obj": w,
+            "amount_display": format_number(w.amount),
+            "status": w.status,
+            "ref_code": w.ref_code,
+            "status_display": w.get_status_display(),
+            "admin_note": (w.admin_note or "").strip(),
+        }
+        for w in recent_withdrawals
+    ]
+
     return render(
         request,
         "accounts/wallet.html",
         {
             "wallet": wallet,
             "recent_deposits": deposits_display,
+            "recent_withdrawals": withdrawals_display,
             "balance_display": format_number(wallet.balance),
         },
     )
@@ -189,7 +214,6 @@ def deposit_detail(request, ref_code):
             },
         )
 
-    # تأیید / رد / منقضی — نتیجه و پیام ادمین برای کاربر
     if deposit.status in (
         WalletDeposit.STATUS_APPROVED,
         WalletDeposit.STATUS_REJECTED,
@@ -250,5 +274,86 @@ def deposit_detail(request, ref_code):
             "seconds_remaining": deposit.seconds_remaining,
             "amount_display": format_number(deposit.amount),
             "balance_display": format_number(wallet.balance),
+        },
+    )
+
+
+@login_required(login_url="accounts:account")
+@require_http_methods(["GET", "POST"])
+def withdraw_start(request):
+    """درخواست برداشت از موجودی نقدی."""
+    wallet, _ = Wallet.objects.get_or_create(user=request.user)
+    balance = int(wallet.balance)
+
+    if request.method == "POST":
+        form = WithdrawRequestForm(request.POST, available_balance=balance)
+        if form.is_valid():
+            amount = form.cleaned_data["amount"]
+            try:
+                with transaction.atomic():
+                    wallet = Wallet.objects.select_for_update().get(pk=wallet.pk)
+                    if int(wallet.balance) < amount:
+                        messages.error(request, "موجودی کافی نیست.")
+                        return redirect("accounts:withdraw_start")
+
+                    wallet.balance = int(wallet.balance) - amount
+                    wallet.save(update_fields=["balance", "updated_at"])
+
+                    withdraw = WalletWithdraw.objects.create(
+                        user=request.user,
+                        amount=amount,
+                        ref_code=generate_withdraw_ref_code(),
+                        status=WalletWithdraw.STATUS_PENDING,
+                        card_number=form.cleaned_data["card_number"],
+                        user_note=form.cleaned_data.get("user_note") or "",
+                        balance_held=True,
+                    )
+            except Exception as exc:
+                messages.error(request, f"خطا در ثبت درخواست: {exc}")
+                return redirect("accounts:withdraw_start")
+
+            send_withdraw_submitted_notification(withdraw)
+            messages.success(
+                request,
+                "درخواست برداشت ثبت شد و در انتظار بررسی ادمین است. "
+                f"کد پیگیری: {withdraw.ref_code}",
+            )
+            return redirect("accounts:withdraw_detail", ref_code=withdraw.ref_code)
+        else:
+            for field, errs in form.errors.items():
+                for e in errs:
+                    messages.error(request, e)
+    else:
+        form = WithdrawRequestForm(available_balance=balance)
+
+    return render(
+        request,
+        "accounts/withdraw_start.html",
+        {
+            "wallet": wallet,
+            "form": form,
+            "balance_display": format_number(wallet.balance),
+            "balance_raw": int(wallet.balance),
+        },
+    )
+
+
+@login_required(login_url="accounts:account")
+def withdraw_detail(request, ref_code):
+    wallet, _ = Wallet.objects.get_or_create(user=request.user)
+    withdraw = get_object_or_404(
+        WalletWithdraw, ref_code=ref_code, user=request.user
+    )
+    return render(
+        request,
+        "accounts/withdraw_result.html",
+        {
+            "wallet": wallet,
+            "withdraw": withdraw,
+            "amount_display": format_number(withdraw.amount),
+            "balance_display": format_number(wallet.balance),
+            "admin_note": (withdraw.admin_note or "").strip(),
+            "reviewed_display": format_jalali_datetime(withdraw.reviewed_at),
+            "created_display": format_jalali_datetime(withdraw.created_at),
         },
     )
