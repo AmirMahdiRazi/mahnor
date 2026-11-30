@@ -1,3 +1,5 @@
+import re
+
 from django import forms
 from django.contrib.auth.forms import UserCreationForm, UserChangeForm
 from django.contrib.auth import authenticate
@@ -30,6 +32,29 @@ _DIGIT_MAP = str.maketrans(
 
 def normalize_digits(value: str) -> str:
     return (value or "").translate(_DIGIT_MAP)
+
+
+def normalize_iran_mobile(raw: str) -> str:
+    """تبدیل به فرمت استاندارد ۰۹xxxxxxxxx (۱۱ رقم)."""
+    text = normalize_digits((raw or "").strip())
+    # حذف فاصله، خط تیره و +
+    text = re.sub(r"[\s\-()]", "", text)
+    if text.startswith("+"):
+        text = text[1:]
+    digits = "".join(ch for ch in text if ch.isdigit())
+
+    # 98912... → 0912...
+    if digits.startswith("98") and len(digits) == 12:
+        digits = "0" + digits[2:]
+    # 912... (۱۰ رقم بدون صفر) → 0912...
+    if len(digits) == 10 and digits.startswith("9"):
+        digits = "0" + digits
+
+    if not re.fullmatch(r"09\d{9}", digits):
+        raise forms.ValidationError(
+            "شماره موبایل باید ۱۱ رقم باشد و با ۰۹ شروع شود (مثال: ۰۹۱۲۳۴۵۶۷۸۹)."
+        )
+    return digits
 
 
 def validate_iranian_national_id(raw: str) -> str:
@@ -66,8 +91,16 @@ def _current_jalali_ymd() -> tuple[int, int, int]:
 
 class RegisterForm(UserCreationForm):
 
-    first_name = forms.CharField(label="نام", max_length=150)
-    last_name = forms.CharField(label="نام خانوادگی", max_length=150)
+    first_name = forms.CharField(
+        label="نام",
+        max_length=150,
+        error_messages={"required": "نام را وارد کنید."},
+    )
+    last_name = forms.CharField(
+        label="نام خانوادگی",
+        max_length=150,
+        error_messages={"required": "نام خانوادگی را وارد کنید."},
+    )
     national_id = forms.CharField(
         label="کد ملی",
         max_length=10,
@@ -129,12 +162,41 @@ class RegisterForm(UserCreationForm):
     class Meta:
         model = User
         fields = ("mobile", "first_name", "last_name", "national_id")
+        error_messages = {
+            "mobile": {
+                "required": "شماره موبایل را وارد کنید.",
+                "unique": "این شماره موبایل قبلاً ثبت شده است.",
+                "invalid": "شماره موبایل معتبر نیست.",
+            },
+        }
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["mobile"].label = "شماره موبایل"
+        self.fields["mobile"].error_messages.update(
+            {
+                "required": "شماره موبایل را وارد کنید.",
+                "unique": "این شماره موبایل قبلاً ثبت شده است.",
+                "invalid": "شماره موبایل معتبر نیست.",
+            }
+        )
         self.fields["password1"].label = "رمز عبور"
+        self.fields["password1"].error_messages.update(
+            {
+                "required": "رمز عبور را وارد کنید.",
+            }
+        )
         self.fields["password2"].label = "تکرار رمز عبور"
+        self.fields["password2"].error_messages.update(
+            {
+                "required": "تکرار رمز عبور را وارد کنید.",
+            }
+        )
+        # پیام عدم تطابق دو رمز (پیش‌فرض UserCreationForm انگلیسی است)
+        self.error_messages["password_mismatch"] = "دو رمز عبور یکسان نیستند."
+
+    def clean_mobile(self):
+        return normalize_iran_mobile(self.cleaned_data.get("mobile") or "")
 
     def clean_national_id(self):
         nid = validate_iranian_national_id(self.cleaned_data.get("national_id") or "")
@@ -145,6 +207,16 @@ class RegisterForm(UserCreationForm):
             raise forms.ValidationError("این کد ملی قبلاً ثبت شده است.")
         return nid
 
+    def clean_password2(self):
+        password1 = self.cleaned_data.get("password1")
+        password2 = self.cleaned_data.get("password2")
+        if password1 and password2 and password1 != password2:
+            raise forms.ValidationError(
+                self.error_messages["password_mismatch"],
+                code="password_mismatch",
+            )
+        return password2
+
     def clean(self):
         cleaned = super().clean()
         y_raw = normalize_digits(str(cleaned.get("birth_year") or "")).strip()
@@ -152,7 +224,6 @@ class RegisterForm(UserCreationForm):
         d_raw = normalize_digits(str(cleaned.get("birth_day") or "")).strip()
 
         if not (y_raw and m_raw and d_raw):
-            # فیلدهای required جداگانه خطا می‌دهند
             return cleaned
 
         if not (y_raw.isdigit() and m_raw.isdigit() and d_raw.isdigit()):
@@ -176,11 +247,9 @@ class RegisterForm(UserCreationForm):
                 f"روز این ماه باید بین ۱ تا {max_d} باشد." if max_d else "روز معتبر نیست.",
             )
 
-        # تاریخ در آینده (همان سال جاری)
         if not self.errors and (jy, jm, jd) > (cy, cm, cd):
             raise forms.ValidationError("تاریخ تولد نمی‌تواند در آینده باشد.")
 
-        # حداقل سن ۱۸ سال شمسی تقریبی
         if not self.errors:
             age = cy - jy
             if (cm, cd) < (jm, jd):
@@ -196,20 +265,31 @@ class RegisterForm(UserCreationForm):
     def save(self, commit=True):
         user = super().save(commit=False)
         user.national_id = self.cleaned_data["national_id"]
-        user.birth_date = self.cleaned_data["birth_date"]  # شمسی YYYY/MM/DD
+        user.birth_date = self.cleaned_data["birth_date"]
         if commit:
             user.save()
         return user
 
 
 class MobileLoginForm(forms.Form):
-    mobile = forms.CharField(label="شماره موبایل", max_length=11)
-    password = forms.CharField(label="رمز عبور", widget=forms.PasswordInput)
+    mobile = forms.CharField(
+        label="شماره موبایل",
+        max_length=15,
+        error_messages={"required": "شماره موبایل را وارد کنید."},
+    )
+    password = forms.CharField(
+        label="رمز عبور",
+        widget=forms.PasswordInput,
+        error_messages={"required": "رمز عبور را وارد کنید."},
+    )
 
     def __init__(self, request=None, *args, **kwargs):
         self.request = request
         self.user = None
         super().__init__(*args, **kwargs)
+
+    def clean_mobile(self):
+        return normalize_iran_mobile(self.cleaned_data.get("mobile") or "")
 
     def clean(self):
         cleaned_data = super().clean()
