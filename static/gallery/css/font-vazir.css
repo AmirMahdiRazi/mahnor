@@ -1,0 +1,27 @@
+/* یکدست‌سازی فونت: همه جا Vazirmatn */
+:root {
+  --font: "Vazirmatn", Tahoma, "Segoe UI", sans-serif;
+  --display: "Vazirmatn", Tahoma, sans-serif;
+  --latin: "Vazirmatn", Tahoma, sans-serif;
+  --font-fa: "Vazirmatn", Tahoma, sans-serif;
+}
+
+html,
+body {
+  font-family: "Vazirmatn", Tahoma, "Segoe UI", sans-serif;
+}
+
+/* عناوین، لوگو لاتین و جاهایی که قبلاً Amiri / Cormorant بودند */
+.display,
+.section-title,
+.brand-letter,
+.brand-en,
+.brand-monogram,
+.brand-name,
+.card-sign,
+.image-caption,
+.order-invoice-brand,
+.order-invoice-title,
+.order-item-photo .photo-fallback {
+  font-family: "Vazirmatn", Tahoma, sans-serif !important;
+}
