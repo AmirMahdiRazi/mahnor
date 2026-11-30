@@ -1,5 +1,5 @@
 /**
- * نشانگر * روی سفارش‌ها، تراکنش‌ها، واریز و برداشت
+ * نشانگر * روی سفارش‌ها، تراکنش‌ها، واریز، برداشت و تبدیل
  */
 (function () {
   var nav = document.getElementById("staff-main-nav");
@@ -11,6 +11,7 @@
   var KEY_ORDERS = "staff_seen_order_id";
   var KEY_DEP = "staff_seen_deposit_id";
   var KEY_WD = "staff_seen_withdraw_id";
+  var KEY_CV = "staff_seen_convert_id";
 
   function getSeen(key) {
     try {
@@ -39,40 +40,46 @@
     var orderId = parseInt(data.latest_order_id || 0, 10) || 0;
     var depId = parseInt(data.latest_deposit_id || 0, 10) || 0;
     var wdId = parseInt(data.latest_withdraw_id || 0, 10) || 0;
+    var cvId = parseInt(data.latest_convert_id || 0, 10) || 0;
     var pendingDep = parseInt(data.pending_deposit || 0, 10) || 0;
     var pendingWd = parseInt(data.pending_withdraw || 0, 10) || 0;
-    var pendingTx = pendingDep + pendingWd;
+    var pendingCv = parseInt(data.pending_convert || 0, 10) || 0;
+    var pendingTx = pendingDep + pendingWd + pendingCv;
 
-    // با باز بودن بخش، دیده شد
     if (section === "orders" && orderId) setSeen(KEY_ORDERS, orderId);
     if (section === "transactions") {
       if (txKind === "deposit" && depId) setSeen(KEY_DEP, depId);
       if (txKind === "withdraw" && wdId) setSeen(KEY_WD, wdId);
-      // اگر kind خالی بود (صفحه پیش‌فرض واریز) dep را ببین
+      if (txKind === "convert" && cvId) setSeen(KEY_CV, cvId);
       if (!txKind && depId) setSeen(KEY_DEP, depId);
     }
 
     var seenO = getSeen(KEY_ORDERS);
     var seenD = getSeen(KEY_DEP);
     var seenW = getSeen(KEY_WD);
+    var seenC = getSeen(KEY_CV);
 
     var starOrders = section !== "orders" && orderId > seenO;
 
-    // ستاره روی تب واریز / برداشت
     var starDep =
       !(section === "transactions" && (txKind === "deposit" || !txKind)) &&
       (pendingDep > 0 || depId > seenD);
     var starWd =
       !(section === "transactions" && txKind === "withdraw") &&
       (pendingWd > 0 || wdId > seenW);
+    var starCv =
+      !(section === "transactions" && txKind === "convert") &&
+      (pendingCv > 0 || cvId > seenC);
 
-    // ستاره کلی تراکنش‌ها
-    var starTx = section !== "transactions" && (pendingTx > 0 || depId > seenD || wdId > seenW);
+    var starTx =
+      section !== "transactions" &&
+      (pendingTx > 0 || depId > seenD || wdId > seenW || cvId > seenC);
 
     showStar("orders", starOrders);
     showStar("transactions", starTx);
     showStar("deposit", starDep);
     showStar("withdraw", starWd);
+    showStar("convert", starCv);
   }
 
   function poll() {

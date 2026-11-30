@@ -30,21 +30,26 @@
 
   {% if convert.status == 'pending' %}
   <div class="staff-card" style="margin-top:14px;">
-    <form method="post" action="{% url 'order:staff_approve_convert' convert.ref_code %}">
+    <form method="post" id="convert-review-form">
       {% csrf_token %}
-      <label>پیام برای کاربر (اختیاری)
-        <textarea name="admin_note" rows="2" class="staff-input" style="width:100%;margin-top:6px;"></textarea>
+      <label for="id_admin_note">پیام برای کاربر (اختیاری — تأیید یا علت رد)
+        <textarea id="id_admin_note" name="admin_note" rows="3" class="staff-input" style="width:100%;margin-top:6px;box-sizing:border-box;" placeholder="در صورت تأیید یا رد، متن برای کاربر نمایش داده می‌شود"></textarea>
       </label>
-      <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;">
-        <button type="submit" class="staff-search-btn">تأیید و افزودن طلا</button>
+      <div class="staff-review-actions" style="display:flex;flex-wrap:wrap;gap:14px;margin-top:16px;align-items:center;">
+        <button type="submit"
+                class="staff-search-btn"
+                formaction="{% url 'order:staff_approve_convert' convert.ref_code %}"
+                formmethod="post">
+          تأیید و افزودن طلا
+        </button>
+        <button type="submit"
+                class="btn-ghost"
+                style="min-height:44px;padding:0 20px;"
+                formaction="{% url 'order:staff_reject_convert' convert.ref_code %}"
+                formmethod="post">
+          رد و بازگشت مبلغ
+        </button>
       </div>
-    </form>
-    <form method="post" action="{% url 'order:staff_reject_convert' convert.ref_code %}" style="margin-top:12px;">
-      {% csrf_token %}
-      <label>پیام رد (اختیاری)
-        <textarea name="admin_note" rows="2" class="staff-input" style="width:100%;margin-top:6px;"></textarea>
-      </label>
-      <button type="submit" class="btn-ghost" style="margin-top:10px;">رد و بازگشت مبلغ</button>
     </form>
   </div>
   {% endif %}
