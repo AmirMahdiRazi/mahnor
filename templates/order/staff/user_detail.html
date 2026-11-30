@@ -6,6 +6,53 @@
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'order/order.css' %}">
 <link rel="stylesheet" href="{% static 'order/staff.css' %}">
+<style>
+  .field-error-local {
+    display: block;
+    margin-top: 6px;
+    color: #e0a0a0;
+    font-size: 0.85rem;
+    line-height: 1.5;
+  }
+  .pw-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    max-width: 360px;
+  }
+  .pw-row input {
+    flex: 1;
+    min-width: 0;
+  }
+  .pw-toggle {
+    flex-shrink: 0;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: rgba(0,0,0,0.35);
+    color: var(--sand);
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.82rem;
+  }
+  .balance-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 360px;
+    margin-top: 6px;
+  }
+  .balance-row input {
+    flex: 1;
+    min-width: 0;
+  }
+  .balance-unit {
+    color: var(--gold-2);
+    font-size: 0.9rem;
+    white-space: nowrap;
+  }
+</style>
 {% endblock %}
 
 {% block content %}
@@ -25,25 +72,40 @@
 
   <div class="staff-card" style="margin-top:14px;">
     <h2>تغییر رمز عبور</h2>
-    <form method="post" action="{% url 'order:staff_user_set_password' target.pk %}">
+    <form method="post" action="{% url 'order:staff_user_set_password' target.pk %}" id="password-form">
       {% csrf_token %}
       <label>رمز جدید
-        <input type="password" name="password" class="staff-input" style="display:block;width:100%;max-width:320px;margin-top:6px;min-height:44px;padding:8px 12px;box-sizing:border-box;" autocomplete="new-password" required>
+        <div class="pw-row" style="margin-top:6px;">
+          <input type="password" name="password" id="id_password" class="staff-input" style="min-height:44px;padding:8px 12px;box-sizing:border-box;width:100%;" autocomplete="new-password" required>
+          <button type="button" class="pw-toggle" data-target="id_password" aria-label="نمایش رمز">نمایش</button>
+        </div>
       </label>
       <label style="display:block;margin-top:10px;">تکرار رمز
-        <input type="password" name="password2" class="staff-input" style="display:block;width:100%;max-width:320px;margin-top:6px;min-height:44px;padding:8px 12px;box-sizing:border-box;" autocomplete="new-password" required>
+        <div class="pw-row" style="margin-top:6px;">
+          <input type="password" name="password2" id="id_password2" class="staff-input" style="min-height:44px;padding:8px 12px;box-sizing:border-box;width:100%;" autocomplete="new-password" required>
+          <button type="button" class="pw-toggle" data-target="id_password2" aria-label="نمایش رمز">نمایش</button>
+        </div>
       </label>
+      {% for e in password_errors %}
+      <small class="field-error-local">{{ e }}</small>
+      {% endfor %}
       <button type="submit" class="staff-search-btn" style="margin-top:12px;">ذخیره رمز</button>
     </form>
   </div>
 
   <div class="staff-card" style="margin-top:14px;">
-    <h2>تغییر موجودی نقدی (ریال)</h2>
-    <form method="post" action="{% url 'order:staff_user_set_balance' target.pk %}">
+    <h2>تغییر موجودی نقدی</h2>
+    <form method="post" action="{% url 'order:staff_user_set_balance' target.pk %}" id="balance-form">
       {% csrf_token %}
-      <label>موجودی جدید
-        <input type="text" name="balance" value="{{ wallet.balance }}" dir="ltr" inputmode="numeric" class="staff-input" style="display:block;width:100%;max-width:320px;margin-top:6px;min-height:44px;padding:8px 12px;box-sizing:border-box;" required>
+      <label>موجودی جدید (ریال)
+        <div class="balance-row">
+          <input type="text" name="balance" id="id_balance" value="{{ balance_display }}" dir="ltr" inputmode="numeric" class="staff-input" style="min-height:44px;padding:8px 12px;box-sizing:border-box;" required>
+          <span class="balance-unit">ریال</span>
+        </div>
       </label>
+      {% for e in balance_errors %}
+      <small class="field-error-local">{{ e }}</small>
+      {% endfor %}
       <label style="display:block;margin-top:10px;">توضیح (اختیاری)
         <input type="text" name="note" class="staff-input" style="display:block;width:100%;max-width:480px;margin-top:6px;min-height:44px;padding:8px 12px;box-sizing:border-box;" placeholder="مثلاً اصلاح موجودی پس از واریز دستی">
       </label>
@@ -91,4 +153,41 @@
 
 {% block extra_js %}
 <script src="{% static 'order/staff-alerts.js' %}"></script>
+<script>
+(function () {
+  document.querySelectorAll(".pw-toggle").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var input = document.getElementById(btn.getAttribute("data-target"));
+      if (!input) return;
+      if (input.type === "password") {
+        input.type = "text";
+        btn.textContent = "مخفی";
+      } else {
+        input.type = "password";
+        btn.textContent = "نمایش";
+      }
+    });
+  });
+
+  var balanceInput = document.getElementById("id_balance");
+  if (balanceInput) {
+    function formatAmount(val) {
+      var digits = String(val).replace(/[^\d]/g, "");
+      if (!digits) return "";
+      return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    }
+    balanceInput.addEventListener("input", function () {
+      var pos = balanceInput.selectionStart;
+      var before = balanceInput.value.length;
+      balanceInput.value = formatAmount(balanceInput.value);
+      var after = balanceInput.value.length;
+      try {
+        balanceInput.setSelectionRange(Math.max(0, pos + (after - before)), Math.max(0, pos + (after - before)));
+      } catch (e) {}
+    });
+    // مقدار اولیه با جداکننده
+    balanceInput.value = formatAmount(balanceInput.value);
+  }
+})();
+</script>
 {% endblock %}

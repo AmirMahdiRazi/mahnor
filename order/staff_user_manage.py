@@ -7,7 +7,7 @@ from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
-from django.views.decorators.http import require_POST
+from django.views.decorators.http import require_http_methods, require_POST
 
 from accounts.admin_action_model import AdminActionLog
 from accounts.admin_log import log_admin_action
@@ -15,9 +15,7 @@ from accounts.jalali import format_jalali_datetime, format_number
 from accounts.models import User, Wallet
 
 
-@staff_member_required
-def staff_user_detail(request, user_id: int):
-    target = get_object_or_404(User, pk=user_id)
+def _user_detail_context(target, **extra):
     wallet, _ = Wallet.objects.get_or_create(user=target)
     logs = (
         AdminActionLog.objects.filter(target_user=target)
@@ -35,17 +33,25 @@ def staff_user_detail(request, user_id: int):
         }
         for log in logs
     ]
-    return render(
-        request,
-        "order/staff/user_detail.html",
-        {
-            "target": target,
-            "wallet": wallet,
-            "balance_display": format_number(wallet.balance),
-            "melted_display": f"{wallet.melted_gold:.3f}",
-            "logs": log_rows,
-        },
-    )
+    ctx = {
+        "target": target,
+        "wallet": wallet,
+        "balance_display": format_number(wallet.balance),
+        "balance_raw": int(wallet.balance),
+        "melted_display": f"{wallet.melted_gold:.3f}",
+        "logs": log_rows,
+        "password_errors": [],
+        "balance_errors": [],
+    }
+    ctx.update(extra)
+    return ctx
+
+
+@staff_member_required
+@require_http_methods(["GET", "POST"])
+def staff_user_detail(request, user_id: int):
+    target = get_object_or_404(User, pk=user_id)
+    return render(request, "order/staff/user_detail.html", _user_detail_context(target))
 
 
 @staff_member_required
@@ -54,19 +60,24 @@ def staff_user_set_password(request, user_id: int):
     target = get_object_or_404(User, pk=user_id)
     password = (request.POST.get("password") or "").strip()
     password2 = (request.POST.get("password2") or "").strip()
+    errors: list[str] = []
 
     if not password:
-        messages.error(request, "رمز جدید را وارد کنید.")
-        return redirect("order:staff_user_detail", user_id=target.pk)
-    if password != password2:
-        messages.error(request, "تکرار رمز با رمز یکسان نیست.")
-        return redirect("order:staff_user_detail", user_id=target.pk)
-    try:
-        validate_password(password, target)
-    except ValidationError as exc:
-        for e in exc.messages:
-            messages.error(request, e)
-        return redirect("order:staff_user_detail", user_id=target.pk)
+        errors.append("رمز جدید را وارد کنید.")
+    elif password != password2:
+        errors.append("تکرار رمز با رمز یکسان نیست.")
+    else:
+        try:
+            validate_password(password, target)
+        except ValidationError as exc:
+            errors.extend(list(exc.messages))
+
+    if errors:
+        return render(
+            request,
+            "order/staff/user_detail.html",
+            _user_detail_context(target, password_errors=errors),
+        )
 
     target.set_password(password)
     target.save(update_fields=["password"])
@@ -86,18 +97,31 @@ def staff_user_set_password(request, user_id: int):
 @require_POST
 def staff_user_set_balance(request, user_id: int):
     target = get_object_or_404(User, pk=user_id)
-    raw = (request.POST.get("balance") or "").strip().replace(",", "").replace("٬", "")
+    raw = (request.POST.get("balance") or "").strip()
     note = (request.POST.get("note") or "").strip()
+    digits = (
+        raw.replace(",", "")
+        .replace("٬", "")
+        .replace(" ", "")
+        .strip()
+    )
+    errors: list[str] = []
 
-    if not raw.isdigit():
-        messages.error(request, "موجودی باید عدد صحیح (ریال) باشد.")
-        return redirect("order:staff_user_detail", user_id=target.pk)
+    if not digits.isdigit():
+        errors.append("موجودی باید عدد صحیح به ریال باشد.")
+    else:
+        new_balance = int(digits)
+        if new_balance < 0:
+            errors.append("موجودی نمی‌تواند منفی باشد.")
 
-    new_balance = int(raw)
-    if new_balance < 0:
-        messages.error(request, "موجودی نمی‌تواند منفی باشد.")
-        return redirect("order:staff_user_detail", user_id=target.pk)
+    if errors:
+        return render(
+            request,
+            "order/staff/user_detail.html",
+            _user_detail_context(target, balance_errors=errors),
+        )
 
+    new_balance = int(digits)
     with transaction.atomic():
         wallet, _ = Wallet.objects.select_for_update().get_or_create(user=target)
         old = int(wallet.balance)
@@ -107,7 +131,7 @@ def staff_user_set_balance(request, user_id: int):
             actor=request.user,
             target_user=target,
             action=AdminActionLog.ACTION_SET_BALANCE,
-            detail=note or "تغییر دستی موجودی نقدی",
+            detail=note or "تغییر دستی موجودی نقدی (ریال)",
             old_value=str(old),
             new_value=str(new_balance),
         )
