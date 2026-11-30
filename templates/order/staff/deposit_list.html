@@ -11,7 +11,7 @@
 {% block content %}
 <section class="staff-page">
   <h1>تراکنش‌ها</h1>
-  <p class="staff-sub">واریز و برداشت · آخرین‌ها بالا</p>
+  <p class="staff-sub">واریز، برداشت و تبدیل · آخرین‌ها بالا</p>
 
   {% include "order/staff/partials/staff_nav.html" with nav_active="transactions" kind=kind %}
 
@@ -25,6 +25,7 @@
          href="{% url 'order:staff_deposit_list' %}?kind=withdraw&tab=pending">
         برداشت<span class="staff-nav-star" data-star="withdraw" hidden title="برداشت جدید">*</span>
       </a>
+      <a class="staff-tab" href="{% url 'order:staff_convert_list' %}?tab=pending">تبدیل</a>
     </div>
   </div>
 

@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import staff_reports, staff_views, views
+from . import staff_convert, staff_reports, staff_views, views
 
 app_name = "order"
 
@@ -47,6 +47,25 @@ urlpatterns = [
         staff_views.staff_reject_withdraw,
         name="staff_reject_withdraw",
     ),
+
+    path("staff/converts/", staff_convert.staff_convert_list, name="staff_convert_list"),
+    path("staff/converts/poll/", staff_convert.staff_convert_poll, name="staff_convert_poll"),
+    path(
+        "staff/converts/<str:ref_code>/",
+        staff_convert.staff_convert_detail,
+        name="staff_convert_detail",
+    ),
+    path(
+        "staff/converts/<str:ref_code>/approve/",
+        staff_convert.staff_approve_convert,
+        name="staff_approve_convert",
+    ),
+    path(
+        "staff/converts/<str:ref_code>/reject/",
+        staff_convert.staff_reject_convert,
+        name="staff_reject_convert",
+    ),
+    path("staff/settings/", staff_convert.staff_site_settings, name="staff_site_settings"),
 
     path("staff/users/", staff_views.staff_user_list, name="staff_user_list"),
     path("staff/reports/", staff_reports.staff_reports, name="staff_reports"),
