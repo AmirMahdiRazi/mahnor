@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}جزئیات تبدیل | زرین گالری{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'order/order.css' %}">
+<link rel="stylesheet" href="{% static 'order/panel.css' %}">
+<link rel="stylesheet" href="{% static 'order/deposit.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="panel-page">
+  <div class="panel-layout">
+    <aside class="panel-side">
+      <div class="panel-avatar" aria-hidden="true">{{ user.first_name|default:user.mobile|slice:":1"|upper }}</div>
+      <p class="panel-name">{% if user.first_name or user.last_name %}{{ user.first_name }} {{ user.last_name }}{% else %}کاربر زرین گالری{% endif %}</p>
+      <a class="panel-wallet-chip" href="{% url 'accounts:wallet' %}">
+        <span class="panel-wallet-chip-label">کیف پول</span>
+        <span class="panel-wallet-chip-value">{{ balance_display }} ریال</span>
+      </a>
+      <nav aria-label="پنل کاربر">
+        <a href="{% url 'order:order_list' %}">سفارش‌های من</a>
+        <a class="is-active" href="{% url 'accounts:wallet' %}">کیف پول</a>
+        <a href="{% url 'order:cart' %}">سبد خرید</a>
+        <a href="/">بازگشت به ویترین</a>
+      </nav>
+    </aside>
+    <div class="panel-main">
+      <h1>درخواست تبدیل {{ convert.ref_code }}</h1>
+      <p class="panel-sub">وضعیت: <strong>{{ convert.get_status_display }}</strong></p>
+      <div class="deposit-box">
+        <ul class="wallet-total-list" style="list-style:none;padding:0;margin:0;">
+          <li style="display:flex;justify-content:space-between;gap:12px;"><span>مبلغ</span><strong dir="ltr">{{ amount_display }} ریال</strong></li>
+          <li style="display:flex;justify-content:space-between;gap:12px;"><span>کارمزد ({{ fee_percent_display }}٪)</span><strong dir="ltr">{{ fee_display }} ریال</strong></li>
+          <li style="display:flex;justify-content:space-between;gap:12px;"><span>خالص</span><strong dir="ltr">{{ net_display }} ریال</strong></li>
+          <li style="display:flex;justify-content:space-between;gap:12px;"><span>نرخ قفل‌شده</span><strong dir="ltr">{{ rate_display }} ریال/گرم</strong></li>
+          <li style="display:flex;justify-content:space-between;gap:12px;"><span>طلای آب‌شده</span><strong dir="ltr">{{ grams_display }} گرم</strong></li>
+          <li style="display:flex;justify-content:space-between;gap:12px;"><span>زمان ثبت</span><strong>{{ created_display }}</strong></li>
+          {% if reviewed_display %}<li style="display:flex;justify-content:space-between;gap:12px;"><span>زمان بررسی</span><strong>{{ reviewed_display }}</strong></li>{% endif %}
+        </ul>
+        {% if admin_note %}
+        <div style="margin-top:14px;font-size:0.9rem;color:var(--sand);line-height:1.5;padding:10px 12px;border-radius:10px;background:rgba(0,0,0,0.2);border:1px solid var(--line);">
+          <strong style="color:var(--gold-2);">پیام ادمین:</strong> {{ admin_note }}
+        </div>
+        {% endif %}
+      </div>
+      <p style="margin-top:16px;"><a href="{% url 'accounts:wallet' %}" class="btn-ghost" style="width:auto;display:inline-flex;padding:0 18px;">بازگشت به کیف پول</a></p>
+    </div>
+  </div>
+</section>
+{% endblock %}

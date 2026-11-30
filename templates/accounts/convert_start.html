@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}تبدیل به طلای آب‌شده | زرین گالری{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'order/order.css' %}">
+<link rel="stylesheet" href="{% static 'order/panel.css' %}">
+<link rel="stylesheet" href="{% static 'order/deposit.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="panel-page">
+  <div class="panel-layout">
+    <aside class="panel-side">
+      <div class="panel-avatar" aria-hidden="true">{{ user.first_name|default:user.mobile|slice:":1"|upper }}</div>
+      <p class="panel-name">{% if user.first_name or user.last_name %}{{ user.first_name }} {{ user.last_name }}{% else %}کاربر زرین گالری{% endif %}</p>
+      <p class="panel-mobile">{{ user.mobile }}</p>
+      <a class="panel-wallet-chip" href="{% url 'accounts:wallet' %}">
+        <span class="panel-wallet-chip-label">کیف پول</span>
+        <span class="panel-wallet-chip-value">{{ balance_display }} ریال</span>
+      </a>
+      <nav aria-label="پنل کاربر">
+        <a href="{% url 'order:order_list' %}">سفارش‌های من</a>
+        <a class="is-active" href="{% url 'accounts:wallet' %}">کیف پول</a>
+        <a href="{% url 'order:cart' %}">سبد خرید</a>
+        <a href="/">بازگشت به ویترین</a>
+      </nav>
+    </aside>
+
+    <div class="panel-main">
+      <h1>تبدیل نقد به طلای آب‌شده</h1>
+      <p class="panel-sub">مبلغ از موجودی نقد رزرو می‌شود و پس از تأیید ادمین به طلای آب‌شده اضافه می‌گردد.</p>
+
+      <div class="deposit-box">
+        <p style="color: var(--sand); margin: 0 0 8px;">موجودی نقدی: <strong style="color: var(--gold-2);">{{ balance_display }} ریال</strong></p>
+        <p style="color: var(--sand); margin: 0 0 8px;">نرخ لحظه‌ای: <strong style="color: var(--gold-2);" dir="ltr">{% if rate_display %}{{ rate_display }} ریال / گرم{% else %}نامشخص{% endif %}</strong></p>
+        <p style="color: var(--sand); margin: 0 0 12px;">کارمزد: <strong style="color: var(--gold-2);">{{ fee_percent_display }}٪</strong> · حداقل: <strong style="color: var(--gold-2);">{{ min_amount_display }} ریال</strong></p>
+
+        {% if not rate_ok %}
+        <div class="deposit-alert" role="alert"><p>نرخ طلا در حال حاضر در دسترس نیست. کمی بعد دوباره تلاش کنید.</p></div>
+        {% endif %}
+
+        <form method="post" class="deposit-form" novalidate id="convert-form">
+          {% csrf_token %}
+          {% if form.non_field_errors %}
+            <div class="deposit-alert" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>
+          {% endif %}
+
+          <div class="deposit-field">
+            <label for="id_amount">{{ form.amount.label }}</label>
+            {{ form.amount }}
+            {% if form.amount.errors %}<small class="deposit-error">{{ form.amount.errors|striptags }}</small>{% endif %}
+            <button type="button" class="btn-ghost" id="btn-all-balance" style="width:auto;margin-top:8px;min-height:36px;padding:0 14px;font-size:0.85rem;">کل دارایی نقدی</button>
+          </div>
+
+          <div class="deposit-field">
+            <label for="id_user_note">{{ form.user_note.label }}</label>
+            {{ form.user_note }}
+          </div>
+
+          <button type="submit" class="btn-gold deposit-submit" {% if balance_raw < min_amount or not rate_ok %}disabled{% endif %}>ثبت درخواست تبدیل</button>
+        </form>
+
+        <div class="deposit-steps" style="margin-top: 20px;">
+          <p style="color: var(--gold-2); font-weight: 600; margin: 0 0 8px;">نحوه محاسبه</p>
+          <ol style="margin:0;padding-right:18px;color:var(--sand);line-height:1.7;font-size:0.9rem;">
+            <li>مبلغ درخواستی از موجودی نقدی شما <strong>رزرو</strong> می‌شود.</li>
+            <li>کارمزد {{ fee_percent_display }}٪ از همان مبلغ کسر و باقیمانده با نرخ لحظه ثبت به گرم تبدیل می‌شود.</li>
+            <li>نرخ، وزن و کارمزد در همان لحظه قفل و ذخیره می‌شوند.</li>
+            <li>پس از تأیید ادمین، طلای آب‌شده به کیف پول اضافه می‌شود.</li>
+            <li>در صورت رد، مبلغ رزرو‌شده به موجودی نقدی برمی‌گردد.</li>
+          </ol>
+        </div>
+      </div>
+
+      <p style="margin-top: 16px;">
+        <a href="{% url 'accounts:wallet' %}" class="btn-ghost" style="width:auto;display:inline-flex;padding:0 18px;">بازگشت به کیف پول</a>
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  var amountInput = document.getElementById("id_amount");
+  var allBtn = document.getElementById("btn-all-balance");
+  var balance = {{ balance_raw }};
+  var faDigits = {"۰":"0","۱":"1","۲":"2","۳":"3","۴":"4","۵":"5","۶":"6","۷":"7","۸":"8","۹":"9",
+                  "٠":"0","١":"1","٢":"2","٣":"3","٤":"4","٥":"5","٦":"6","٧":"7","٨":"8","٩":"9"};
+  function toEnDigits(s) {
+    return String(s).replace(/[۰-۹٠-٩]/g, function (ch) { return faDigits[ch] || ch; });
+  }
+  function formatAmount(val) {
+    var digits = toEnDigits(val).replace(/[^\d]/g, "");
+    if (!digits) return "";
+    return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  }
+  if (amountInput) {
+    amountInput.addEventListener("input", function () {
+      var pos = amountInput.selectionStart;
+      var before = amountInput.value.length;
+      amountInput.value = formatAmount(amountInput.value);
+      var after = amountInput.value.length;
+      amountInput.setSelectionRange(Math.max(0, pos + (after - before)), Math.max(0, pos + (after - before)));
+    });
+  }
+  if (allBtn && amountInput) {
+    allBtn.addEventListener("click", function () {
+      amountInput.value = formatAmount(String(balance));
+      amountInput.focus();
+    });
+  }
+})();
+</script>
+{% endblock %}
