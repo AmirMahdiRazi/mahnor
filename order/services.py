@@ -9,7 +9,7 @@ from django.db import transaction
 
 from products.models import Product
 
-from .emails import send_order_confirmed_notification
+from .emails import queue_order_confirmed_email
 from .models import (
     Cart,
     CartItem,
@@ -233,8 +233,8 @@ def confirm_order(order: Order, *, actor=None) -> str:
         note="تأیید نهایی سفارش و صدور کد تحویل",
     )
 
-    # بعد از commit تراکنش، ایمیل ارسال شود تا در صورت rollback ایمیل نرود.
-    transaction.on_commit(lambda: send_order_confirmed_notification(order))
+    # ایمیل در پس‌زمینه بعد از commit — درخواست HTTP بلاک نمی‌شود
+    transaction.on_commit(lambda: queue_order_confirmed_email(order))
 
     return pickup_code
 

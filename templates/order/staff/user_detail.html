@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}کاربر {{ target.mobile }} | پنل{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'order/order.css' %}">
+<link rel="stylesheet" href="{% static 'order/staff.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="staff-page">
+  <h1>{{ target.first_name }} {{ target.last_name }}</h1>
+  <p class="staff-sub" dir="ltr" style="text-align:right">{{ target.mobile }} · کد ملی {{ target.national_id|default:"—" }}</p>
+  {% include "order/staff/partials/staff_nav.html" with nav_active="users" %}
+
+  <div class="staff-card">
+    <h2>اطلاعات</h2>
+    <dl class="report-dl">
+      <dt>موجودی نقدی</dt><dd>{{ balance_display }} ریال</dd>
+      <dt>طلای آب‌شده</dt><dd>{{ melted_display }} گرم</dd>
+      <dt>تاریخ تولد</dt><dd>{{ target.birth_date|default:"—" }}</dd>
+    </dl>
+  </div>
+
+  <div class="staff-card" style="margin-top:14px;">
+    <h2>تغییر رمز عبور</h2>
+    <form method="post" action="{% url 'order:staff_user_set_password' target.pk %}">
+      {% csrf_token %}
+      <label>رمز جدید
+        <input type="password" name="password" class="staff-input" style="display:block;width:100%;max-width:320px;margin-top:6px;min-height:44px;padding:8px 12px;box-sizing:border-box;" autocomplete="new-password" required>
+      </label>
+      <label style="display:block;margin-top:10px;">تکرار رمز
+        <input type="password" name="password2" class="staff-input" style="display:block;width:100%;max-width:320px;margin-top:6px;min-height:44px;padding:8px 12px;box-sizing:border-box;" autocomplete="new-password" required>
+      </label>
+      <button type="submit" class="staff-search-btn" style="margin-top:12px;">ذخیره رمز</button>
+    </form>
+  </div>
+
+  <div class="staff-card" style="margin-top:14px;">
+    <h2>تغییر موجودی نقدی (ریال)</h2>
+    <form method="post" action="{% url 'order:staff_user_set_balance' target.pk %}">
+      {% csrf_token %}
+      <label>موجودی جدید
+        <input type="text" name="balance" value="{{ wallet.balance }}" dir="ltr" inputmode="numeric" class="staff-input" style="display:block;width:100%;max-width:320px;margin-top:6px;min-height:44px;padding:8px 12px;box-sizing:border-box;" required>
+      </label>
+      <label style="display:block;margin-top:10px;">توضیح (اختیاری)
+        <input type="text" name="note" class="staff-input" style="display:block;width:100%;max-width:480px;margin-top:6px;min-height:44px;padding:8px 12px;box-sizing:border-box;" placeholder="مثلاً اصلاح موجودی پس از واریز دستی">
+      </label>
+      <button type="submit" class="staff-search-btn" style="margin-top:12px;">ثبت موجودی</button>
+    </form>
+  </div>
+
+  <div class="staff-card" style="margin-top:14px;">
+    <h2>تاریخچه عملیات ادمین</h2>
+    {% if logs %}
+    <div class="staff-table-wrap">
+      <table class="staff-table">
+        <thead>
+          <tr>
+            <th>زمان</th>
+            <th>عملیات</th>
+            <th>قبل</th>
+            <th>بعد</th>
+            <th>ادمین</th>
+            <th>توضیح</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in logs %}
+          <tr>
+            <td>{{ row.when }}</td>
+            <td>{{ row.action_display }}</td>
+            <td dir="ltr" style="text-align:right">{{ row.old_value }}</td>
+            <td dir="ltr" style="text-align:right">{{ row.new_value }}</td>
+            <td dir="ltr" style="text-align:right">{{ row.actor }}</td>
+            <td>{{ row.detail }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <p class="staff-empty" style="margin:0;">هنوز عملیاتی ثبت نشده.</p>
+    {% endif %}
+  </div>
+
+  <p style="margin-top:16px;"><a class="staff-link" href="{% url 'order:staff_user_list' %}">بازگشت به لیست کاربران</a></p>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'order/staff-alerts.js' %}"></script>
+{% endblock %}

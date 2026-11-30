@@ -9,6 +9,7 @@
           <th>تاریخ تولد</th>
           <th>موجودی (ریال)</th>
           <th>عضویت</th>
+          <th></th>
         </tr>
       </thead>
       <tbody>
@@ -20,6 +21,7 @@
             <td dir="ltr" style="text-align:right">{{ row.user.birth_date|default:"—" }}</td>
             <td dir="ltr" style="text-align:right">{{ row.balance_display }}</td>
             <td>{{ row.joined_display }}</td>
+            <td><a class="staff-link" href="{% url 'order:staff_user_detail' row.user.pk %}">مدیریت</a></td>
           </tr>
         {% endfor %}
       </tbody>

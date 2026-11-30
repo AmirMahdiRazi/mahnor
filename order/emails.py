@@ -10,6 +10,8 @@ from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
 from django.utils import timezone
 
+from accounts.async_mail import run_in_background
+
 logger = logging.getLogger(__name__)
 
 
@@ -23,8 +25,6 @@ def _format_toman(amount) -> str:
 def send_order_confirmed_notification(order) -> bool:
     """
     بعد از تأیید نهایی سفارش، جزئیات کامل را برای ایمیل ادمین می‌فرستد.
-
-    در صورت خطا فقط لاگ می‌کند و False برمی‌گرداند تا تأیید سفارش متوقف نشود.
     """
     recipient = getattr(settings, "ORDER_NOTIFICATION_EMAIL", "") or ""
     recipient = recipient.strip()
@@ -94,3 +94,21 @@ def send_order_confirmed_notification(order) -> bool:
             order.tracking_code,
         )
         return False
+
+
+def send_order_confirmed_notification_async(order_id: int) -> None:
+    """بارگذاری سفارش و ارسال ایمیل در پس‌زمینه."""
+    from order.models import Order
+
+    try:
+        order = Order.objects.select_related("user").prefetch_related("items").get(pk=order_id)
+    except Order.DoesNotExist:
+        logger.warning("سفارش #%s برای ایمیل پیدا نشد.", order_id)
+        return
+    send_order_confirmed_notification(order)
+
+
+def queue_order_confirmed_email(order) -> None:
+    """صف ایمیل پس از commit — بلاک‌کننده نیست."""
+    order_id = int(order.pk)
+    run_in_background(send_order_confirmed_notification_async, order_id)
