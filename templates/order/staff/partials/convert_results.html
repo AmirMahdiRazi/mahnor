@@ -1,0 +1,32 @@
+{% if converts %}
+<div class="staff-table-wrap">
+  <table class="staff-table">
+    <thead>
+      <tr>
+        <th>کد</th>
+        <th>کاربر</th>
+        <th>مبلغ</th>
+        <th>گرم</th>
+        <th>وضعیت</th>
+        <th>زمان</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for c in converts %}
+      <tr>
+        <td dir="ltr" style="text-align:right">{{ c.obj.ref_code }}</td>
+        <td>{{ c.obj.user.mobile }}</td>
+        <td dir="ltr" style="text-align:right">{{ c.amount_display }}</td>
+        <td dir="ltr" style="text-align:right">{{ c.grams_display }}</td>
+        <td>{{ c.obj.get_status_display }}</td>
+        <td>{{ c.submitted_display }}</td>
+        <td><a class="staff-link" href="{% url 'order:staff_convert_detail' c.obj.ref_code %}">بررسی</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="staff-empty">موردی یافت نشد.</p>
+{% endif %}

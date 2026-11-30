@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}تبدیل {{ convert.ref_code }} | پنل{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'order/order.css' %}">
+<link rel="stylesheet" href="{% static 'order/staff.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="staff-page">
+  <h1>تبدیل {{ convert.ref_code }}</h1>
+  <p class="staff-sub">{{ convert.user.mobile }} · {{ convert.get_status_display }}</p>
+  {% include "order/staff/partials/staff_nav.html" with nav_active="transactions" kind="convert" %}
+
+  <div class="staff-card">
+    <dl class="report-dl">
+      <dt>مبلغ رزرو‌شده</dt><dd>{{ amount_display }} ریال</dd>
+      <dt>کارمزد</dt><dd>{{ fee_display }} ریال ({{ convert.fee_percent }}٪)</dd>
+      <dt>خالص</dt><dd>{{ net_display }} ریال</dd>
+      <dt>نرخ قفل‌شده</dt><dd>{{ rate_display }} ریال/گرم</dd>
+      <dt>طلای آب‌شده</dt><dd>{{ grams_display }} گرم</dd>
+      <dt>زمان ثبت</dt><dd>{{ created_display }}</dd>
+      {% if reviewed_display %}<dt>زمان بررسی</dt><dd>{{ reviewed_display }}</dd>{% endif %}
+      {% if convert.user_note %}<dt>یادداشت کاربر</dt><dd>{{ convert.user_note }}</dd>{% endif %}
+      {% if convert.admin_note %}<dt>پیام ادمین</dt><dd>{{ convert.admin_note }}</dd>{% endif %}
+    </dl>
+  </div>
+
+  {% if convert.status == 'pending' %}
+  <div class="staff-card" style="margin-top:14px;">
+    <form method="post" action="{% url 'order:staff_approve_convert' convert.ref_code %}">
+      {% csrf_token %}
+      <label>پیام برای کاربر (اختیاری)
+        <textarea name="admin_note" rows="2" class="staff-input" style="width:100%;margin-top:6px;"></textarea>
+      </label>
+      <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;">
+        <button type="submit" class="staff-search-btn">تأیید و افزودن طلا</button>
+      </div>
+    </form>
+    <form method="post" action="{% url 'order:staff_reject_convert' convert.ref_code %}" style="margin-top:12px;">
+      {% csrf_token %}
+      <label>پیام رد (اختیاری)
+        <textarea name="admin_note" rows="2" class="staff-input" style="width:100%;margin-top:6px;"></textarea>
+      </label>
+      <button type="submit" class="btn-ghost" style="margin-top:10px;">رد و بازگشت مبلغ</button>
+    </form>
+  </div>
+  {% endif %}
+
+  <p style="margin-top:16px;"><a href="{% url 'order:staff_convert_list' %}" class="staff-link">بازگشت به لیست</a></p>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'order/staff-alerts.js' %}"></script>
+{% endblock %}

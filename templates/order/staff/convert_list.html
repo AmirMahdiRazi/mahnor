@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}تبدیل‌ها | پنل گالری{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'order/order.css' %}">
+<link rel="stylesheet" href="{% static 'order/staff.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="staff-page">
+  <h1>تبدیل نقد به طلا</h1>
+  <p class="staff-sub">درخواست‌های تبدیل به طلای آب‌شده · آخرین‌ها بالا</p>
+
+  {% include "order/staff/partials/staff_nav.html" with nav_active="transactions" kind="convert" %}
+
+  <div class="staff-toolbar">
+    <div class="staff-tabs" id="tx-kind-tabs">
+      <a class="staff-tab" href="{% url 'order:staff_deposit_list' %}?kind=deposit&tab=pending">واریز</a>
+      <a class="staff-tab" href="{% url 'order:staff_deposit_list' %}?kind=withdraw&tab=pending">برداشت</a>
+      <a class="staff-tab is-active" href="{% url 'order:staff_convert_list' %}?tab=pending">تبدیل</a>
+    </div>
+  </div>
+
+  <div class="staff-toolbar">
+    <div class="staff-tabs">
+      <a class="staff-tab {% if tab == 'pending' %}is-active{% endif %}" href="{% url 'order:staff_convert_list' %}?tab=pending{% if q %}&q={{ q }}{% endif %}">
+        در انتظار <span class="count">({{ counts.pending }})</span>
+      </a>
+      <a class="staff-tab {% if tab == 'reviewed' %}is-active{% endif %}" href="{% url 'order:staff_convert_list' %}?tab=reviewed{% if q %}&q={{ q }}{% endif %}">
+        بررسی‌شده <span class="count">({{ counts.reviewed }})</span>
+      </a>
+    </div>
+    <form class="staff-search" method="get" action="{% url 'order:staff_convert_list' %}">
+      <input type="hidden" name="tab" value="{{ tab }}">
+      <input type="search" name="q" value="{{ q }}" placeholder="کد / موبایل / نام…" autocomplete="off">
+      <button type="submit" class="staff-search-btn">جستجو</button>
+    </form>
+  </div>
+
+  <div id="staff-results">
+    {% include "order/staff/partials/convert_results.html" %}
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'order/staff-alerts.js' %}"></script>
+{% endblock %}
