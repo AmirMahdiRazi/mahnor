@@ -9,6 +9,7 @@ from django.conf import settings
 from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
 
+from .async_mail import run_in_background
 from .jalali import format_jalali_datetime, format_rial
 
 logger = logging.getLogger(__name__)
@@ -75,6 +76,20 @@ def send_deposit_submitted_notification(deposit) -> bool:
         return False
 
 
+def _send_deposit_by_id(deposit_id: int) -> None:
+    from .models import WalletDeposit
+
+    try:
+        deposit = WalletDeposit.objects.select_related("user").get(pk=deposit_id)
+    except WalletDeposit.DoesNotExist:
+        return
+    send_deposit_submitted_notification(deposit)
+
+
+def queue_deposit_submitted_email(deposit) -> None:
+    run_in_background(_send_deposit_by_id, int(deposit.pk))
+
+
 def send_withdraw_submitted_notification(withdraw) -> bool:
     recipient = _admin_recipient()
     if not recipient:
@@ -111,3 +126,17 @@ def send_withdraw_submitted_notification(withdraw) -> bool:
     except Exception:
         logger.exception("خطا در ارسال ایمیل برداشت %s", withdraw.ref_code)
         return False
+
+
+def _send_withdraw_by_id(withdraw_id: int) -> None:
+    from .models import WalletWithdraw
+
+    try:
+        withdraw = WalletWithdraw.objects.select_related("user").get(pk=withdraw_id)
+    except WalletWithdraw.DoesNotExist:
+        return
+    send_withdraw_submitted_notification(withdraw)
+
+
+def queue_withdraw_submitted_email(withdraw) -> None:
+    run_in_background(_send_withdraw_by_id, int(withdraw.pk))
