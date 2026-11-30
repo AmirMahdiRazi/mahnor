@@ -1,6 +1,7 @@
 from django.urls import path
 
 from . import views
+from . import views_convert
 
 app_name = "accounts"
 
@@ -21,10 +22,10 @@ urlpatterns = [
         views.withdraw_detail,
         name="withdraw_detail",
     ),
-    path("wallet/convert/", views.convert_start, name="convert_start"),
+    path("wallet/convert/", views_convert.convert_start, name="convert_start"),
     path(
         "wallet/convert/<str:ref_code>/",
-        views.convert_detail,
+        views_convert.convert_detail,
         name="convert_detail",
     ),
 ]
