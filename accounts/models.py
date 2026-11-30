@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from django.db import models
 from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.core.validators import RegexValidator, MinValueValidator
@@ -38,7 +40,7 @@ class User(AbstractUser):
         unique=True,
         validators=[
             RegexValidator(
-                regex=r"^09\d{9}$",
+                regex=r"^09\\d{9}$",
                 message="شماره تماس باید با 09 شروع شود و 11 رقم باشد.",
             )
         ],
@@ -51,7 +53,6 @@ class User(AbstractUser):
         verbose_name="کد ملی",
         help_text="۱۰ رقم کد ملی",
     )
-    # ذخیره به‌صورت شمسی: ۱۴۰۳/۰۵/۱۵
     birth_date = models.CharField(
         max_length=10,
         null=True,
@@ -214,3 +215,98 @@ class WalletWithdraw(models.Model):
 
     def __str__(self):
         return f"برداشت {self.ref_code} — {self.amount:,.0f} ریال ({self.get_status_display()})"
+
+
+class SiteSettings(models.Model):
+    """تنظیمات سراسری (تک‌ردیف)."""
+
+    convert_fee_percent = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        default=Decimal("3.00"),
+        validators=[MinValueValidator(0)],
+        verbose_name="کارمزد تبدیل نقد→طلا (%)",
+    )
+    convert_min_rial = models.PositiveIntegerField(
+        default=2_000_000,
+        verbose_name="حداقل مبلغ تبدیل (ریال)",
+    )
+    updated_at = models.DateTimeField(auto_now=True, verbose_name="آخرین تغییر")
+
+    class Meta:
+        verbose_name = "تنظیمات سایت"
+        verbose_name_plural = "تنظیمات سایت"
+
+    def __str__(self):
+        return "تنظیمات سایت"
+
+
+def generate_convert_ref_code():
+    for _ in range(40):
+        code = f"{random.randint(10000, 99999)}"
+        if not WalletConvert.objects.filter(ref_code=code).exists():
+            return code
+    return f"{random.randint(10000, 99999)}"
+
+
+class WalletConvert(models.Model):
+    """تبدیل نقد به طلای آب‌شده با رزرو و تأیید ادمین."""
+
+    STATUS_PENDING = "pending"
+    STATUS_APPROVED = "approved"
+    STATUS_REJECTED = "rejected"
+
+    STATUS_CHOICES = [
+        (STATUS_PENDING, "در انتظار بررسی"),
+        (STATUS_APPROVED, "تأیید شده"),
+        (STATUS_REJECTED, "رد شده"),
+    ]
+
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="wallet_converts",
+        verbose_name="کاربر",
+    )
+    ref_code = models.CharField(max_length=5, unique=True, verbose_name="کد پیگیری")
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default=STATUS_PENDING,
+        verbose_name="وضعیت",
+        db_index=True,
+    )
+    amount_rial = models.DecimalField(
+        max_digits=14,
+        decimal_places=0,
+        validators=[MinValueValidator(1)],
+        verbose_name="مبلغ درخواستی (ریال)",
+    )
+    fee_percent = models.DecimalField(
+        max_digits=5, decimal_places=2, verbose_name="درصد کارمزد در لحظه ثبت"
+    )
+    fee_rial = models.DecimalField(
+        max_digits=14, decimal_places=0, verbose_name="مبلغ کارمزد (ریال)"
+    )
+    net_rial = models.DecimalField(
+        max_digits=14, decimal_places=0, verbose_name="مبلغ خالص پس از کارمزد (ریال)"
+    )
+    gold_price_per_gram = models.PositiveIntegerField(
+        verbose_name="نرخ هر گرم طلای آب‌شده در لحظه ثبت"
+    )
+    gold_grams = models.DecimalField(
+        max_digits=12, decimal_places=3, verbose_name="گرم طلای آب‌شده"
+    )
+    user_note = models.TextField(blank=True, verbose_name="توضیح کاربر")
+    admin_note = models.TextField(blank=True, verbose_name="پیام ادمین برای کاربر")
+    balance_held = models.BooleanField(default=True, verbose_name="مبلغ از موجودی رزرو شده")
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="زمان ثبت")
+    reviewed_at = models.DateTimeField(null=True, blank=True, verbose_name="زمان بررسی ادمین")
+
+    class Meta:
+        verbose_name = "تبدیل نقد به طلا"
+        verbose_name_plural = "تبدیل‌های نقد به طلا"
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return f"تبدیل {self.ref_code} — {self.amount_rial:,.0f} ریال ({self.get_status_display()})"
