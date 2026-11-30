@@ -1,7 +1,7 @@
 """ثبت عملیات ادمین روی حساب کاربران."""
 from __future__ import annotations
 
-from .models import AdminActionLog
+from .admin_action_model import AdminActionLog
 
 
 def log_admin_action(

@@ -9,9 +9,10 @@ from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.views.decorators.http import require_POST
 
+from accounts.admin_action_model import AdminActionLog
 from accounts.admin_log import log_admin_action
 from accounts.jalali import format_jalali_datetime, format_number
-from accounts.models import AdminActionLog, User, Wallet
+from accounts.models import User, Wallet
 
 
 @staff_member_required

@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import staff_alerts, staff_convert, staff_reports, staff_views, views
+from . import staff_alerts, staff_convert, staff_reports, staff_user_manage, staff_views, views
 
 app_name = "order"
 
@@ -68,6 +68,17 @@ urlpatterns = [
     path("staff/settings/", staff_convert.staff_site_settings, name="staff_site_settings"),
 
     path("staff/users/", staff_views.staff_user_list, name="staff_user_list"),
+    path("staff/users/<int:user_id>/", staff_user_manage.staff_user_detail, name="staff_user_detail"),
+    path(
+        "staff/users/<int:user_id>/password/",
+        staff_user_manage.staff_user_set_password,
+        name="staff_user_set_password",
+    ),
+    path(
+        "staff/users/<int:user_id>/balance/",
+        staff_user_manage.staff_user_set_balance,
+        name="staff_user_set_balance",
+    ),
     path("staff/reports/", staff_reports.staff_reports, name="staff_reports"),
 
     path("staff/", staff_views.staff_order_list, name="staff_order_list"),
