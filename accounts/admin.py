@@ -5,7 +5,7 @@ from django.utils import timezone
 from django.utils.html import format_html
 
 from .forms import CustomUserCreationForm, CustomUserChangeForm
-from .models import User, Wallet, WalletDeposit, WalletWithdraw
+from .models import SiteSettings, User, Wallet, WalletConvert, WalletDeposit, WalletWithdraw
 
 
 @admin.register(User)
@@ -74,10 +74,52 @@ class WalletAdmin(admin.ModelAdmin):
     ordering = ("-updated_at",)
 
 
+@admin.register(SiteSettings)
+class SiteSettingsAdmin(admin.ModelAdmin):
+    list_display = ("convert_fee_percent", "convert_min_rial", "updated_at")
+
+    def has_add_permission(self, request):
+        return not SiteSettings.objects.exists()
+
+    def has_delete_permission(self, request, obj=None):
+        return False
+
+
+@admin.register(WalletConvert)
+class WalletConvertAdmin(admin.ModelAdmin):
+    list_display = (
+        "ref_code",
+        "user",
+        "amount_rial",
+        "gold_grams",
+        "status",
+        "created_at",
+        "reviewed_at",
+    )
+    list_filter = ("status",)
+    search_fields = ("ref_code", "user__mobile")
+    ordering = ("-created_at",)
+    readonly_fields = (
+        "ref_code",
+        "user",
+        "amount_rial",
+        "fee_percent",
+        "fee_rial",
+        "net_rial",
+        "gold_price_per_gram",
+        "gold_grams",
+        "user_note",
+        "created_at",
+        "reviewed_at",
+        "balance_held",
+    )
+
+    def has_add_permission(self, request):
+        return False
+
+
 @admin.register(WalletDeposit)
 class WalletDepositAdmin(admin.ModelAdmin):
-    """مدیریت تراکنش‌های واریز."""
-
     list_display = (
         "ref_code",
         "user_mobile",

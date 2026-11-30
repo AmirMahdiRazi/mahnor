@@ -2,6 +2,7 @@ from django.urls import path
 
 from . import views
 from . import views_convert
+from . import views_wallet
 
 app_name = "accounts"
 
@@ -9,7 +10,7 @@ urlpatterns = [
     path("", views.account_view, name="account"),
     path("login/", views.login_view, name="login"),
     path("logout/", views.logout_view, name="logout"),
-    path("wallet/", views.wallet_view, name="wallet"),
+    path("wallet/", views_wallet.wallet_view, name="wallet"),
     path("wallet/deposit/", views.deposit_start, name="deposit_start"),
     path(
         "wallet/deposit/<str:ref_code>/",
