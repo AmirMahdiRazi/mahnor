@@ -37,16 +37,13 @@ def normalize_digits(value: str) -> str:
 def normalize_iran_mobile(raw: str) -> str:
     """تبدیل به فرمت استاندارد ۰۹xxxxxxxxx (۱۱ رقم)."""
     text = normalize_digits((raw or "").strip())
-    # حذف فاصله، خط تیره و +
     text = re.sub(r"[\s\-()]", "", text)
     if text.startswith("+"):
         text = text[1:]
     digits = "".join(ch for ch in text if ch.isdigit())
 
-    # 98912... → 0912...
     if digits.startswith("98") and len(digits) == 12:
         digits = "0" + digits[2:]
-    # 912... (۱۰ رقم بدون صفر) → 0912...
     if len(digits) == 10 and digits.startswith("9"):
         digits = "0" + digits
 
@@ -173,6 +170,9 @@ class RegisterForm(UserCreationForm):
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         self.fields["mobile"].label = "شماره موبایل"
+        # اعتبارسنج مدل روی مقدار خام (قبل از نرمال‌سازی) اجرا نشود
+        self.fields["mobile"].validators = []
+        self.fields["mobile"].max_length = 15
         self.fields["mobile"].error_messages.update(
             {
                 "required": "شماره موبایل را وارد کنید.",
@@ -192,7 +192,6 @@ class RegisterForm(UserCreationForm):
                 "required": "تکرار رمز عبور را وارد کنید.",
             }
         )
-        # پیام عدم تطابق دو رمز (پیش‌فرض UserCreationForm انگلیسی است)
         self.error_messages["password_mismatch"] = "دو رمز عبور یکسان نیستند."
 
     def clean_mobile(self):
