@@ -1,4 +1,4 @@
-"""ارسال اعلان ایمیل مربوط به واریز و برداشت کیف پول."""
+"""ارسال اعلان ایمیل مربوط به واریز و برداشت کیف پول (پس‌زمینه)."""
 from __future__ import annotations
 
 import logging
@@ -23,7 +23,7 @@ def _from_email():
     return getattr(settings, "DEFAULT_FROM_EMAIL", None) or settings.EMAIL_HOST_USER
 
 
-def send_deposit_submitted_notification(deposit) -> bool:
+def _send_deposit_submitted_sync(deposit) -> bool:
     recipient = _admin_recipient()
     if not recipient:
         logger.warning("ORDER_NOTIFICATION_EMAIL تنظیم نشده؛ ایمیل واریز %s ارسال نشد.", deposit.ref_code)
@@ -83,14 +83,16 @@ def _send_deposit_by_id(deposit_id: int) -> None:
         deposit = WalletDeposit.objects.select_related("user").get(pk=deposit_id)
     except WalletDeposit.DoesNotExist:
         return
-    send_deposit_submitted_notification(deposit)
+    _send_deposit_submitted_sync(deposit)
 
 
-def queue_deposit_submitted_email(deposit) -> None:
+def send_deposit_submitted_notification(deposit) -> bool:
+    """API عمومی — ایمیل در thread پس‌زمینه."""
     run_in_background(_send_deposit_by_id, int(deposit.pk))
+    return True
 
 
-def send_withdraw_submitted_notification(withdraw) -> bool:
+def _send_withdraw_submitted_sync(withdraw) -> bool:
     recipient = _admin_recipient()
     if not recipient:
         logger.warning("ORDER_NOTIFICATION_EMAIL تنظیم نشده؛ ایمیل برداشت %s ارسال نشد.", withdraw.ref_code)
@@ -135,8 +137,10 @@ def _send_withdraw_by_id(withdraw_id: int) -> None:
         withdraw = WalletWithdraw.objects.select_related("user").get(pk=withdraw_id)
     except WalletWithdraw.DoesNotExist:
         return
-    send_withdraw_submitted_notification(withdraw)
+    _send_withdraw_submitted_sync(withdraw)
 
 
-def queue_withdraw_submitted_email(withdraw) -> None:
+def send_withdraw_submitted_notification(withdraw) -> bool:
+    """API عمومی — ایمیل در thread پس‌زمینه."""
     run_in_background(_send_withdraw_by_id, int(withdraw.pk))
+    return True
