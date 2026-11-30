@@ -30,9 +30,244 @@
       </div>
     </header>
 
-    {% include "home/home_body_a.html" %}
-    {% include "home/home_body_b1.html" %}
-    {% include "home/home_body_b2.html" %}
+    <section class="hero" id="home">
+      <img
+        class="hero-bg"
+        src="{% static 'gallery/img/hero.webp' %}"
+        alt=""
+        width="1792"
+        height="1008"
+        fetchpriority="high"
+        decoding="async"
+      >
+      <div class="hero-shade"></div>
+      <div class="hero-panels hero-panels-story-only">
+        <section class="panel panel-story" aria-labelledby="hero-title">
+          <p class="eyebrow">— خرید و فروش طلا با اطمینان —</p>
+          <h1 class="display" id="hero-title">زیبایی، سرمایه‌ای ماندگار</h1>
+          <p class="lede">در زرین گالری طلای مورد علاقه‌تان را با عیار حک‌شده و فاکتور رسمی می‌خرید. زیبایی که می‌ماند، ارزشی که روشن است.</p>
+          <ul class="perks">
+            <li class="perk"><span class="perk-icon"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M12 3.5 19.5 10 12 20.5 4.5 10 12 3.5Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span>قیمت شفاف طلا</li>
+            <li class="perk"><span class="perk-icon"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M6.5 8.5h11l-.8 11h-9.4l-.8-11Z" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M9 8.5V7.2A3 3 0 0 1 12 4.2 3 3 0 0 1 15 7.2v1.3" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></span>خرید آسان</li>
+            <li class="perk"><span class="perk-icon"><svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M12 3.5 19 6.5V12c0 4-2.8 6.6-7 8.5C7.8 18.6 5 16 5 12V6.5L12 3.5Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span>اصالت تضمینی</li>
+          </ul>
+          <p class="card-sign">ZARRIN <span>· درخشش ماندگار</span></p>
+        </section>
+      </div>
+      <p class="hero-foot">© زرین گالری · زیبایی، سرمایه‌ای ماندگار</p>
+    </section>
+
+    <section class="section section-prices" id="prices" data-prices-url="/gold/prices/">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">نرخ نمایش گالری</p>
+          <h2 class="section-title">قیمت طلا</h2>
+          <div class="section-ornament" aria-hidden="true"><span></span></div>
+          <p class="section-copy">رقم نهایی هنگام صدور فاکتور قطعی می‌شود. این عددها هر ۳۰ ثانیه از آخرین قیمت ذخیره‌شده خوانده می‌شوند.</p>
+          <p class="price-updated" id="price-updated">آخرین به‌روزرسانی: —</p>
+        </div>
+        <div class="price-grid">
+          <article class="price-card">
+            <div class="price-icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none"><rect x="8" y="16" width="32" height="18" rx="2" stroke="currentColor" stroke-width="1.6"/><path d="M12 16V13a2 2 0 0 1 2-2h20a2 2 0 0 1 2 2v3" stroke="currentColor" stroke-width="1.6"/><path d="M16 25h16M16 29h10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            </div>
+            <h3 class="price-name">طلای ۱۸ عیار</h3>
+            <p class="price-value" data-price="gold_18">—</p>
+            <p class="price-unit">تومان / گرم</p>
+            <p class="price-delta" data-change="gold_18"></p>
+          </article>
+          <article class="price-card">
+            <div class="price-icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="16" stroke="currentColor" stroke-width="1.6"/><circle cx="24" cy="24" r="10" stroke="currentColor" stroke-width="1.2"/><path d="M24 16v16M18 24h12" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+            </div>
+            <h3 class="price-name">سکه امامی</h3>
+            <p class="price-value" data-price="coin_emami">—</p>
+            <p class="price-unit">تومان</p>
+            <p class="price-delta" data-change="coin_emami"></p>
+          </article>
+          <article class="price-card">
+            <div class="price-icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="16" stroke="currentColor" stroke-width="1.6"/><path d="M24 14c4 4 4 16 0 20M24 14c-4 4-4 16 0 20" stroke="currentColor" stroke-width="1.3"/><circle cx="24" cy="24" r="3" stroke="currentColor" stroke-width="1.3"/></svg>
+            </div>
+            <h3 class="price-name">سکه آزادی</h3>
+            <p class="price-value" data-price="coin_azadi">—</p>
+            <p class="price-unit">تومان</p>
+            <p class="price-delta" data-change="coin_azadi"></p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-collections" id="collections">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">ویترین</p>
+          <h2 class="section-title">مجموعه‌ها</h2>
+          <div class="section-ornament" aria-hidden="true"><span></span></div>
+          <p class="section-copy">هر کارت، همان دسته را در ویترین پایین باز می‌کند.</p>
+        </div>
+        <div class="collection-grid">
+          {% for category in categories %}
+            <button type="button" class="collection-card" data-open="{{ category.slug }}">
+              {% with cover=category.products.all|first %}
+                {% if cover and cover.image %}
+                  <img src="{{ cover.image.url }}" alt="{{ category.name }}" width="600" height="800" loading="lazy" decoding="async" sizes="(max-width: 640px) 50vw, 25vw">
+                {% else %}
+                  <img src="{% static 'gallery/img/hero.webp' %}" alt="{{ category.name }}" width="600" height="800" loading="lazy" decoding="async" sizes="(max-width: 640px) 50vw, 25vw">
+                {% endif %}
+              {% endwith %}
+              <h3 class="collection-title">{{ category.name }}</h3>
+            </button>
+          {% empty %}
+            <p class="empty-note">هنوز دسته‌ای ثبت نشده است.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-products" id="products">
+      <div class="wrap">
+        <div class="section-head">
+          <p class="kicker">قطعات منتخب</p>
+          <h2 class="section-title">محصولات</h2>
+          <div class="section-ornament" aria-hidden="true"><span></span></div>
+          <p class="section-copy">وزن و عیار روی هر قطعه نوشته شده است. نشان قلب فقط روی همین دستگاه می‌ماند.</p>
+        </div>
+        <div class="filters" role="toolbar" aria-label="دسته محصولات">
+          <button type="button" class="filter is-on" data-filter="all" aria-pressed="true">همه</button>
+          {% for category in categories %}
+            <button type="button" class="filter" data-filter="{{ category.slug }}" aria-pressed="false">{{ category.name }}</button>
+          {% endfor %}
+        </div>
+        <div class="product-grid">
+          {% for product in products %}
+            <article
+              class="product"
+              data-cat="{{ product.category.slug }}"
+              data-weight="{{ product.weight }}"
+              data-wage="{{ product.wage }}"
+              data-karat="{{ product.karat }}"
+            >
+              <a href="{% url 'product_detail' product.code %}" class="product-link">
+                <div class="product-media">
+                  {% if product.image %}
+                    <img src="{{ product.image.url }}" alt="{{ product.name }}" width="600" height="800" loading="lazy" decoding="async" sizes="(max-width: 640px) 100vw, (max-width: 1080px) 50vw, 33vw">
+                  {% else %}
+                    <img src="{% static 'gallery/img/hero.webp' %}" alt="{{ product.name }}" width="600" height="800" loading="lazy" decoding="async" sizes="(max-width: 640px) 100vw, (max-width: 1080px) 50vw, 33vw">
+                  {% endif %}
+                </div>
+                <div class="product-body">
+                  <h3 class="product-name">{{ product.name }}</h3>
+                  <p class="product-meta">{{ product.karat }} عیار · {{ product.weight }} گرم</p>
+                  <p class="product-price" data-product-price>—</p>
+                </div>
+              </a>
+              <button type="button" class="heart" data-id="{{ product.code }}" aria-pressed="false" aria-label="افزودن {{ product.name }} به علاقه‌مندی">
+                <svg viewBox="0 0 24 24" class="icon" aria-hidden="true">
+                  <path d="M12 20s-7-4.4-7-9a4 4 0 0 1 7-2 4 4 0 0 1 7 2c0 4.6-7 9-7 9Z" fill="none" stroke="currentColor" stroke-width="1.5"/>
+                </svg>
+              </button>
+            </article>
+          {% empty %}
+            <p class="empty-note">هنوز محصولی ثبت نشده است.</p>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-about" id="about">
+      <div class="wrap about-grid">
+        <div class="about-photo">
+          <img src="{% static 'gallery/img/salon.webp' %}" alt="زرین گالری" width="1200" height="1600" loading="lazy" decoding="async">
+        </div>
+        <div class="about-copy">
+          <p class="kicker">خانهٔ طلا</p>
+          <h2 class="section-title">درباره ما</h2>
+          <div class="section-ornament" aria-hidden="true"><span></span></div>
+          <p class="section-copy">زرین گالری از سال ۱۳۹۶ ویترین خصوصی طلای ۱۸ عیار در تهران است. هر قطعه پیش از عرضه عیارسنجی می‌شود و با فاکتور رسمی به دست شما می‌رسد؛ بدون میان‌بر در وزن و بدون ابهام در قیمت.</p>
+          <ul class="facts">
+            <li><strong>۱۳۹۶</strong><span>سال گشایش</span></li>
+            <li><strong>۱۸</strong><span>عیار ثابت ویترین</span></li>
+            <li><strong>۱</strong><span>فاکتور برای هر قطعه</span></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-contact" id="contact">
+      <div class="wrap contact-grid">
+        <div class="contact-info">
+          <p class="kicker">بازدید حضوری</p>
+          <h2 class="section-title">تماس با ما</h2>
+          <div class="section-ornament" aria-hidden="true"><span></span></div>
+          <p class="section-copy">برای دیدن قطعه از نزدیک وقت بگیرید. پیام شما در همین صفحه ثبت می‌شود.</p>
+          <ul class="info-list">
+            <li class="info-item">
+              <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M12 21s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10Z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="11" r="1.6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+              <p>تهران، زعفرانیه، زرین گالری<br><small>نوبت‌دهی حضوری</small></p>
+            </li>
+            <li class="info-item">
+              <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 18h2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              <p>۰۲۱−۹۱۰۹۴۵۲۰<br><small>شنبه تا چهارشنبه، ۱۰ تا ۱۹</small></p>
+            </li>
+            <li class="info-item">
+              <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 8v4.5L15 15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              <p>پنجشنبه ۱۰ تا ۱۷<br><small>جمعه‌ها تعطیل</small></p>
+            </li>
+          </ul>
+        </div>
+        <div class="panel contact-panel">
+          <form class="form" id="contact-form" novalidate>
+            <div class="field" data-field="name">
+              <label class="field-label" for="c-name">نام</label>
+              <input class="input input-plain" id="c-name" name="name">
+              <p class="field-error" data-error="name"></p>
+            </div>
+            <div class="field" data-field="phone">
+              <label class="field-label" for="c-phone">شماره تماس</label>
+              <input class="input input-plain" id="c-phone" name="phone" inputmode="tel" placeholder="۰۹۱۲۰۰۰۰۰۰۰">
+              <p class="field-error" data-error="phone"></p>
+            </div>
+            <div class="field" data-field="message">
+              <label class="field-label" for="c-msg">پیام</label>
+              <textarea class="textarea" id="c-msg" name="message" placeholder="مثلاً بازدید انگشتر سولیتر، فردا عصر"></textarea>
+              <p class="field-error" data-error="message"></p>
+            </div>
+            <button class="btn-gold" type="submit">ارسال پیام</button>
+          </form>
+          <div id="contact-done" class="form-success" hidden>
+            <p class="eyebrow">پیام رسید</p>
+            <h3 class="display" id="contact-hello">ممنون</h3>
+            <p class="lede">درخواست بازدید ثبت شد. گالری در ساعت کاری با شما تماس می‌گیرد.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div class="wrap footer-grid">
+        <div class="footer-brand">
+          <a class="brand" href="#home">
+            <span class="brand-diamond" aria-hidden="true"></span>
+            <span class="brand-letter">Z</span>
+            <span class="brand-en">ZARRIN</span>
+            <span class="brand-fa">زرین گالری</span>
+          </a>
+          <p>گالری طلای ۱۸ عیار. هر قطعه با وزن، عیار و فاکتور مشخص.</p>
+        </div>
+        <nav class="footer-links" aria-label="پاورقی">
+          <a href="#products">محصولات</a>
+          <a href="#prices">قیمت طلا</a>
+          <a href="#about">درباره ما</a>
+          <a href="#contact">تماس با ما</a>
+        </nav>
+        <div class="footer-links">
+          <p>تهران، زعفرانیه</p>
+          <p>۰۲۱−۹۱۰۹۴۵۲۰</p>
+        </div>
+      </div>
+      <p class="legal">© ۱۴۰۵ زرین گالری. همه حقوق محفوظ است.</p>
+    </footer>
   </div>
   <script src="{% static 'gallery/js/home.js' %}" defer></script>
 </body>
