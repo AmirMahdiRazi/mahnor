@@ -5,6 +5,14 @@ from django.shortcuts import redirect
 
 
 def gallery_phone() -> str:
+    try:
+        from .site_settings import get_site_settings
+
+        phone = (get_site_settings().gallery_phone or "").strip()
+        if phone:
+            return phone
+    except Exception:
+        pass
     return getattr(settings, "GALLERY_PHONE", "021-00000000")
 
 
@@ -19,7 +27,6 @@ def lock_message_for_user(user) -> str:
 
 
 def block_if_locked(request):
-    """اگر قفل باشد پیام می‌دهد و به کیف پول برمی‌گرداند."""
     if request.user.is_authenticated and is_account_locked(request.user):
         messages.error(
             request,
