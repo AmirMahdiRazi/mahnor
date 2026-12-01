@@ -51,12 +51,13 @@
         <a href="{% url 'accounts:deposit_start' %}" class="btn-gold wallet-action-btn">واریز</a>
         <a href="{% url 'accounts:withdraw_start' %}" class="btn-ghost wallet-action-btn">برداشت</a>
         <a href="{% url 'accounts:convert_start' %}" class="btn-ghost wallet-action-btn">تبدیل به طلا</a>
+        <a href="{% url 'accounts:gold_to_cash_start' %}" class="btn-ghost wallet-action-btn">تبدیل به نقد</a>
       </div>
-      <p class="wallet-actions-note">حداقل واریز ۵٬۰۰۰٬۰۰۰ ریال. تبدیل نقد→طلای آب‌شده با تأیید ادمین.</p>
+      <p class="wallet-actions-note">حداقل واریز ۵٬۰۰۰٬۰۰۰ ریال. تبدیل‌ها با تأیید ادمین انجام می‌شوند.</p>
 
       {% if recent_converts %}
       <div class="wallet-total" style="margin-top: 28px;">
-        <div class="wallet-total-head"><span>آخرین تبدیل‌ها</span></div>
+        <div class="wallet-total-head"><span>آخرین تبدیل‌ها (نقد→طلا)</span></div>
         <ul class="wallet-total-list">
           {% for c in recent_converts %}
           <li style="flex-direction: column; align-items: stretch; gap: 8px;">
@@ -67,6 +68,27 @@
             {% if c.admin_note %}
             <div style="font-size:0.85rem;color:var(--sand);line-height:1.5;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,0.2);border:1px solid var(--line);">
               <strong style="color:var(--gold-2);">پیام ادمین:</strong> {{ c.admin_note }}
+            </div>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+
+      {% if recent_gold_to_cash %}
+      <div class="wallet-total" style="margin-top: 28px;">
+        <div class="wallet-total-head"><span>آخرین تبدیل‌ها (طلا→نقد)</span></div>
+        <ul class="wallet-total-list">
+          {% for g in recent_gold_to_cash %}
+          <li style="flex-direction: column; align-items: stretch; gap: 8px;">
+            <div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;">
+              <span>{{ g.grams_display }} گرم → {{ g.net_display }} ریال · کد {{ g.ref_code }} · {{ g.status_display }}</span>
+              <a href="{% url 'accounts:gold_to_cash_detail' g.ref_code %}" class="btn-ghost" style="width:auto;min-height:32px;padding:0 12px;font-size:0.8rem;">جزئیات</a>
+            </div>
+            {% if g.admin_note %}
+            <div style="font-size:0.85rem;color:var(--sand);line-height:1.5;padding:8px 10px;border-radius:10px;background:rgba(0,0,0,0.2);border:1px solid var(--line);">
+              <strong style="color:var(--gold-2);">پیام ادمین:</strong> {{ g.admin_note }}
             </div>
             {% endif %}
           </li>
