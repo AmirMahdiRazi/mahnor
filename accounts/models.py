@@ -61,9 +61,39 @@ class User(AbstractUser):
         help_text="فرمت YYYY/MM/DD شمسی",
     )
 
+    # قفل حساب توسط ادمین/صاحب گالری
+    account_locked = models.BooleanField(
+        default=False, db_index=True, verbose_name="حساب قفل است"
+    )
+    lock_message_user = models.TextField(
+        blank=True,
+        verbose_name="پیام قفل برای کاربر",
+        help_text="متنی که کاربر عادی هنگام ورود/استفاده می‌بیند",
+    )
+    lock_message_owner = models.TextField(
+        blank=True,
+        verbose_name="توضیح قفل برای صاحب گالری",
+        help_text="علت و اقدام پیشنهادی برای صاحب گالری",
+    )
+    locked_at = models.DateTimeField(null=True, blank=True, verbose_name="زمان قفل")
+    locked_by = models.ForeignKey(
+        "self",
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="users_locked",
+        verbose_name="قفل‌کننده",
+    )
+
     USERNAME_FIELD = "mobile"
     REQUIRED_FIELDS = []
     objects = UserManager()
+
+    def is_gallery_owner(self) -> bool:
+        return bool(self.is_staff and self.is_superuser and self.is_active)
+
+    def is_panel_admin(self) -> bool:
+        return bool(self.is_staff and not self.is_superuser and self.is_active)
 
 
 class Wallet(models.Model):
