@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}درخواست‌های موجودی | پنل{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'order/order.css' %}">
+<link rel="stylesheet" href="{% static 'order/staff.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="staff-page">
+  <h1>درخواست‌های تغییر موجودی</h1>
+  <p class="staff-sub">تأیید یا رد توسط صاحب گالری</p>
+  {% include "order/staff/partials/staff_nav.html" with nav_active="admins" %}
+
+  <div class="staff-toolbar">
+    <a class="staff-tab {% if tab == 'pending' %}is-active{% endif %}" href="{% url 'order:staff_balance_requests' %}?tab=pending">در انتظار</a>
+    <a class="staff-tab {% if tab == 'reviewed' %}is-active{% endif %}" href="{% url 'order:staff_balance_requests' %}?tab=reviewed">بررسی‌شده</a>
+    <a class="staff-tab" href="{% url 'order:staff_admin_list' %}">مدیریت ادمین‌ها</a>
+  </div>
+
+  {% if rows %}
+  {% for r in rows %}
+  <div class="staff-card" style="margin-bottom:14px;">
+    <dl class="report-dl">
+      <dt>کاربر</dt><dd>{{ r.obj.user.mobile }} — {{ r.obj.user.first_name }} {{ r.obj.user.last_name }}</dd>
+      <dt>درخواست‌دهنده</dt><dd>{{ r.obj.requested_by.mobile|default:"—" }}</dd>
+      <dt>موجودی فعلی (وقت درخواست)</dt><dd>{{ r.current_display }} ریال</dd>
+      <dt>موجودی پیشنهادی</dt><dd>{{ r.proposed_display }} ریال</dd>
+      <dt>دلیل</dt><dd>{{ r.obj.reason }}</dd>
+      <dt>زمان</dt><dd>{{ r.created_display }}</dd>
+      <dt>وضعیت</dt><dd>{{ r.obj.get_status_display }}</dd>
+      {% if r.obj.owner_note %}<dt>پیام صاحب</dt><dd>{{ r.obj.owner_note }}</dd>{% endif %}
+    </dl>
+    {% if r.obj.status == 'pending' %}
+    <form method="post" style="margin-top:12px;">
+      {% csrf_token %}
+      <label class="staff-field-label">پیام (اختیاری)
+        <textarea name="owner_note" class="staff-input" rows="2" style="margin-top:6px;"></textarea>
+      </label>
+      <div class="staff-review-actions" style="display:flex;justify-content:space-between;gap:16px;margin-top:12px;">
+        <button type="submit" class="staff-search-btn" formaction="{% url 'order:staff_balance_request_approve' r.obj.pk %}">تأیید و اعمال</button>
+        <button type="submit" class="btn-ghost" formaction="{% url 'order:staff_balance_request_reject' r.obj.pk %}">رد</button>
+      </div>
+    </form>
+    {% endif %}
+  </div>
+  {% endfor %}
+  {% else %}
+  <p class="staff-empty">موردی نیست.</p>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'order/staff-alerts.js' %}"></script>
+{% endblock %}
