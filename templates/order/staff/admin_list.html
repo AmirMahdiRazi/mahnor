@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}مدیریت ادمین‌ها | پنل{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'order/order.css' %}">
+<link rel="stylesheet" href="{% static 'order/staff.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="staff-page">
+  <h1>مدیریت ادمین‌ها</h1>
+  <p class="staff-sub">فقط صاحب گالری · ساخت، فعال و غیرفعال کردن</p>
+  {% include "order/staff/partials/staff_nav.html" with nav_active="admins" %}
+
+  <div class="staff-toolbar">
+    <a class="staff-tab is-active" href="{% url 'order:staff_admin_list' %}">لیست ادمین‌ها</a>
+    <a class="staff-tab" href="{% url 'order:staff_admin_create' %}">ساخت ادمین جدید</a>
+    <a class="staff-tab" href="{% url 'order:staff_balance_requests' %}">درخواست‌های موجودی</a>
+    <form class="staff-search" method="get" action="{% url 'order:staff_admin_list' %}">
+      <input type="search" name="q" value="{{ q }}" class="staff-input" placeholder="موبایل / نام / کد ملی…">
+      <button type="submit" class="staff-search-btn">جستجو</button>
+    </form>
+  </div>
+
+  {% if rows %}
+  <div class="staff-table-wrap">
+    <table class="staff-table">
+      <thead>
+        <tr><th>موبایل</th><th>نام</th><th>وضعیت</th><th>عضویت</th><th></th><th></th></tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td dir="ltr" style="text-align:right">{{ r.obj.mobile }}</td>
+          <td>{{ r.obj.first_name }} {{ r.obj.last_name }}</td>
+          <td>{% if r.active %}فعال{% else %}غیرفعال{% endif %}</td>
+          <td>{{ r.joined }}</td>
+          <td><a class="staff-link" href="{% url 'order:staff_user_detail' r.obj.pk %}">جزئیات / رمز</a></td>
+          <td>
+            <form method="post" action="{% url 'order:staff_admin_toggle' r.obj.pk %}" style="display:inline">
+              {% csrf_token %}
+              <button type="submit" class="btn-ghost" style="min-height:36px;padding:0 12px;">
+                {% if r.active %}غیرفعال{% else %}فعال{% endif %}
+              </button>
+            </form>
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="staff-empty">ادمینی ثبت نشده.</p>
+  {% endif %}
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'order/staff-alerts.js' %}"></script>
+{% endblock %}
