@@ -40,7 +40,6 @@ class User(AbstractUser):
         unique=True,
         validators=[
             RegexValidator(
-                # یک بک‌اسلش: \d یعنی رقم — دو بک‌اسلش اشتباه بود و هیچ شماره‌ای قبول نمی‌شد
                 regex=r"^09\d{9}$",
                 message="شماره موبایل باید با 09 شروع شود و ۱۱ رقم باشد.",
             )
@@ -230,7 +229,18 @@ class SiteSettings(models.Model):
     )
     convert_min_rial = models.PositiveIntegerField(
         default=2_000_000,
-        verbose_name="حداقل مبلغ تبدیل (ریال)",
+        verbose_name="حداقل مبلغ تبدیل نقد→طلا (ریال)",
+    )
+    gold_to_cash_fee_percent = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        default=Decimal("5.00"),
+        validators=[MinValueValidator(0)],
+        verbose_name="کارمزد تبدیل طلا→نقد (%)",
+    )
+    gold_to_cash_min_rial = models.PositiveIntegerField(
+        default=2_000_000,
+        verbose_name="حداقل ارزش تبدیل طلا→نقد (ریال)",
     )
     updated_at = models.DateTimeField(auto_now=True, verbose_name="آخرین تغییر")
 
@@ -311,3 +321,80 @@ class WalletConvert(models.Model):
 
     def __str__(self):
         return f"تبدیل {self.ref_code} — {self.amount_rial:,.0f} ریال ({self.get_status_display()})"
+
+
+def generate_gold_to_cash_ref_code():
+    for _ in range(40):
+        code = f"{random.randint(10000, 99999)}"
+        if not WalletGoldToCash.objects.filter(ref_code=code).exists():
+            return code
+    return f"{random.randint(10000, 99999)}"
+
+
+class WalletGoldToCash(models.Model):
+    """تبدیل طلای آب‌شده به نقد با رزرو گرم و تأیید ادمین."""
+
+    STATUS_PENDING = "pending"
+    STATUS_APPROVED = "approved"
+    STATUS_REJECTED = "rejected"
+
+    STATUS_CHOICES = [
+        (STATUS_PENDING, "در انتظار بررسی"),
+        (STATUS_APPROVED, "تأیید شده"),
+        (STATUS_REJECTED, "رد شده"),
+    ]
+
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name="wallet_gold_to_cash",
+        verbose_name="کاربر",
+    )
+    ref_code = models.CharField(max_length=5, unique=True, verbose_name="کد پیگیری")
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default=STATUS_PENDING,
+        verbose_name="وضعیت",
+        db_index=True,
+    )
+    gold_grams = models.DecimalField(
+        max_digits=12,
+        decimal_places=3,
+        validators=[MinValueValidator(Decimal("0.001"))],
+        verbose_name="گرم طلای آب‌شده",
+    )
+    gold_price_per_gram = models.PositiveIntegerField(
+        verbose_name="نرخ هر گرم در لحظه ثبت",
+    )
+    gross_rial = models.DecimalField(
+        max_digits=14,
+        decimal_places=0,
+        validators=[MinValueValidator(1)],
+        verbose_name="ارزش ناخالص (ریال)",
+    )
+    fee_percent = models.DecimalField(
+        max_digits=5, decimal_places=2, verbose_name="درصد کارمزد در لحظه ثبت"
+    )
+    fee_rial = models.DecimalField(
+        max_digits=14, decimal_places=0, verbose_name="مبلغ کارمزد (ریال)"
+    )
+    net_rial = models.DecimalField(
+        max_digits=14, decimal_places=0, verbose_name="مبلغ خالص پس از کارمزد (ریال)"
+    )
+    user_note = models.TextField(blank=True, verbose_name="توضیح کاربر")
+    admin_note = models.TextField(blank=True, verbose_name="پیام ادمین برای کاربر")
+    gold_held = models.BooleanField(default=True, verbose_name="گرم از موجودی رزرو شده")
+    created_at = models.DateTimeField(auto_now_add=True, verbose_name="زمان ثبت")
+    reviewed_at = models.DateTimeField(null=True, blank=True, verbose_name="زمان بررسی ادمین")
+
+    class Meta:
+        verbose_name = "تبدیل طلا به نقد"
+        verbose_name_plural = "تبدیل‌های طلا به نقد"
+        ordering = ["-created_at"]
+
+    def __str__(self):
+        return (
+            f"طلا→نقد {self.ref_code} — {self.gold_grams} گرم "
+            f"({self.get_status_display()})"
+        )
