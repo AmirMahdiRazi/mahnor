@@ -12,11 +12,74 @@ from django.views.decorators.http import require_http_methods, require_POST
 
 from accounts.admin_action_model import AdminActionLog
 from accounts.admin_log import log_admin_action
-from accounts.forms import normalize_iran_mobile, validate_iranian_national_id
-from accounts.jalali import format_jalali_datetime, format_number
+from accounts.forms import (
+    normalize_digits,
+    normalize_iran_mobile,
+    validate_iranian_national_id,
+)
+from accounts.jalali import format_jalali_datetime, format_number, gregorian_to_jalali
 from accounts.models import User, Wallet
-from accounts.permissions import is_gallery_owner, owner_required
+from accounts.permissions import owner_required
 from accounts.staff_models import BalanceChangeRequest
+
+
+def _err_text(exc) -> str:
+    if hasattr(exc, "messages") and exc.messages:
+        return " ".join(str(m) for m in exc.messages)
+    return str(exc)
+
+
+def _is_jalali_leap(jy: int) -> bool:
+    return (jy % 33) in (1, 5, 9, 13, 17, 22, 26, 30)
+
+
+def _max_day_jalali(jy: int, jm: int) -> int:
+    if 1 <= jm <= 6:
+        return 31
+    if 7 <= jm <= 11:
+        return 30
+    if jm == 12:
+        return 30 if _is_jalali_leap(jy) else 29
+    return 0
+
+
+def _current_jalali_ymd() -> tuple[int, int, int]:
+    now = timezone.localtime(timezone.now()).date()
+    return gregorian_to_jalali(now)
+
+
+def _parse_birth_parts(y_raw, m_raw, d_raw, errors: dict) -> str | None:
+    """برمی‌گرداند YYYY/MM/DD شمسی یا None."""
+    y_raw = normalize_digits(str(y_raw or "")).strip()
+    m_raw = normalize_digits(str(m_raw or "")).strip()
+    d_raw = normalize_digits(str(d_raw or "")).strip()
+    if not (y_raw or m_raw or d_raw):
+        return None  # اختیاری
+    if not (y_raw and m_raw and d_raw):
+        errors["birth_date"] = "سال، ماه و روز را کامل وارد کنید."
+        return None
+    if not (y_raw.isdigit() and m_raw.isdigit() and d_raw.isdigit()):
+        errors["birth_date"] = "سال، ماه و روز باید عددی باشند."
+        return None
+    jy, jm, jd = int(y_raw), int(m_raw), int(d_raw)
+    cy, cm, cd = _current_jalali_ymd()
+    if jy < 1300:
+        errors["birth_year"] = "سال تولد خیلی قدیمی است."
+    if jy > cy:
+        errors["birth_year"] = f"سال تولد نمی‌تواند بعد از {cy} باشد."
+    if not (1 <= jm <= 12):
+        errors["birth_month"] = "ماه باید بین ۱ تا ۱۲ باشد."
+    max_d = _max_day_jalali(jy, jm) if 1 <= jm <= 12 else 31
+    if not (1 <= jd <= max_d):
+        errors["birth_day"] = (
+            f"روز این ماه باید بین ۱ تا {max_d} باشد." if max_d else "روز معتبر نیست."
+        )
+    if errors:
+        return None
+    if (jy, jm, jd) > (cy, cm, cd):
+        errors["birth_date"] = "تاریخ تولد نمی‌تواند در آینده باشد."
+        return None
+    return f"{jy:04d}/{jm:02d}/{jd:02d}"
 
 
 @owner_required
@@ -41,7 +104,7 @@ def staff_admin_list(request):
     return render(
         request,
         "order/staff/admin_list.html",
-        {"rows": rows, "q": q},
+        {"rows": rows, "q": q, "owner_section": "admins"},
     )
 
 
@@ -54,7 +117,9 @@ def staff_admin_create(request):
         "first_name": "",
         "last_name": "",
         "national_id": "",
-        "birth_date": "",
+        "birth_year": "",
+        "birth_month": "",
+        "birth_day": "",
     }
 
     if request.method == "POST":
@@ -63,7 +128,9 @@ def staff_admin_create(request):
             "first_name": (request.POST.get("first_name") or "").strip(),
             "last_name": (request.POST.get("last_name") or "").strip(),
             "national_id": (request.POST.get("national_id") or "").strip(),
-            "birth_date": (request.POST.get("birth_date") or "").strip(),
+            "birth_year": (request.POST.get("birth_year") or "").strip(),
+            "birth_month": (request.POST.get("birth_month") or "").strip(),
+            "birth_day": (request.POST.get("birth_day") or "").strip(),
         }
         password = (request.POST.get("password") or "").strip()
         password2 = (request.POST.get("password2") or "").strip()
@@ -71,7 +138,7 @@ def staff_admin_create(request):
         try:
             data["mobile"] = normalize_iran_mobile(data["mobile"])
         except Exception as exc:
-            errors["mobile"] = str(exc)
+            errors["mobile"] = _err_text(exc)
 
         if not data["first_name"]:
             errors["first_name"] = "نام را وارد کنید."
@@ -81,19 +148,23 @@ def staff_admin_create(request):
         try:
             data["national_id"] = validate_iranian_national_id(data["national_id"])
         except Exception as exc:
-            errors["national_id"] = str(exc)
+            errors["national_id"] = _err_text(exc)
+
+        birth_date = _parse_birth_parts(
+            data["birth_year"], data["birth_month"], data["birth_day"], errors
+        )
 
         if not password:
             errors["password"] = "رمز عبور را وارد کنید."
         elif password != password2:
             errors["password2"] = "تکرار رمز یکسان نیست."
 
-        if data["mobile"] and User.objects.filter(mobile=data["mobile"]).exists():
-            errors["mobile"] = "این موبایل قبلاً ثبت شده."
-        if data.get("national_id") and User.objects.filter(
-            national_id=data["national_id"]
-        ).exists():
-            errors["national_id"] = "این کد ملی قبلاً ثبت شده."
+        if data["mobile"] and not errors.get("mobile"):
+            if User.objects.filter(mobile=data["mobile"]).exists():
+                errors["mobile"] = "این موبایل قبلاً ثبت شده."
+        if data.get("national_id") and not errors.get("national_id"):
+            if User.objects.filter(national_id=data["national_id"]).exists():
+                errors["national_id"] = "این کد ملی قبلاً ثبت شده."
 
         if not errors:
             user = User(
@@ -101,7 +172,7 @@ def staff_admin_create(request):
                 first_name=data["first_name"],
                 last_name=data["last_name"],
                 national_id=data["national_id"] or None,
-                birth_date=data["birth_date"] or None,
+                birth_date=birth_date,
                 is_staff=True,
                 is_superuser=False,
                 is_active=True,
@@ -128,7 +199,7 @@ def staff_admin_create(request):
     return render(
         request,
         "order/staff/admin_create.html",
-        {"data": data, "errors": errors},
+        {"data": data, "errors": errors, "owner_section": "admins"},
     )
 
 
@@ -180,7 +251,7 @@ def staff_balance_requests(request):
     return render(
         request,
         "order/staff/balance_requests.html",
-        {"rows": rows, "tab": tab},
+        {"rows": rows, "tab": tab, "owner_section": "balance_requests"},
     )
 
 
