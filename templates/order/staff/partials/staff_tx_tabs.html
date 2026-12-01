@@ -17,9 +17,11 @@
        href="{% url 'order:staff_gold_to_cash_list' %}?tab=pending">
       طلا→نقد<span class="staff-nav-star" data-star="gold_to_cash" hidden title="تبدیل طلا→نقد جدید">*</span>
     </a>
+    {% if request.user.is_superuser %}
     <a class="staff-tab {% if kind == 'settings' %}is-active{% endif %}"
        href="{% url 'order:staff_site_settings' %}">
       تنظیمات کارمزد / حداقل
     </a>
+    {% endif %}
   </div>
 </div>
