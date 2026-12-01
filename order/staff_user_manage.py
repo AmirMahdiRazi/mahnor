@@ -17,6 +17,30 @@ from accounts.permissions import is_gallery_owner, is_panel_admin, staff_panel_r
 from accounts.staff_models import BalanceChangeRequest
 
 
+def _actor_name(user) -> str:
+    if not user:
+        return "—"
+    name = f"{(user.first_name or '').strip()} {(user.last_name or '').strip()}".strip()
+    return name or getattr(user, "mobile", None) or "—"
+
+
+def _lock_user(target, actor, msg_user: str, msg_owner: str):
+    target.account_locked = True
+    target.lock_message_user = msg_user
+    target.lock_message_owner = msg_owner
+    target.locked_at = timezone.now()
+    target.locked_by = actor
+    target.save(
+        update_fields=[
+            "account_locked",
+            "lock_message_user",
+            "lock_message_owner",
+            "locked_at",
+            "locked_by",
+        ]
+    )
+
+
 def _user_detail_context(request, target, **extra):
     wallet, _ = Wallet.objects.get_or_create(user=target)
     logs = (
@@ -30,7 +54,7 @@ def _user_detail_context(request, target, **extra):
             "detail": log.detail,
             "old_value": log.old_value,
             "new_value": log.new_value,
-            "actor": getattr(log.actor, "mobile", None) or "—",
+            "actor": _actor_name(log.actor),
             "when": format_jalali_datetime(log.created_at),
         }
         for log in logs
@@ -92,7 +116,6 @@ def staff_user_set_password(request, user_id: int):
     target = get_object_or_404(User, pk=user_id)
     actor = request.user
 
-    # ادمین فقط رمز کاربر عادی را عوض می‌کند؛ رمز ادمین/صاحب فقط با صاحب
     if target.is_staff and not is_gallery_owner(actor):
         messages.error(request, "فقط صاحب گالری می‌تواند رمز ادمین را تغییر دهد.")
         return redirect("order:staff_user_detail", user_id=target.pk)
@@ -138,7 +161,6 @@ def staff_user_set_password(request, user_id: int):
 @staff_panel_required
 @require_POST
 def staff_user_set_balance(request, user_id: int):
-    """تغییر مستقیم موجودی — فقط صاحب گالری."""
     target = get_object_or_404(User, pk=user_id)
     if not is_gallery_owner(request.user):
         messages.error(request, "فقط صاحب گالری می‌تواند موجودی را مستقیم تغییر دهد.")
@@ -191,7 +213,7 @@ def staff_user_set_balance(request, user_id: int):
 @staff_panel_required
 @require_POST
 def staff_user_request_balance(request, user_id: int):
-    """ادمین: درخواست تغییر موجودی برای تأیید صاحب گالری."""
+    """ادمین: درخواست تغییر موجودی + قفل حساب تا رسیدگی صاحب گالری."""
     target = get_object_or_404(User, pk=user_id)
     if not is_panel_admin(request.user):
         messages.error(request, "این بخش برای ادمین عملیاتی است.")
@@ -222,23 +244,43 @@ def staff_user_request_balance(request, user_id: int):
 
     wallet, _ = Wallet.objects.get_or_create(user=target)
     proposed = int(digits)
-    BalanceChangeRequest.objects.create(
-        user=target,
-        requested_by=request.user,
-        current_balance=int(wallet.balance),
-        proposed_balance=proposed,
-        reason=reason,
-        status=BalanceChangeRequest.STATUS_PENDING,
+    msg_user = (
+        "حساب شما به‌دلیل بررسی موجودی موقتاً محدود شده است. "
+        "امکان انجام تراکنش تا پایان بررسی وجود ندارد."
     )
-    log_admin_action(
-        actor=request.user,
-        target_user=target,
-        action=AdminActionLog.ACTION_REQUEST_BALANCE,
-        detail=reason,
-        old_value=str(int(wallet.balance)),
-        new_value=str(proposed),
+    msg_owner = reason
+
+    with transaction.atomic():
+        BalanceChangeRequest.objects.create(
+            user=target,
+            requested_by=request.user,
+            current_balance=int(wallet.balance),
+            proposed_balance=proposed,
+            reason=reason,
+            status=BalanceChangeRequest.STATUS_PENDING,
+        )
+        _lock_user(target, request.user, msg_user, msg_owner)
+        log_admin_action(
+            actor=request.user,
+            target_user=target,
+            action=AdminActionLog.ACTION_REQUEST_BALANCE,
+            detail=f"{msg_owner}\n────────\n{msg_user}",
+            old_value=str(int(wallet.balance)),
+            new_value=str(proposed),
+        )
+        log_admin_action(
+            actor=request.user,
+            target_user=target,
+            action=AdminActionLog.ACTION_LOCK_ACCOUNT,
+            detail=f"{msg_owner}\n────────\n{msg_user}",
+            old_value="unlocked",
+            new_value="locked",
+        )
+
+    messages.success(
+        request,
+        "درخواست ثبت شد و حساب کاربر تا رسیدگی صاحب گالری قفل شد.",
     )
-    messages.success(request, "درخواست تغییر موجودی برای صاحب گالری ثبت شد.")
     return redirect("order:staff_user_detail", user_id=target.pk)
 
 
@@ -269,25 +311,12 @@ def staff_user_lock(request, user_id: int):
             _user_detail_context(request, target, lock_errors=errors),
         )
 
-    target.account_locked = True
-    target.lock_message_user = msg_user
-    target.lock_message_owner = msg_owner
-    target.locked_at = timezone.now()
-    target.locked_by = actor
-    target.save(
-        update_fields=[
-            "account_locked",
-            "lock_message_user",
-            "lock_message_owner",
-            "locked_at",
-            "locked_by",
-        ]
-    )
+    _lock_user(target, actor, msg_user, msg_owner)
     log_admin_action(
         actor=actor,
         target_user=target,
         action=AdminActionLog.ACTION_LOCK_ACCOUNT,
-        detail=f"کاربر: {msg_user} | صاحب: {msg_owner}",
+        detail=f"{msg_owner}\n────────\n{msg_user}",
         old_value="unlocked",
         new_value="locked",
     )
