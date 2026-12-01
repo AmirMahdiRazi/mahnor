@@ -150,9 +150,27 @@ def staff_site_settings(request):
     if request.method == "POST":
         try:
             fee = request.POST.get("convert_fee_percent", "").strip().replace(",", ".")
-            mn = request.POST.get("convert_min_rial", "").strip().replace(",", "").replace("٬", "")
+            mn = (
+                request.POST.get("convert_min_rial", "")
+                .strip()
+                .replace(",", "")
+                .replace("٬", "")
+            )
+            g2c_fee = (
+                request.POST.get("gold_to_cash_fee_percent", "")
+                .strip()
+                .replace(",", ".")
+            )
+            g2c_min = (
+                request.POST.get("gold_to_cash_min_rial", "")
+                .strip()
+                .replace(",", "")
+                .replace("٬", "")
+            )
             obj.convert_fee_percent = fee
             obj.convert_min_rial = int(mn)
+            obj.gold_to_cash_fee_percent = g2c_fee
+            obj.gold_to_cash_min_rial = int(g2c_min)
             obj.full_clean()
             obj.save()
             messages.success(request, "تنظیمات ذخیره شد.")
@@ -166,5 +184,7 @@ def staff_site_settings(request):
             "settings_obj": obj,
             "fee_display": str(obj.convert_fee_percent),
             "min_display": format_number(obj.convert_min_rial),
+            "g2c_fee_display": str(obj.gold_to_cash_fee_percent),
+            "g2c_min_display": format_number(obj.gold_to_cash_min_rial),
         },
     )
