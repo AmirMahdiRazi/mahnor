@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}تبدیل‌ها | پنل گالری{% endblock %}
+{% block title %}نقد → طلا | پنل گالری{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'order/order.css' %}">
@@ -24,7 +24,10 @@
         برداشت<span class="staff-nav-star" data-star="withdraw" hidden title="برداشت جدید">*</span>
       </a>
       <a class="staff-tab is-active" href="{% url 'order:staff_convert_list' %}?tab=pending">
-        تبدیل<span class="staff-nav-star" data-star="convert" hidden title="تبدیل جدید">*</span>
+        نقد→طلا<span class="staff-nav-star" data-star="convert" hidden title="تبدیل نقد→طلا جدید">*</span>
+      </a>
+      <a class="staff-tab" href="{% url 'order:staff_gold_to_cash_list' %}?tab=pending">
+        طلا→نقد<span class="staff-nav-star" data-star="gold_to_cash" hidden title="تبدیل طلا→نقد جدید">*</span>
       </a>
     </div>
   </div>
