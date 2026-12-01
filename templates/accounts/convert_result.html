@@ -41,11 +41,19 @@
         </ul>
         {% if admin_note %}
         <div style="margin-top:14px;font-size:0.9rem;color:var(--sand);line-height:1.5;padding:10px 12px;border-radius:10px;background:rgba(0,0,0,0.2);border:1px solid var(--line);">
-          <strong style="color:var(--gold-2);">پیام ادمین:</strong> {{ admin_note }}
+          <strong style="color:var(--gold-2);">پیام:</strong> {{ admin_note }}
         </div>
         {% endif %}
       </div>
-      <p style="margin-top:16px;"><a href="{% url 'accounts:wallet' %}" class="btn-ghost" style="width:auto;display:inline-flex;padding:0 18px;">بازگشت به کیف پول</a></p>
+      <p style="margin-top:16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+        <a href="{% url 'accounts:wallet' %}" class="btn-ghost" style="width:auto;display:inline-flex;padding:0 18px;">بازگشت به کیف پول</a>
+        {% if can_cancel %}
+        <form method="post" action="{% url 'accounts:convert_cancel' convert.ref_code %}" onsubmit="return confirm('درخواست تبدیل لغو شود و مبلغ به موجودی برگردد؟');">
+          {% csrf_token %}
+          <button type="submit" class="btn-ghost" style="width:auto;min-height:44px;padding:0 18px;border-color:rgba(200,80,80,0.5);color:#e8a0a0;">لغو درخواست</button>
+        </form>
+        {% endif %}
+      </p>
     </div>
   </div>
 </section>
