@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import staff_alerts, staff_convert, staff_reports, staff_user_manage, staff_views, views
+from . import staff_alerts, staff_convert, staff_gold_to_cash, staff_reports, staff_user_manage, staff_views, views
 
 app_name = "order"
 
@@ -65,6 +65,33 @@ urlpatterns = [
         staff_convert.staff_reject_convert,
         name="staff_reject_convert",
     ),
+
+    path(
+        "staff/gold-to-cash/",
+        staff_gold_to_cash.staff_gold_to_cash_list,
+        name="staff_gold_to_cash_list",
+    ),
+    path(
+        "staff/gold-to-cash/poll/",
+        staff_gold_to_cash.staff_gold_to_cash_poll,
+        name="staff_gold_to_cash_poll",
+    ),
+    path(
+        "staff/gold-to-cash/<str:ref_code>/",
+        staff_gold_to_cash.staff_gold_to_cash_detail,
+        name="staff_gold_to_cash_detail",
+    ),
+    path(
+        "staff/gold-to-cash/<str:ref_code>/approve/",
+        staff_gold_to_cash.staff_approve_gold_to_cash,
+        name="staff_approve_gold_to_cash",
+    ),
+    path(
+        "staff/gold-to-cash/<str:ref_code>/reject/",
+        staff_gold_to_cash.staff_reject_gold_to_cash,
+        name="staff_reject_gold_to_cash",
+    ),
+
     path("staff/settings/", staff_convert.staff_site_settings, name="staff_site_settings"),
 
     path("staff/users/", staff_views.staff_user_list, name="staff_user_list"),
