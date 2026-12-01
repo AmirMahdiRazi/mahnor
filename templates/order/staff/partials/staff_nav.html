@@ -25,9 +25,10 @@
 {% if request.user.is_superuser %}
 <div class="staff-toolbar" style="margin-top:-4px;margin-bottom:14px;">
   <div class="staff-tabs">
-    <a class="staff-tab {% if nav_active == 'admins' %}is-active{% endif %}"
+    <a class="staff-tab {% if owner_section == 'admins' or nav_active == 'admins' %}is-active{% endif %}"
        href="{% url 'order:staff_admin_list' %}">مدیریت ادمین‌ها</a>
-    <a class="staff-tab" href="{% url 'order:staff_balance_requests' %}">درخواست‌های موجودی</a>
+    <a class="staff-tab {% if owner_section == 'balance_requests' %}is-active{% endif %}"
+       href="{% url 'order:staff_balance_requests' %}">درخواست‌های موجودی</a>
   </div>
 </div>
 {% endif %}
