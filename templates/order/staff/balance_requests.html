@@ -15,8 +15,8 @@
   {% include "order/staff/partials/staff_nav.html" with nav_active="admins" owner_section="balance_requests" %}
 
   <div class="staff-toolbar">
-    <a class="staff-tab {% if tab == 'pending' %}is-active{% endif %}" href="{% url 'order:staff_balance_requests' %}?tab=pending">در انتظار</a>
-    <a class="staff-tab {% if tab == 'reviewed' %}is-active{% endif %}" href="{% url 'order:staff_balance_requests' %}?tab=reviewed">بررسی‌شده</a>
+    <a class="staff-tab {% if tab == 'pending' %}is-active{% endif %}" href="{% url 'order:staff_balance_requests' %}?tab=pending">در انتظار ({{ counts.pending }})</a>
+    <a class="staff-tab {% if tab == 'reviewed' %}is-active{% endif %}" href="{% url 'order:staff_balance_requests' %}?tab=reviewed">بررسی‌شده ({{ counts.reviewed }})</a>
   </div>
 
   {% if rows %}
