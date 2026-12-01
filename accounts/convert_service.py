@@ -13,10 +13,6 @@ from .site_settings import get_site_settings
 
 
 def compute_convert_quote(amount_rial: int) -> dict:
-    """
-    بر اساس مبلغ، کارمزد و نرخ زنده، وزن طلا را حساب می‌کند.
-    amount_rial از موجودی کسر/رزرو می‌شود؛ کارمزد از همان مبلغ کم می‌شود.
-    """
     amount_rial = int(amount_rial)
     settings_obj = get_site_settings()
     fee_percent = Decimal(settings_obj.convert_fee_percent)
@@ -125,3 +121,10 @@ def reject_convert(convert: WalletConvert, *, admin_note: str = "") -> WalletCon
             update_fields=["status", "reviewed_at", "balance_held", "admin_note"]
         )
     return convert
+
+
+def cancel_convert_by_user(convert: WalletConvert, *, user) -> WalletConvert:
+    """لغو توسط کاربر قبل از بررسی ادمین — مبلغ رزرو به نقد برمی‌گردد."""
+    if convert.user_id != user.pk:
+        raise ValueError("اجازه لغو این درخواست را ندارید.")
+    return reject_convert(convert, admin_note="لغو توسط کاربر")
