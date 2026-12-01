@@ -10,6 +10,7 @@ from gold.pricing import get_live_gold_18_per_gram
 from .forms_gold_to_cash import GoldToCashRequestForm
 from .gold_to_cash_service import create_gold_to_cash_request
 from .jalali import format_jalali_datetime, format_number
+from .locks import block_if_locked
 from .models import Wallet, WalletGoldToCash
 from .site_settings import get_site_settings
 
@@ -17,6 +18,10 @@ from .site_settings import get_site_settings
 @login_required(login_url="accounts:account")
 @require_http_methods(["GET", "POST"])
 def gold_to_cash_start(request):
+    blocked = block_if_locked(request)
+    if blocked:
+        return blocked
+
     wallet, _ = Wallet.objects.get_or_create(user=request.user)
     available = Decimal(wallet.melted_gold).quantize(Decimal("0.001"))
     settings_obj = get_site_settings()
@@ -26,7 +31,6 @@ def gold_to_cash_start(request):
     rate_ok = bool(rate and int(rate) > 0)
     min_grams_approx = ""
     if rate_ok and int(rate) > 0:
-        # حداقل گرم تقریبی برای رسیدن به min_rial
         from decimal import ROUND_UP
 
         min_g = (Decimal(min_rial) / Decimal(int(rate))).quantize(
