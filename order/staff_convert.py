@@ -1,3 +1,5 @@
+from decimal import Decimal, InvalidOperation
+
 from django.contrib import messages
 from django.contrib.admin.views.decorators import staff_member_required
 from django.db.models import Count, Q
@@ -144,47 +146,79 @@ def staff_reject_convert(request, ref_code):
     return redirect("order:staff_convert_list")
 
 
+def _parse_percent(raw: str, field_errors: dict, key: str):
+    text = (raw or "").strip().replace(",", ".").replace("٬", "")
+    if not text:
+        field_errors[key] = "این فیلد را پر کنید."
+        return None
+    try:
+        val = Decimal(text)
+    except (InvalidOperation, ValueError):
+        field_errors[key] = "عدد معتبر وارد کنید."
+        return None
+    if val < 0:
+        field_errors[key] = "کارمزد نمی‌تواند منفی باشد."
+        return None
+    if val > 100:
+        field_errors[key] = "کارمزد نمی‌تواند بیشتر از ۱۰۰٪ باشد."
+        return None
+    return val
+
+
+def _parse_min_rial(raw: str, field_errors: dict, key: str):
+    text = (raw or "").strip().replace(",", "").replace("٬", "").replace(" ", "")
+    if not text:
+        field_errors[key] = "این فیلد را پر کنید."
+        return None
+    if not text.isdigit():
+        field_errors[key] = "فقط عدد صحیح وارد کنید."
+        return None
+    val = int(text)
+    if val < 0:
+        field_errors[key] = "حداقل نمی‌تواند منفی باشد."
+        return None
+    return val
+
+
 @staff_member_required
 def staff_site_settings(request):
     obj = get_site_settings()
+    field_errors = {}
+    # مقادیر نمایش‌داده‌شده در فرم (پس از POST ناموفق همان ورودی کاربر)
+    fee_display = str(obj.convert_fee_percent)
+    min_raw = str(obj.convert_min_rial)
+    g2c_fee_display = str(obj.gold_to_cash_fee_percent)
+    g2c_min_raw = str(obj.gold_to_cash_min_rial)
+
     if request.method == "POST":
-        try:
-            fee = request.POST.get("convert_fee_percent", "").strip().replace(",", ".")
-            mn = (
-                request.POST.get("convert_min_rial", "")
-                .strip()
-                .replace(",", "")
-                .replace("٬", "")
-            )
-            g2c_fee = (
-                request.POST.get("gold_to_cash_fee_percent", "")
-                .strip()
-                .replace(",", ".")
-            )
-            g2c_min = (
-                request.POST.get("gold_to_cash_min_rial", "")
-                .strip()
-                .replace(",", "")
-                .replace("٬", "")
-            )
+        fee_display = request.POST.get("convert_fee_percent", fee_display)
+        min_raw = request.POST.get("convert_min_rial", min_raw)
+        g2c_fee_display = request.POST.get("gold_to_cash_fee_percent", g2c_fee_display)
+        g2c_min_raw = request.POST.get("gold_to_cash_min_rial", g2c_min_raw)
+
+        fee = _parse_percent(fee_display, field_errors, "convert_fee_percent")
+        mn = _parse_min_rial(min_raw, field_errors, "convert_min_rial")
+        g2c_fee = _parse_percent(g2c_fee_display, field_errors, "gold_to_cash_fee_percent")
+        g2c_min = _parse_min_rial(g2c_min_raw, field_errors, "gold_to_cash_min_rial")
+
+        if not field_errors:
             obj.convert_fee_percent = fee
-            obj.convert_min_rial = int(mn)
+            obj.convert_min_rial = mn
             obj.gold_to_cash_fee_percent = g2c_fee
-            obj.gold_to_cash_min_rial = int(g2c_min)
-            obj.full_clean()
+            obj.gold_to_cash_min_rial = g2c_min
             obj.save()
             messages.success(request, "تنظیمات ذخیره شد.")
             return redirect("order:staff_site_settings")
-        except Exception as exc:
-            messages.error(request, f"خطا در ذخیره: {exc}")
+
     return render(
         request,
         "order/staff/site_settings.html",
         {
             "settings_obj": obj,
-            "fee_display": str(obj.convert_fee_percent),
-            "min_display": format_number(obj.convert_min_rial),
-            "g2c_fee_display": str(obj.gold_to_cash_fee_percent),
-            "g2c_min_display": format_number(obj.gold_to_cash_min_rial),
+            "fee_display": fee_display,
+            "min_display": min_raw,
+            "g2c_fee_display": g2c_fee_display,
+            "g2c_min_display": g2c_min_raw,
+            "field_errors": field_errors,
         },
     )
