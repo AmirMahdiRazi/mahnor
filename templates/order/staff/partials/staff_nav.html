@@ -4,6 +4,7 @@
 <nav class="staff-nav staff-nav-6" aria-label="بخش‌های پنل" id="staff-main-nav"
      data-alerts-url="{% url 'order:staff_alerts_poll' %}"
      data-section="{{ nav_active }}"
+     data-owner-section="{{ owner_section|default:'' }}"
      data-tx-kind="{{ kind|default:'' }}">
   <a class="staff-nav-item {% if nav_active == 'orders' %}is-active{% endif %}"
      href="{% url 'order:staff_order_list' %}" data-nav="orders">
@@ -28,7 +29,9 @@
     <a class="staff-tab {% if owner_section == 'admins' %}is-active{% endif %}"
        href="{% url 'order:staff_admin_list' %}">مدیریت ادمین‌ها</a>
     <a class="staff-tab {% if owner_section == 'balance_requests' %}is-active{% endif %}"
-       href="{% url 'order:staff_balance_requests' %}">درخواست‌های موجودی</a>
+       href="{% url 'order:staff_balance_requests' %}">
+      درخواست‌های موجودی<span class="staff-nav-star" data-star="balance_requests" hidden title="مورد جدید">*</span>
+    </a>
   </div>
 </div>
 {% endif %}
