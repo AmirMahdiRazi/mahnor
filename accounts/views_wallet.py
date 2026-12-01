@@ -2,6 +2,7 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
 
 from .jalali import format_number
+from .locks import gallery_phone, is_account_locked, lock_message_for_user
 from .models import Wallet, WalletConvert, WalletDeposit, WalletGoldToCash, WalletWithdraw
 
 
@@ -77,6 +78,7 @@ def wallet_view(request):
         for g in recent_g2c
     ]
 
+    locked = is_account_locked(request.user)
     return render(
         request,
         "accounts/wallet.html",
@@ -87,5 +89,8 @@ def wallet_view(request):
             "recent_converts": converts_display,
             "recent_gold_to_cash": g2c_display,
             "balance_display": format_number(wallet.balance),
+            "account_locked": locked,
+            "lock_message_user": lock_message_for_user(request.user) if locked else "",
+            "gallery_phone": gallery_phone(),
         },
     )
