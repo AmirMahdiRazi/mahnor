@@ -10,7 +10,7 @@ from django.views.decorators.http import require_GET, require_POST
 from accounts.convert_service import approve_convert, reject_convert
 from accounts.jalali import format_jalali_datetime, format_number
 from accounts.models import WalletConvert
-from accounts.permissions import is_gallery_owner, owner_required
+from accounts.permissions import owner_required
 from accounts.site_settings import get_site_settings
 
 
@@ -183,19 +183,25 @@ def _parse_min_rial(raw: str, field_errors: dict, key: str):
 
 @owner_required
 def staff_site_settings(request):
-    """تنظیمات کارمزد — فقط صاحب گالری."""
+    """تنظیمات کارمزد + اطلاعات گالری — فقط صاحب گالری."""
     obj = get_site_settings()
     field_errors = {}
     fee_display = str(obj.convert_fee_percent)
     min_raw = str(obj.convert_min_rial)
     g2c_fee_display = str(obj.gold_to_cash_fee_percent)
     g2c_min_raw = str(obj.gold_to_cash_min_rial)
+    gallery_phone = obj.gallery_phone or ""
+    gallery_address = obj.gallery_address or ""
+    about_us = obj.about_us or ""
 
     if request.method == "POST":
         fee_display = request.POST.get("convert_fee_percent", fee_display)
         min_raw = request.POST.get("convert_min_rial", min_raw)
         g2c_fee_display = request.POST.get("gold_to_cash_fee_percent", g2c_fee_display)
         g2c_min_raw = request.POST.get("gold_to_cash_min_rial", g2c_min_raw)
+        gallery_phone = (request.POST.get("gallery_phone") or "").strip()
+        gallery_address = (request.POST.get("gallery_address") or "").strip()
+        about_us = (request.POST.get("about_us") or "").strip()
 
         fee = _parse_percent(fee_display, field_errors, "convert_fee_percent")
         mn = _parse_min_rial(min_raw, field_errors, "convert_min_rial")
@@ -207,6 +213,9 @@ def staff_site_settings(request):
             obj.convert_min_rial = mn
             obj.gold_to_cash_fee_percent = g2c_fee
             obj.gold_to_cash_min_rial = g2c_min
+            obj.gallery_phone = gallery_phone
+            obj.gallery_address = gallery_address
+            obj.about_us = about_us
             obj.save()
             messages.success(request, "تنظیمات ذخیره شد.")
             return redirect("order:staff_site_settings")
@@ -220,6 +229,9 @@ def staff_site_settings(request):
             "min_display": min_raw,
             "g2c_fee_display": g2c_fee_display,
             "g2c_min_display": g2c_min_raw,
+            "gallery_phone": gallery_phone,
+            "gallery_address": gallery_address,
+            "about_us": about_us,
             "field_errors": field_errors,
             "is_owner": True,
         },
