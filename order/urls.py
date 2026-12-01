@@ -1,6 +1,15 @@
 from django.urls import path
 
-from . import staff_alerts, staff_convert, staff_gold_to_cash, staff_reports, staff_user_manage, staff_views, views
+from . import (
+    staff_admin_manage,
+    staff_alerts,
+    staff_convert,
+    staff_gold_to_cash,
+    staff_reports,
+    staff_user_manage,
+    staff_views,
+    views,
+)
 
 app_name = "order"
 
@@ -106,6 +115,45 @@ urlpatterns = [
         staff_user_manage.staff_user_set_balance,
         name="staff_user_set_balance",
     ),
+    path(
+        "staff/users/<int:user_id>/request-balance/",
+        staff_user_manage.staff_user_request_balance,
+        name="staff_user_request_balance",
+    ),
+    path(
+        "staff/users/<int:user_id>/lock/",
+        staff_user_manage.staff_user_lock,
+        name="staff_user_lock",
+    ),
+    path(
+        "staff/users/<int:user_id>/unlock/",
+        staff_user_manage.staff_user_unlock,
+        name="staff_user_unlock",
+    ),
+
+    path("staff/admins/", staff_admin_manage.staff_admin_list, name="staff_admin_list"),
+    path("staff/admins/create/", staff_admin_manage.staff_admin_create, name="staff_admin_create"),
+    path(
+        "staff/admins/<int:user_id>/toggle/",
+        staff_admin_manage.staff_admin_toggle_active,
+        name="staff_admin_toggle",
+    ),
+    path(
+        "staff/balance-requests/",
+        staff_admin_manage.staff_balance_requests,
+        name="staff_balance_requests",
+    ),
+    path(
+        "staff/balance-requests/<int:req_id>/approve/",
+        staff_admin_manage.staff_balance_request_approve,
+        name="staff_balance_request_approve",
+    ),
+    path(
+        "staff/balance-requests/<int:req_id>/reject/",
+        staff_admin_manage.staff_balance_request_reject,
+        name="staff_balance_request_reject",
+    ),
+
     path("staff/reports/", staff_reports.staff_reports, name="staff_reports"),
 
     path("staff/", staff_views.staff_order_list, name="staff_order_list"),
