@@ -2,7 +2,7 @@
 <link rel="stylesheet" href="{% static 'order/staff-star.css' %}">
 <link rel="stylesheet" href="{% static 'order/staff-reports.css' %}">
 {# nav_active: orders | transactions | products | categories | users | reports | settings #}
-{# kind: deposit | withdraw | convert | gold_to_cash (برای تراکنش‌ها) #}
+{# kind: deposit | withdraw | convert | gold_to_cash | settings #}
 <nav class="staff-nav staff-nav-6" aria-label="بخش‌های پنل" id="staff-main-nav"
      data-alerts-url="{% url 'order:staff_alerts_poll' %}"
      data-section="{{ nav_active }}"
@@ -11,7 +11,7 @@
      href="{% url 'order:staff_order_list' %}" data-nav="orders">
     سفارش‌ها<span class="staff-nav-star" data-star="orders" hidden title="مورد جدید">*</span>
   </a>
-  <a class="staff-nav-item {% if nav_active == 'transactions' %}is-active{% endif %}"
+  <a class="staff-nav-item {% if nav_active == 'transactions' or nav_active == 'settings' %}is-active{% endif %}"
      href="{% url 'order:staff_deposit_list' %}" data-nav="transactions">
     تراکنش‌ها<span class="staff-nav-star" data-star="transactions" hidden title="مورد جدید">*</span>
   </a>
@@ -24,21 +24,3 @@
   <a class="staff-nav-item {% if nav_active == 'categories' %}is-active{% endif %}"
      href="{% url 'staff_category_list' %}" data-nav="categories">لیست دسته‌ها</a>
 </nav>
-{% if nav_active == 'transactions' or nav_active == 'settings' %}
-<div class="staff-toolbar" style="margin-top:-6px;margin-bottom:16px;">
-  <div class="staff-tabs" aria-label="میانبر تبدیل و تنظیمات">
-    <a class="staff-tab {% if kind == 'convert' %}is-active{% endif %}"
-       href="{% url 'order:staff_convert_list' %}?tab=pending">
-      نقد→طلا<span class="staff-nav-star" data-star="convert" hidden title="تبدیل نقد→طلا جدید">*</span>
-    </a>
-    <a class="staff-tab {% if kind == 'gold_to_cash' %}is-active{% endif %}"
-       href="{% url 'order:staff_gold_to_cash_list' %}?tab=pending">
-      طلا→نقد<span class="staff-nav-star" data-star="gold_to_cash" hidden title="تبدیل طلا→نقد جدید">*</span>
-    </a>
-    <a class="staff-tab {% if nav_active == 'settings' %}is-active{% endif %}"
-       href="{% url 'order:staff_site_settings' %}">
-      تنظیمات کارمزد / حداقل
-    </a>
-  </div>
-</div>
-{% endif %}
