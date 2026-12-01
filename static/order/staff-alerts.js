@@ -1,5 +1,5 @@
 /**
- * نشانگر * روی سفارش‌ها، تراکنش‌ها، واریز، برداشت و تبدیل
+ * نشانگر * روی سفارش‌ها، تراکنش‌ها، واریز، برداشت، نقد→طلا، طلا→نقد
  */
 (function () {
   var nav = document.getElementById("staff-main-nav");
@@ -12,6 +12,7 @@
   var KEY_DEP = "staff_seen_deposit_id";
   var KEY_WD = "staff_seen_withdraw_id";
   var KEY_CV = "staff_seen_convert_id";
+  var KEY_G2C = "staff_seen_gold_to_cash_id";
 
   function getSeen(key) {
     try {
@@ -41,16 +42,19 @@
     var depId = parseInt(data.latest_deposit_id || 0, 10) || 0;
     var wdId = parseInt(data.latest_withdraw_id || 0, 10) || 0;
     var cvId = parseInt(data.latest_convert_id || 0, 10) || 0;
+    var g2cId = parseInt(data.latest_gold_to_cash_id || 0, 10) || 0;
     var pendingDep = parseInt(data.pending_deposit || 0, 10) || 0;
     var pendingWd = parseInt(data.pending_withdraw || 0, 10) || 0;
     var pendingCv = parseInt(data.pending_convert || 0, 10) || 0;
-    var pendingTx = pendingDep + pendingWd + pendingCv;
+    var pendingG2c = parseInt(data.pending_gold_to_cash || 0, 10) || 0;
+    var pendingTx = pendingDep + pendingWd + pendingCv + pendingG2c;
 
     if (section === "orders" && orderId) setSeen(KEY_ORDERS, orderId);
     if (section === "transactions") {
       if (txKind === "deposit" && depId) setSeen(KEY_DEP, depId);
       if (txKind === "withdraw" && wdId) setSeen(KEY_WD, wdId);
       if (txKind === "convert" && cvId) setSeen(KEY_CV, cvId);
+      if (txKind === "gold_to_cash" && g2cId) setSeen(KEY_G2C, g2cId);
       if (!txKind && depId) setSeen(KEY_DEP, depId);
     }
 
@@ -58,6 +62,7 @@
     var seenD = getSeen(KEY_DEP);
     var seenW = getSeen(KEY_WD);
     var seenC = getSeen(KEY_CV);
+    var seenG = getSeen(KEY_G2C);
 
     var starOrders = section !== "orders" && orderId > seenO;
 
@@ -70,16 +75,24 @@
     var starCv =
       !(section === "transactions" && txKind === "convert") &&
       (pendingCv > 0 || cvId > seenC);
+    var starG2c =
+      !(section === "transactions" && txKind === "gold_to_cash") &&
+      (pendingG2c > 0 || g2cId > seenG);
 
     var starTx =
       section !== "transactions" &&
-      (pendingTx > 0 || depId > seenD || wdId > seenW || cvId > seenC);
+      (pendingTx > 0 ||
+        depId > seenD ||
+        wdId > seenW ||
+        cvId > seenC ||
+        g2cId > seenG);
 
     showStar("orders", starOrders);
     showStar("transactions", starTx);
     showStar("deposit", starDep);
     showStar("withdraw", starWd);
     showStar("convert", starCv);
+    showStar("gold_to_cash", starG2c);
   }
 
   function poll() {
