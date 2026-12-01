@@ -7,12 +7,22 @@ class AdminActionLog(models.Model):
     ACTION_SET_PASSWORD = "set_password"
     ACTION_SET_BALANCE = "set_balance"
     ACTION_SET_MELTED_GOLD = "set_melted_gold"
+    ACTION_LOCK_ACCOUNT = "lock_account"
+    ACTION_UNLOCK_ACCOUNT = "unlock_account"
+    ACTION_REQUEST_BALANCE = "request_balance"
+    ACTION_CREATE_ADMIN = "create_admin"
+    ACTION_DEACTIVATE_ADMIN = "deactivate_admin"
     ACTION_OTHER = "other"
 
     ACTION_CHOICES = [
         (ACTION_SET_PASSWORD, "تغییر رمز عبور"),
         (ACTION_SET_BALANCE, "تغییر موجودی نقدی"),
         (ACTION_SET_MELTED_GOLD, "تغییر طلای آب‌شده"),
+        (ACTION_LOCK_ACCOUNT, "قفل حساب"),
+        (ACTION_UNLOCK_ACCOUNT, "باز کردن حساب"),
+        (ACTION_REQUEST_BALANCE, "درخواست تغییر موجودی"),
+        (ACTION_CREATE_ADMIN, "ساخت ادمین"),
+        (ACTION_DEACTIVATE_ADMIN, "غیرفعال‌سازی ادمین"),
         (ACTION_OTHER, "سایر"),
     ]
 
