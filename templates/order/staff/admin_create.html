@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}ساخت ادمین | پنل{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'order/order.css' %}">
+<link rel="stylesheet" href="{% static 'order/staff.css' %}">
+<style>.field-error-local{display:block;margin-top:6px;color:#e0a0a0;font-size:0.82rem;}</style>
+{% endblock %}
+
+{% block content %}
+<section class="staff-page">
+  <h1>ساخت ادمین</h1>
+  <p class="staff-sub">فقط صاحب گالری</p>
+  {% include "order/staff/partials/staff_nav.html" with nav_active="admins" %}
+
+  <div class="staff-card">
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <div class="staff-field">
+        <label class="staff-field-label">شماره موبایل</label>
+        <input class="staff-input" name="mobile" value="{{ data.mobile }}" dir="ltr" required>
+        {% if errors.mobile %}<span class="field-error-local">{{ errors.mobile }}</span>{% endif %}
+      </div>
+      <div class="staff-field">
+        <label class="staff-field-label">نام</label>
+        <input class="staff-input" name="first_name" value="{{ data.first_name }}" required>
+        {% if errors.first_name %}<span class="field-error-local">{{ errors.first_name }}</span>{% endif %}
+      </div>
+      <div class="staff-field">
+        <label class="staff-field-label">نام خانوادگی</label>
+        <input class="staff-input" name="last_name" value="{{ data.last_name }}" required>
+        {% if errors.last_name %}<span class="field-error-local">{{ errors.last_name }}</span>{% endif %}
+      </div>
+      <div class="staff-field">
+        <label class="staff-field-label">کد ملی</label>
+        <input class="staff-input" name="national_id" value="{{ data.national_id }}" dir="ltr" required>
+        {% if errors.national_id %}<span class="field-error-local">{{ errors.national_id }}</span>{% endif %}
+      </div>
+      <div class="staff-field">
+        <label class="staff-field-label">تاریخ تولد شمسی (اختیاری)</label>
+        <input class="staff-input" name="birth_date" value="{{ data.birth_date }}" dir="ltr" placeholder="1370/05/15">
+      </div>
+      <div class="staff-field">
+        <label class="staff-field-label">رمز عبور</label>
+        <input class="staff-input" type="password" name="password" required>
+        {% if errors.password %}<span class="field-error-local">{{ errors.password }}</span>{% endif %}
+      </div>
+      <div class="staff-field">
+        <label class="staff-field-label">تکرار رمز</label>
+        <input class="staff-input" type="password" name="password2" required>
+        {% if errors.password2 %}<span class="field-error-local">{{ errors.password2 }}</span>{% endif %}
+      </div>
+      <button type="submit" class="staff-search-btn" style="margin-top:12px;">ثبت ادمین</button>
+    </form>
+  </div>
+  <p style="margin-top:14px;"><a class="staff-link" href="{% url 'order:staff_admin_list' %}">بازگشت</a></p>
+</section>
+{% endblock %}
