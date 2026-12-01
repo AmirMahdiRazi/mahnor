@@ -5,7 +5,7 @@ from django.contrib import messages
 from django.contrib.auth.password_validation import validate_password
 from django.core.exceptions import ValidationError
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
 from django.views.decorators.http import require_http_methods, require_POST
@@ -109,6 +109,14 @@ def _unlock_user(user: User, actor):
         old_value="locked",
         new_value="unlocked",
     )
+
+
+def _balance_request_counts() -> dict:
+    row = BalanceChangeRequest.objects.aggregate(
+        pending=Count("id", filter=Q(status=BalanceChangeRequest.STATUS_PENDING)),
+        reviewed=Count("id", filter=~Q(status=BalanceChangeRequest.STATUS_PENDING)),
+    )
+    return {"pending": row["pending"] or 0, "reviewed": row["reviewed"] or 0}
 
 
 @owner_required
@@ -258,6 +266,7 @@ def staff_admin_toggle_active(request, user_id: int):
 @owner_required
 def staff_balance_requests(request):
     tab = request.GET.get("tab", "pending")
+    counts = _balance_request_counts()
     qs = BalanceChangeRequest.objects.select_related("user", "requested_by").order_by(
         "-created_at"
     )
@@ -280,7 +289,12 @@ def staff_balance_requests(request):
     return render(
         request,
         "order/staff/balance_requests.html",
-        {"rows": rows, "tab": tab, "owner_section": "balance_requests"},
+        {
+            "rows": rows,
+            "tab": tab,
+            "counts": counts,
+            "owner_section": "balance_requests",
+        },
     )
 
 
