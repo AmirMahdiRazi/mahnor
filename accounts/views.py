@@ -19,6 +19,7 @@ from .forms import (
     WithdrawRequestForm,
 )
 from .jalali import format_jalali_datetime, format_number
+from .locks import block_if_locked
 from .models import (
     Wallet,
     WalletDeposit,
@@ -29,11 +30,6 @@ from .models import (
 
 
 def _login_user(request, user):
-    if getattr(user, "account_locked", False):
-        msg = (user.lock_message_user or "").strip() or (
-            "حساب شما موقتاً قفل است و در حال بررسی می‌باشد."
-        )
-        raise PermissionError(msg)
     login(request, user)
 
 
@@ -45,14 +41,7 @@ def login_view(request):
 
 def account_view(request):
     if request.user.is_authenticated:
-        if getattr(request.user, "account_locked", False):
-            msg = (request.user.lock_message_user or "").strip() or (
-                "حساب شما موقتاً قفل است و در حال بررسی می‌باشد."
-            )
-            logout(request)
-            messages.error(request, msg)
-        else:
-            return redirect("home")
+        return redirect("home")
 
     mode = request.GET.get("mode", "login")
 
@@ -62,25 +51,13 @@ def account_view(request):
             form = RegisterForm(request.POST)
             if form.is_valid():
                 user = form.save()
-                try:
-                    _login_user(request, user)
-                except PermissionError as exc:
-                    messages.error(request, str(exc))
-                    return render(
-                        request, "accounts/login.html", {"form": form, "mode": mode}
-                    )
+                _login_user(request, user)
                 return redirect("home")
         else:
             mode = "login"
             form = MobileLoginForm(request=request, data=request.POST)
             if form.is_valid():
-                try:
-                    _login_user(request, form.user)
-                except PermissionError as exc:
-                    messages.error(request, str(exc))
-                    return render(
-                        request, "accounts/login.html", {"form": form, "mode": mode}
-                    )
+                _login_user(request, form.user)
                 return redirect("home")
     else:
         if mode == "register":
@@ -99,68 +76,12 @@ def logout_view(request):
 
 
 @login_required(login_url="accounts:account")
-def wallet_view(request):
-    if getattr(request.user, "account_locked", False):
-        msg = (request.user.lock_message_user or "").strip() or (
-            "حساب شما موقتاً قفل است و در حال بررسی می‌باشد."
-        )
-        logout(request)
-        messages.error(request, msg)
-        return redirect("accounts:account")
-
-    wallet, _ = Wallet.objects.get_or_create(user=request.user)
-    recent_deposits = (
-        WalletDeposit.objects.filter(user=request.user)
-        .exclude(status=WalletDeposit.STATUS_EXPIRED)
-        .order_by("-created_at")[:8]
-    )
-    for d in WalletDeposit.objects.filter(
-        user=request.user, status=WalletDeposit.STATUS_AWAITING
-    ):
-        d.mark_expired_if_needed()
-
-    deposits_display = [
-        {
-            "obj": d,
-            "amount_display": format_number(d.amount),
-            "status": d.status,
-            "ref_code": d.ref_code,
-            "status_display": d.get_status_display(),
-            "admin_note": (d.admin_note or "").strip(),
-        }
-        for d in recent_deposits
-    ]
-
-    recent_withdrawals = (
-        WalletWithdraw.objects.filter(user=request.user).order_by("-created_at")[:8]
-    )
-    withdrawals_display = [
-        {
-            "obj": w,
-            "amount_display": format_number(w.amount),
-            "status": w.status,
-            "ref_code": w.ref_code,
-            "status_display": w.get_status_display(),
-            "admin_note": (w.admin_note or "").strip(),
-        }
-        for w in recent_withdrawals
-    ]
-
-    return render(
-        request,
-        "accounts/wallet.html",
-        {
-            "wallet": wallet,
-            "recent_deposits": deposits_display,
-            "recent_withdrawals": withdrawals_display,
-            "balance_display": format_number(wallet.balance),
-        },
-    )
-
-
-@login_required(login_url="accounts:account")
 @require_http_methods(["GET", "POST"])
 def deposit_start(request):
+    blocked = block_if_locked(request)
+    if blocked:
+        return blocked
+
     wallet, _ = Wallet.objects.get_or_create(user=request.user)
 
     active = (
@@ -266,6 +187,9 @@ def deposit_detail(request, ref_code):
 
     form = DepositProofForm()
     if request.method == "POST":
+        blocked = block_if_locked(request)
+        if blocked:
+            return blocked
         if deposit.mark_expired_if_needed():
             messages.warning(
                 request,
@@ -313,7 +237,10 @@ def deposit_detail(request, ref_code):
 @login_required(login_url="accounts:account")
 @require_http_methods(["GET", "POST"])
 def withdraw_start(request):
-    """درخواست برداشت از موجودی نقدی."""
+    blocked = block_if_locked(request)
+    if blocked:
+        return blocked
+
     wallet, _ = Wallet.objects.get_or_create(user=request.user)
     balance = int(wallet.balance)
 
