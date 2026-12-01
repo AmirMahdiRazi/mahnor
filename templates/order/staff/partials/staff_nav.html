@@ -25,7 +25,9 @@
 </nav>
 {% if nav_active == 'transactions' or nav_active == 'settings' %}
 <p style="margin:8px 0 0;font-size:0.85rem;">
-  <a class="staff-link" href="{% url 'order:staff_convert_list' %}">تبدیل‌ها</a>
+  <a class="staff-link" href="{% url 'order:staff_convert_list' %}">نقد→طلا</a>
+  ·
+  <a class="staff-link" href="{% url 'order:staff_gold_to_cash_list' %}">طلا→نقد</a>
   ·
   <a class="staff-link" href="{% url 'order:staff_site_settings' %}">تنظیمات کارمزد/حداقل</a>
 </p>
