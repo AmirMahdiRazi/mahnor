@@ -6,21 +6,44 @@
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'order/order.css' %}">
 <link rel="stylesheet" href="{% static 'order/staff.css' %}">
-<style>.field-error-local{display:block;margin-top:6px;color:#e0a0a0;font-size:0.82rem;}</style>
+<style>
+  .field-error-local { display:block; margin-top:6px; color:#e0a0a0; font-size:0.82rem; }
+  .birth-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .birth-row .birth-part {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .birth-row .birth-part input {
+    width: 4.5rem;
+    min-width: 4.5rem;
+    text-align: center;
+  }
+  .birth-row .birth-part.year input {
+    width: 5.5rem;
+    min-width: 5.5rem;
+  }
+</style>
 {% endblock %}
 
 {% block content %}
 <section class="staff-page">
   <h1>ساخت ادمین</h1>
   <p class="staff-sub">فقط صاحب گالری</p>
-  {% include "order/staff/partials/staff_nav.html" with nav_active="admins" %}
+  {% include "order/staff/partials/staff_nav.html" with nav_active="admins" owner_section="admins" %}
 
   <div class="staff-card">
     <form method="post" novalidate>
       {% csrf_token %}
       <div class="staff-field">
         <label class="staff-field-label">شماره موبایل</label>
-        <input class="staff-input" name="mobile" value="{{ data.mobile }}" dir="ltr" required>
+        <input class="staff-input" name="mobile" value="{{ data.mobile }}" dir="ltr"
+               inputmode="numeric" maxlength="11" placeholder="09123456789" required>
         {% if errors.mobile %}<span class="field-error-local">{{ errors.mobile }}</span>{% endif %}
       </div>
       <div class="staff-field">
@@ -35,12 +58,34 @@
       </div>
       <div class="staff-field">
         <label class="staff-field-label">کد ملی</label>
-        <input class="staff-input" name="national_id" value="{{ data.national_id }}" dir="ltr" required>
+        <input class="staff-input" name="national_id" value="{{ data.national_id }}" dir="ltr"
+               inputmode="numeric" maxlength="10" placeholder="0012345678" required
+               id="id_national_id">
         {% if errors.national_id %}<span class="field-error-local">{{ errors.national_id }}</span>{% endif %}
       </div>
       <div class="staff-field">
         <label class="staff-field-label">تاریخ تولد شمسی (اختیاری)</label>
-        <input class="staff-input" name="birth_date" value="{{ data.birth_date }}" dir="ltr" placeholder="1370/05/15">
+        <div class="birth-row">
+          <div class="birth-part year">
+            <span style="font-size:0.8rem;color:var(--sand);">سال</span>
+            <input class="staff-input" name="birth_year" value="{{ data.birth_year }}" dir="ltr"
+                   inputmode="numeric" maxlength="4" placeholder="1370" id="id_birth_year">
+          </div>
+          <div class="birth-part">
+            <span style="font-size:0.8rem;color:var(--sand);">ماه</span>
+            <input class="staff-input" name="birth_month" value="{{ data.birth_month }}" dir="ltr"
+                   inputmode="numeric" maxlength="2" placeholder="05" id="id_birth_month">
+          </div>
+          <div class="birth-part">
+            <span style="font-size:0.8rem;color:var(--sand);">روز</span>
+            <input class="staff-input" name="birth_day" value="{{ data.birth_day }}" dir="ltr"
+                   inputmode="numeric" maxlength="2" placeholder="15" id="id_birth_day">
+          </div>
+        </div>
+        {% if errors.birth_year %}<span class="field-error-local">{{ errors.birth_year }}</span>{% endif %}
+        {% if errors.birth_month %}<span class="field-error-local">{{ errors.birth_month }}</span>{% endif %}
+        {% if errors.birth_day %}<span class="field-error-local">{{ errors.birth_day }}</span>{% endif %}
+        {% if errors.birth_date %}<span class="field-error-local">{{ errors.birth_date }}</span>{% endif %}
       </div>
       <div class="staff-field">
         <label class="staff-field-label">رمز عبور</label>
@@ -57,4 +102,26 @@
   </div>
   <p style="margin-top:14px;"><a class="staff-link" href="{% url 'order:staff_admin_list' %}">بازگشت</a></p>
 </section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  function onlyDigits(el, max) {
+    if (!el) return;
+    el.addEventListener("input", function () {
+      var v = el.value.replace(/[^0-9۰-۹٠-٩]/g, "");
+      var map = {"۰":"0","۱":"1","۲":"2","۳":"3","۴":"4","۵":"5","۶":"6","۷":"7","۸":"8","۹":"9",
+                 "٠":"0","١":"1","٢":"2","٣":"3","٤":"4","٥":"5","٦":"6","٧":"7","٨":"8","٩":"9"};
+      v = v.replace(/[۰-۹٠-٩]/g, function (c) { return map[c] || c; });
+      if (max) v = v.slice(0, max);
+      el.value = v;
+    });
+  }
+  onlyDigits(document.getElementById("id_national_id"), 10);
+  onlyDigits(document.getElementById("id_birth_year"), 4);
+  onlyDigits(document.getElementById("id_birth_month"), 2);
+  onlyDigits(document.getElementById("id_birth_day"), 2);
+})();
+</script>
 {% endblock %}
