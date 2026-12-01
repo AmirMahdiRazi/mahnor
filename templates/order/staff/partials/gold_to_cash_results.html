@@ -1,0 +1,34 @@
+{% if rows %}
+<div class="staff-table-wrap">
+  <table class="staff-table">
+    <thead>
+      <tr>
+        <th>کد</th>
+        <th>کاربر</th>
+        <th>گرم</th>
+        <th>ناخالص</th>
+        <th>خالص</th>
+        <th>وضعیت</th>
+        <th>زمان</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in rows %}
+      <tr>
+        <td dir="ltr" style="text-align:right">{{ r.obj.ref_code }}</td>
+        <td>{{ r.obj.user.mobile }}</td>
+        <td dir="ltr" style="text-align:right">{{ r.grams_display }}</td>
+        <td dir="ltr" style="text-align:right">{{ r.gross_display }}</td>
+        <td dir="ltr" style="text-align:right">{{ r.net_display }}</td>
+        <td>{{ r.obj.get_status_display }}</td>
+        <td>{{ r.submitted_display }}</td>
+        <td><a class="staff-link" href="{% url 'order:staff_gold_to_cash_detail' r.obj.ref_code %}">بررسی</a></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<p class="staff-empty">موردی یافت نشد.</p>
+{% endif %}
