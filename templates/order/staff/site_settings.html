@@ -12,7 +12,9 @@
 <section class="staff-page">
   <h1>تنظیمات تبدیل</h1>
   <p class="staff-sub">کارمزد و حداقل برای نقد→طلا و طلا→نقد</p>
-  {% include "order/staff/partials/staff_nav.html" with nav_active="settings" %}
+
+  {% include "order/staff/partials/staff_nav.html" with nav_active="settings" kind="settings" %}
+  {% include "order/staff/partials/staff_tx_tabs.html" with kind="settings" %}
 
   <div class="staff-card">
     <form method="post">
