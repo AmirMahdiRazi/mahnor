@@ -1,5 +1,5 @@
 /**
- * نشانگر * روی سفارش‌ها، تراکنش‌ها، واریز، برداشت، نقد→طلا، طلا→نقد
+ * نشانگر * روی سفارش‌ها، تراکنش‌ها، واریز، برداشت، تبدیل‌ها، درخواست موجودی
  */
 (function () {
   var nav = document.getElementById("staff-main-nav");
@@ -7,12 +7,14 @@
 
   var url = nav.getAttribute("data-alerts-url");
   var section = nav.getAttribute("data-section") || "";
+  var ownerSection = nav.getAttribute("data-owner-section") || "";
   var txKind = nav.getAttribute("data-tx-kind") || "";
   var KEY_ORDERS = "staff_seen_order_id";
   var KEY_DEP = "staff_seen_deposit_id";
   var KEY_WD = "staff_seen_withdraw_id";
   var KEY_CV = "staff_seen_convert_id";
   var KEY_G2C = "staff_seen_gold_to_cash_id";
+  var KEY_BAL = "staff_seen_balance_request_id";
 
   function getSeen(key) {
     try {
@@ -43,10 +45,12 @@
     var wdId = parseInt(data.latest_withdraw_id || 0, 10) || 0;
     var cvId = parseInt(data.latest_convert_id || 0, 10) || 0;
     var g2cId = parseInt(data.latest_gold_to_cash_id || 0, 10) || 0;
+    var balId = parseInt(data.latest_balance_request_id || 0, 10) || 0;
     var pendingDep = parseInt(data.pending_deposit || 0, 10) || 0;
     var pendingWd = parseInt(data.pending_withdraw || 0, 10) || 0;
     var pendingCv = parseInt(data.pending_convert || 0, 10) || 0;
     var pendingG2c = parseInt(data.pending_gold_to_cash || 0, 10) || 0;
+    var pendingBal = parseInt(data.pending_balance_request || 0, 10) || 0;
     var pendingTx = pendingDep + pendingWd + pendingCv + pendingG2c;
 
     if (section === "orders" && orderId) setSeen(KEY_ORDERS, orderId);
@@ -57,12 +61,14 @@
       if (txKind === "gold_to_cash" && g2cId) setSeen(KEY_G2C, g2cId);
       if (!txKind && depId) setSeen(KEY_DEP, depId);
     }
+    if (ownerSection === "balance_requests" && balId) setSeen(KEY_BAL, balId);
 
     var seenO = getSeen(KEY_ORDERS);
     var seenD = getSeen(KEY_DEP);
     var seenW = getSeen(KEY_WD);
     var seenC = getSeen(KEY_CV);
     var seenG = getSeen(KEY_G2C);
+    var seenB = getSeen(KEY_BAL);
 
     var starOrders = section !== "orders" && orderId > seenO;
 
@@ -87,12 +93,17 @@
         cvId > seenC ||
         g2cId > seenG);
 
+    var starBal =
+      ownerSection !== "balance_requests" &&
+      (pendingBal > 0 || balId > seenB);
+
     showStar("orders", starOrders);
     showStar("transactions", starTx);
     showStar("deposit", starDep);
     showStar("withdraw", starWd);
     showStar("convert", starCv);
     showStar("gold_to_cash", starG2c);
+    showStar("balance_requests", starBal);
   }
 
   function poll() {
