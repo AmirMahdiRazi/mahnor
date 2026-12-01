@@ -11,18 +11,28 @@
 {% block content %}
 <section class="staff-page">
   <h1>تنظیمات تبدیل</h1>
-  <p class="staff-sub">کارمزد و حداقل مبلغ تبدیل نقد به طلای آب‌شده</p>
+  <p class="staff-sub">کارمزد و حداقل برای نقد→طلا و طلا→نقد</p>
   {% include "order/staff/partials/staff_nav.html" with nav_active="settings" %}
 
   <div class="staff-card">
     <form method="post">
       {% csrf_token %}
-      <label style="display:block;margin-bottom:12px;">کارمزد تبدیل (درصد)
+      <h3 style="margin:0 0 12px;font-size:1rem;color:var(--gold-2);">نقد → طلای آب‌شده</h3>
+      <label style="display:block;margin-bottom:12px;">کارمزد (درصد)
         <input class="staff-input" type="text" name="convert_fee_percent" value="{{ fee_display }}" dir="ltr" style="display:block;margin-top:6px;min-width:160px;">
       </label>
-      <label style="display:block;margin-bottom:12px;">حداقل مبلغ تبدیل (ریال)
+      <label style="display:block;margin-bottom:20px;">حداقل مبلغ (ریال)
         <input class="staff-input" type="text" name="convert_min_rial" value="{{ settings_obj.convert_min_rial }}" dir="ltr" style="display:block;margin-top:6px;min-width:160px;">
       </label>
+
+      <h3 style="margin:0 0 12px;font-size:1rem;color:var(--gold-2);">طلای آب‌شده → نقد</h3>
+      <label style="display:block;margin-bottom:12px;">کارمزد (درصد)
+        <input class="staff-input" type="text" name="gold_to_cash_fee_percent" value="{{ g2c_fee_display }}" dir="ltr" style="display:block;margin-top:6px;min-width:160px;">
+      </label>
+      <label style="display:block;margin-bottom:12px;">حداقل ارزش (ریال)
+        <input class="staff-input" type="text" name="gold_to_cash_min_rial" value="{{ settings_obj.gold_to_cash_min_rial }}" dir="ltr" style="display:block;margin-top:6px;min-width:160px;">
+      </label>
+
       <button type="submit" class="staff-search-btn">ذخیره</button>
     </form>
   </div>
