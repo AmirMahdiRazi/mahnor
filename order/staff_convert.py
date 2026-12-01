@@ -10,6 +10,7 @@ from django.views.decorators.http import require_GET, require_POST
 from accounts.convert_service import approve_convert, reject_convert
 from accounts.jalali import format_jalali_datetime, format_number
 from accounts.models import WalletConvert
+from accounts.permissions import is_gallery_owner, owner_required
 from accounts.site_settings import get_site_settings
 
 
@@ -180,11 +181,11 @@ def _parse_min_rial(raw: str, field_errors: dict, key: str):
     return val
 
 
-@staff_member_required
+@owner_required
 def staff_site_settings(request):
+    """تنظیمات کارمزد — فقط صاحب گالری."""
     obj = get_site_settings()
     field_errors = {}
-    # مقادیر نمایش‌داده‌شده در فرم (پس از POST ناموفق همان ورودی کاربر)
     fee_display = str(obj.convert_fee_percent)
     min_raw = str(obj.convert_min_rial)
     g2c_fee_display = str(obj.gold_to_cash_fee_percent)
@@ -220,5 +221,6 @@ def staff_site_settings(request):
             "g2c_fee_display": g2c_fee_display,
             "g2c_min_display": g2c_min_raw,
             "field_errors": field_errors,
+            "is_owner": True,
         },
     )
