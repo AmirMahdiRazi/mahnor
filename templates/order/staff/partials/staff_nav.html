@@ -1,8 +1,6 @@
 {% load static %}
 <link rel="stylesheet" href="{% static 'order/staff-star.css' %}">
 <link rel="stylesheet" href="{% static 'order/staff-reports.css' %}">
-{# nav_active: orders | transactions | products | categories | users | reports | settings #}
-{# kind: deposit | withdraw | convert | gold_to_cash | settings #}
 <nav class="staff-nav staff-nav-6" aria-label="بخش‌های پنل" id="staff-main-nav"
      data-alerts-url="{% url 'order:staff_alerts_poll' %}"
      data-section="{{ nav_active }}"
@@ -24,3 +22,12 @@
   <a class="staff-nav-item {% if nav_active == 'categories' %}is-active{% endif %}"
      href="{% url 'staff_category_list' %}" data-nav="categories">لیست دسته‌ها</a>
 </nav>
+{% if request.user.is_superuser %}
+<div class="staff-toolbar" style="margin-top:-4px;margin-bottom:14px;">
+  <div class="staff-tabs">
+    <a class="staff-tab {% if nav_active == 'admins' %}is-active{% endif %}"
+       href="{% url 'order:staff_admin_list' %}">مدیریت ادمین‌ها</a>
+    <a class="staff-tab" href="{% url 'order:staff_balance_requests' %}">درخواست‌های موجودی</a>
+  </div>
+</div>
+{% endif %}
