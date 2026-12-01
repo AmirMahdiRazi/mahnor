@@ -28,6 +28,27 @@
     width: 5.5rem;
     min-width: 5.5rem;
   }
+  .pw-row {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+    max-width: 420px;
+  }
+  .pw-row .staff-input { flex: 1; min-width: 0; }
+  .pw-toggle {
+    flex-shrink: 0;
+    min-width: 72px;
+    min-height: 48px;
+    padding: 0 14px;
+    border-radius: 14px;
+    border: 1px solid rgba(212, 179, 106, 0.35);
+    background: linear-gradient(180deg, rgba(212, 179, 106, 0.16) 0%, rgba(0, 0, 0, 0.35) 100%);
+    color: var(--sand);
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 0.84rem;
+  }
+  .pw-toggle:hover { border-color: var(--gold); color: var(--gold-2); }
 </style>
 {% endblock %}
 
@@ -66,35 +87,41 @@
       <div class="staff-field">
         <label class="staff-field-label">تاریخ تولد شمسی (اختیاری)</label>
         <div class="birth-row">
-          <div class="birth-part year">
-            <span style="font-size:0.8rem;color:var(--sand);">سال</span>
-            <input class="staff-input" name="birth_year" value="{{ data.birth_year }}" dir="ltr"
-                   inputmode="numeric" maxlength="4" placeholder="1370" id="id_birth_year">
+          <div class="birth-part">
+            <span style="font-size:0.8rem;color:var(--sand);">روز</span>
+            <input class="staff-input" name="birth_day" value="{{ data.birth_day }}" dir="ltr"
+                   inputmode="numeric" maxlength="2" placeholder="15" id="id_birth_day">
           </div>
           <div class="birth-part">
             <span style="font-size:0.8rem;color:var(--sand);">ماه</span>
             <input class="staff-input" name="birth_month" value="{{ data.birth_month }}" dir="ltr"
                    inputmode="numeric" maxlength="2" placeholder="05" id="id_birth_month">
           </div>
-          <div class="birth-part">
-            <span style="font-size:0.8rem;color:var(--sand);">روز</span>
-            <input class="staff-input" name="birth_day" value="{{ data.birth_day }}" dir="ltr"
-                   inputmode="numeric" maxlength="2" placeholder="15" id="id_birth_day">
+          <div class="birth-part year">
+            <span style="font-size:0.8rem;color:var(--sand);">سال</span>
+            <input class="staff-input" name="birth_year" value="{{ data.birth_year }}" dir="ltr"
+                   inputmode="numeric" maxlength="4" placeholder="1370" id="id_birth_year">
           </div>
         </div>
-        {% if errors.birth_year %}<span class="field-error-local">{{ errors.birth_year }}</span>{% endif %}
-        {% if errors.birth_month %}<span class="field-error-local">{{ errors.birth_month }}</span>{% endif %}
         {% if errors.birth_day %}<span class="field-error-local">{{ errors.birth_day }}</span>{% endif %}
+        {% if errors.birth_month %}<span class="field-error-local">{{ errors.birth_month }}</span>{% endif %}
+        {% if errors.birth_year %}<span class="field-error-local">{{ errors.birth_year }}</span>{% endif %}
         {% if errors.birth_date %}<span class="field-error-local">{{ errors.birth_date }}</span>{% endif %}
       </div>
       <div class="staff-field">
-        <label class="staff-field-label">رمز عبور</label>
-        <input class="staff-input" type="password" name="password" required>
+        <label class="staff-field-label" for="id_password">رمز عبور</label>
+        <div class="pw-row">
+          <input class="staff-input" type="password" name="password" id="id_password" required autocomplete="new-password">
+          <button type="button" class="pw-toggle" data-target="id_password">نمایش</button>
+        </div>
         {% if errors.password %}<span class="field-error-local">{{ errors.password }}</span>{% endif %}
       </div>
       <div class="staff-field">
-        <label class="staff-field-label">تکرار رمز</label>
-        <input class="staff-input" type="password" name="password2" required>
+        <label class="staff-field-label" for="id_password2">تکرار رمز</label>
+        <div class="pw-row">
+          <input class="staff-input" type="password" name="password2" id="id_password2" required autocomplete="new-password">
+          <button type="button" class="pw-toggle" data-target="id_password2">نمایش</button>
+        </div>
         {% if errors.password2 %}<span class="field-error-local">{{ errors.password2 }}</span>{% endif %}
       </div>
       <button type="submit" class="staff-search-btn" style="margin-top:12px;">ثبت ادمین</button>
@@ -122,6 +149,20 @@
   onlyDigits(document.getElementById("id_birth_year"), 4);
   onlyDigits(document.getElementById("id_birth_month"), 2);
   onlyDigits(document.getElementById("id_birth_day"), 2);
+
+  document.querySelectorAll(".pw-toggle").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var input = document.getElementById(btn.getAttribute("data-target"));
+      if (!input) return;
+      if (input.type === "password") {
+        input.type = "text";
+        btn.textContent = "مخفی";
+      } else {
+        input.type = "password";
+        btn.textContent = "نمایش";
+      }
+    });
+  });
 })();
 </script>
 {% endblock %}
