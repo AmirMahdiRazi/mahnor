@@ -13,10 +13,6 @@ from .site_settings import get_site_settings
 
 
 def compute_gold_to_cash_quote(gold_grams: Decimal) -> dict:
-    """
-    بر اساس گرم طلای آب‌شده، ارزش ناخالص، کارمزد و مبلغ خالص را حساب می‌کند.
-    گرم از موجودی رزرو می‌شود؛ پس از تأیید ادمین، net_rial به نقد اضافه می‌شود.
-    """
     grams = Decimal(gold_grams).quantize(Decimal("0.001"), rounding=ROUND_DOWN)
     if grams <= 0:
         raise ValueError("مقدار طلا باید بیشتر از صفر باشد.")
@@ -96,7 +92,6 @@ def create_gold_to_cash_request(
 
 
 def approve_gold_to_cash(row: WalletGoldToCash, *, admin_note: str = "") -> WalletGoldToCash:
-    """تأیید: گرم قبلاً کسر شده؛ مبلغ خالص به موجودی نقد اضافه می‌شود."""
     with transaction.atomic():
         row = WalletGoldToCash.objects.select_for_update().get(pk=row.pk)
         if row.status != WalletGoldToCash.STATUS_PENDING:
@@ -118,7 +113,6 @@ def approve_gold_to_cash(row: WalletGoldToCash, *, admin_note: str = "") -> Wall
 
 
 def reject_gold_to_cash(row: WalletGoldToCash, *, admin_note: str = "") -> WalletGoldToCash:
-    """رد: گرم رزرو‌شده به موجودی طلای آب‌شده برمی‌گردد."""
     with transaction.atomic():
         row = WalletGoldToCash.objects.select_for_update().get(pk=row.pk)
         if row.status != WalletGoldToCash.STATUS_PENDING:
@@ -138,3 +132,9 @@ def reject_gold_to_cash(row: WalletGoldToCash, *, admin_note: str = "") -> Walle
             update_fields=["status", "reviewed_at", "gold_held", "admin_note"]
         )
     return row
+
+
+def cancel_gold_to_cash_by_user(row: WalletGoldToCash, *, user) -> WalletGoldToCash:
+    if row.user_id != user.pk:
+        raise ValueError("اجازه لغو این درخواست را ندارید.")
+    return reject_gold_to_cash(row, admin_note="لغو توسط کاربر")
