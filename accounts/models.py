@@ -61,7 +61,6 @@ class User(AbstractUser):
         help_text="فرمت YYYY/MM/DD شمسی",
     )
 
-    # قفل حساب توسط ادمین/صاحب گالری
     account_locked = models.BooleanField(
         default=False, db_index=True, verbose_name="حساب قفل است"
     )
@@ -271,6 +270,22 @@ class SiteSettings(models.Model):
     gold_to_cash_min_rial = models.PositiveIntegerField(
         default=2_000_000,
         verbose_name="حداقل ارزش تبدیل طلا→نقد (ریال)",
+    )
+    gallery_phone = models.CharField(
+        max_length=32,
+        blank=True,
+        default="021-00000000",
+        verbose_name="شماره تماس گالری",
+    )
+    gallery_address = models.TextField(
+        blank=True,
+        default="",
+        verbose_name="آدرس گالری",
+    )
+    about_us = models.TextField(
+        blank=True,
+        default="",
+        verbose_name="متن درباره ما",
     )
     updated_at = models.DateTimeField(auto_now=True, verbose_name="آخرین تغییر")
 
