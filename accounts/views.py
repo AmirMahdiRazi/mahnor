@@ -29,6 +29,11 @@ from .models import (
 
 
 def _login_user(request, user):
+    if getattr(user, "account_locked", False):
+        msg = (user.lock_message_user or "").strip() or (
+            "حساب شما موقتاً قفل است و در حال بررسی می‌باشد."
+        )
+        raise PermissionError(msg)
     login(request, user)
 
 
@@ -40,7 +45,14 @@ def login_view(request):
 
 def account_view(request):
     if request.user.is_authenticated:
-        return redirect("home")
+        if getattr(request.user, "account_locked", False):
+            msg = (request.user.lock_message_user or "").strip() or (
+                "حساب شما موقتاً قفل است و در حال بررسی می‌باشد."
+            )
+            logout(request)
+            messages.error(request, msg)
+        else:
+            return redirect("home")
 
     mode = request.GET.get("mode", "login")
 
@@ -50,13 +62,25 @@ def account_view(request):
             form = RegisterForm(request.POST)
             if form.is_valid():
                 user = form.save()
-                _login_user(request, user)
+                try:
+                    _login_user(request, user)
+                except PermissionError as exc:
+                    messages.error(request, str(exc))
+                    return render(
+                        request, "accounts/login.html", {"form": form, "mode": mode}
+                    )
                 return redirect("home")
         else:
             mode = "login"
             form = MobileLoginForm(request=request, data=request.POST)
             if form.is_valid():
-                _login_user(request, form.user)
+                try:
+                    _login_user(request, form.user)
+                except PermissionError as exc:
+                    messages.error(request, str(exc))
+                    return render(
+                        request, "accounts/login.html", {"form": form, "mode": mode}
+                    )
                 return redirect("home")
     else:
         if mode == "register":
@@ -76,6 +100,14 @@ def logout_view(request):
 
 @login_required(login_url="accounts:account")
 def wallet_view(request):
+    if getattr(request.user, "account_locked", False):
+        msg = (request.user.lock_message_user or "").strip() or (
+            "حساب شما موقتاً قفل است و در حال بررسی می‌باشد."
+        )
+        logout(request)
+        messages.error(request, msg)
+        return redirect("accounts:account")
+
     wallet, _ = Wallet.objects.get_or_create(user=request.user)
     recent_deposits = (
         WalletDeposit.objects.filter(user=request.user)
