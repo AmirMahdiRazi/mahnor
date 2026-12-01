@@ -12,12 +12,11 @@
 <section class="staff-page">
   <h1>مدیریت ادمین‌ها</h1>
   <p class="staff-sub">فقط صاحب گالری · ساخت، فعال و غیرفعال کردن</p>
-  {% include "order/staff/partials/staff_nav.html" with nav_active="admins" %}
+  {% include "order/staff/partials/staff_nav.html" with nav_active="admins" owner_section="admins" %}
 
   <div class="staff-toolbar">
     <a class="staff-tab is-active" href="{% url 'order:staff_admin_list' %}">لیست ادمین‌ها</a>
     <a class="staff-tab" href="{% url 'order:staff_admin_create' %}">ساخت ادمین جدید</a>
-    <a class="staff-tab" href="{% url 'order:staff_balance_requests' %}">درخواست‌های موجودی</a>
     <form class="staff-search" method="get" action="{% url 'order:staff_admin_list' %}">
       <input type="search" name="q" value="{{ q }}" class="staff-input" placeholder="موبایل / نام / کد ملی…">
       <button type="submit" class="staff-search-btn">جستجو</button>
