@@ -24,11 +24,21 @@ urlpatterns = [
         views.withdraw_detail,
         name="withdraw_detail",
     ),
+    path(
+        "wallet/withdraw/<str:ref_code>/cancel/",
+        views.withdraw_cancel,
+        name="withdraw_cancel",
+    ),
     path("wallet/convert/", views_convert.convert_start, name="convert_start"),
     path(
         "wallet/convert/<str:ref_code>/",
         views_convert.convert_detail,
         name="convert_detail",
+    ),
+    path(
+        "wallet/convert/<str:ref_code>/cancel/",
+        views_convert.convert_cancel,
+        name="convert_cancel",
     ),
     path(
         "wallet/gold-to-cash/",
@@ -39,5 +49,10 @@ urlpatterns = [
         "wallet/gold-to-cash/<str:ref_code>/",
         views_gold_to_cash.gold_to_cash_detail,
         name="gold_to_cash_detail",
+    ),
+    path(
+        "wallet/gold-to-cash/<str:ref_code>/cancel/",
+        views_gold_to_cash.gold_to_cash_cancel,
+        name="gold_to_cash_cancel",
     ),
 ]
