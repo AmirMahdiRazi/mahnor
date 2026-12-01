@@ -2,7 +2,7 @@ from django.contrib.auth.decorators import login_required
 from django.shortcuts import render
 
 from .jalali import format_number
-from .models import Wallet, WalletConvert, WalletDeposit, WalletWithdraw
+from .models import Wallet, WalletConvert, WalletDeposit, WalletGoldToCash, WalletWithdraw
 
 
 @login_required(login_url="accounts:account")
@@ -61,6 +61,22 @@ def wallet_view(request):
         for c in recent_converts
     ]
 
+    recent_g2c = (
+        WalletGoldToCash.objects.filter(user=request.user).order_by("-created_at")[:8]
+    )
+    g2c_display = [
+        {
+            "obj": g,
+            "grams_display": f"{g.gold_grams:.3f}",
+            "net_display": format_number(g.net_rial),
+            "status": g.status,
+            "ref_code": g.ref_code,
+            "status_display": g.get_status_display(),
+            "admin_note": (g.admin_note or "").strip(),
+        }
+        for g in recent_g2c
+    ]
+
     return render(
         request,
         "accounts/wallet.html",
@@ -69,6 +85,7 @@ def wallet_view(request):
             "recent_deposits": deposits_display,
             "recent_withdrawals": withdrawals_display,
             "recent_converts": converts_display,
+            "recent_gold_to_cash": g2c_display,
             "balance_display": format_number(wallet.balance),
         },
     )
