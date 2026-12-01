@@ -1,6 +1,9 @@
 """
 اسکریپت مستقل برای تست اسکرپ قیمت (CLI).
 منطق اصلی پروداکشن در gold.tasks.fetch_gold_prices است.
+
+توجه: سایت منبع قیمت را به تومان می‌دهد؛
+در پروداکشن با ضریب ۱۰ به ریال تبدیل می‌شود.
 """
 import requests
 from bs4 import BeautifulSoup
@@ -12,6 +15,8 @@ products = {
     "سکه امامی": "/coin/emami/",
     "سکه بهار آزادی": "/coin/bahar-azadi/",
 }
+
+TOMAN_TO_RIAL = 10
 
 
 def main():
@@ -43,12 +48,13 @@ def main():
             continue
 
         price_text = price_span.get_text(strip=True)
-        price = int(
+        price_toman = int(
             price_text.translate(translation)
             .replace(",", "")
             .replace("٬", "")
         )
-        print(f"{name}: {price:,} تومان")
+        price_rial = price_toman * TOMAN_TO_RIAL
+        print(f"{name}: {price_toman:,} تومان  =  {price_rial:,} ریال")
 
 
 if __name__ == "__main__":

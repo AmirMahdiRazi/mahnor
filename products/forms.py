@@ -65,7 +65,7 @@ class ProductForm(forms.ModelForm):
             "karat": "عیار",
             "weight": "وزن (گرم)",
             "code": "کد محصول",
-            "wage": "اجرت (تومان)",
+            "wage": "اجرت (ریال)",
             "is_active": "فعال / قابل نمایش در سایت",
         }
         help_texts = {
@@ -75,7 +75,7 @@ class ProductForm(forms.ModelForm):
             "karat": "معمولاً ۱۸",
             "weight": "مثلاً ۳.۲۰۰",
             "code": "یکتا؛ برای پیگیری و آدرس صفحه محصول",
-            "wage": "مبلغ ثابت اجرت به تومان (جدا از ارزش طلا)",
+            "wage": "مبلغ ثابت اجرت به ریال (جدا از ارزش طلا)",
             "is_active": "اگر غیرفعال باشد در فروشگاه دیده نمی‌شود",
         }
         widgets = {
@@ -102,7 +102,7 @@ class ProductForm(forms.ModelForm):
                 attrs={"class": "staff-input", "placeholder": "مثلاً R-1820"}
             ),
             "wage": forms.NumberInput(
-                attrs={"class": "staff-input", "min": 0, "step": 1000, "placeholder": "500000"}
+                attrs={"class": "staff-input", "min": 0, "step": 10000, "placeholder": "5000000"}
             ),
             "is_active": forms.CheckboxInput(attrs={"class": "staff-checkbox"}),
         }
