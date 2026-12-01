@@ -2,6 +2,7 @@ from django.urls import path
 
 from . import views
 from . import views_convert
+from . import views_gold_to_cash
 from . import views_wallet
 
 app_name = "accounts"
@@ -28,5 +29,15 @@ urlpatterns = [
         "wallet/convert/<str:ref_code>/",
         views_convert.convert_detail,
         name="convert_detail",
+    ),
+    path(
+        "wallet/gold-to-cash/",
+        views_gold_to_cash.gold_to_cash_start,
+        name="gold_to_cash_start",
+    ),
+    path(
+        "wallet/gold-to-cash/<str:ref_code>/",
+        views_gold_to_cash.gold_to_cash_detail,
+        name="gold_to_cash_detail",
     ),
 ]
