@@ -1,0 +1,25 @@
+{# kind: deposit | withdraw | convert | gold_to_cash | settings #}
+<div class="staff-toolbar">
+  <div class="staff-tabs staff-tabs-tx" id="tx-kind-tabs" aria-label="نوع تراکنش">
+    <a class="staff-tab {% if kind == 'deposit' %}is-active{% endif %}"
+       href="{% url 'order:staff_deposit_list' %}?kind=deposit&tab=pending">
+      واریز<span class="staff-nav-star" data-star="deposit" hidden title="واریز جدید">*</span>
+    </a>
+    <a class="staff-tab {% if kind == 'withdraw' %}is-active{% endif %}"
+       href="{% url 'order:staff_deposit_list' %}?kind=withdraw&tab=pending">
+      برداشت<span class="staff-nav-star" data-star="withdraw" hidden title="برداشت جدید">*</span>
+    </a>
+    <a class="staff-tab {% if kind == 'convert' %}is-active{% endif %}"
+       href="{% url 'order:staff_convert_list' %}?tab=pending">
+      نقد→طلا<span class="staff-nav-star" data-star="convert" hidden title="تبدیل نقد→طلا جدید">*</span>
+    </a>
+    <a class="staff-tab {% if kind == 'gold_to_cash' %}is-active{% endif %}"
+       href="{% url 'order:staff_gold_to_cash_list' %}?tab=pending">
+      طلا→نقد<span class="staff-nav-star" data-star="gold_to_cash" hidden title="تبدیل طلا→نقد جدید">*</span>
+    </a>
+    <a class="staff-tab {% if kind == 'settings' %}is-active{% endif %}"
+       href="{% url 'order:staff_site_settings' %}">
+      تنظیمات کارمزد / حداقل
+    </a>
+  </div>
+</div>
