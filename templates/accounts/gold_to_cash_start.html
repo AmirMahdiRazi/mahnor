@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}تبدیل طلا به نقد | زرین گالری{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'order/order.css' %}">
+<link rel="stylesheet" href="{% static 'order/panel.css' %}">
+<link rel="stylesheet" href="{% static 'order/deposit.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="panel-page">
+  <div class="panel-layout">
+    <aside class="panel-side">
+      <div class="panel-avatar" aria-hidden="true">{{ user.first_name|default:user.mobile|slice:":1"|upper }}</div>
+      <p class="panel-name">{% if user.first_name or user.last_name %}{{ user.first_name }} {{ user.last_name }}{% else %}کاربر زرین گالری{% endif %}</p>
+      <p class="panel-mobile">{{ user.mobile }}</p>
+      <a class="panel-wallet-chip" href="{% url 'accounts:wallet' %}">
+        <span class="panel-wallet-chip-label">کیف پول</span>
+        <span class="panel-wallet-chip-value">{{ balance_display }} ریال</span>
+      </a>
+      <nav aria-label="پنل کاربر">
+        <a href="{% url 'order:order_list' %}">سفارش‌های من</a>
+        <a class="is-active" href="{% url 'accounts:wallet' %}">کیف پول</a>
+        <a href="{% url 'order:cart' %}">سبد خرید</a>
+        <a href="/">بازگشت به ویترین</a>
+      </nav>
+    </aside>
+
+    <div class="panel-main">
+      <h1>تبدیل طلای آب‌شده به نقد</h1>
+      <p class="panel-sub">گرم طلا از موجودی رزرو می‌شود و پس از تأیید ادمین، مبلغ خالص به کیف پول نقدی اضافه می‌گردد.</p>
+
+      <div class="deposit-box">
+        <p style="color: var(--sand); margin: 0 0 8px;">موجودی طلای آب‌شده: <strong style="color: var(--gold-2);" dir="ltr">{{ gold_display }} گرم</strong></p>
+        <p style="color: var(--sand); margin: 0 0 8px;">نرخ لحظه‌ای: <strong style="color: var(--gold-2);" dir="ltr">{% if rate_display %}{{ rate_display }} ریال / گرم{% else %}نامشخص{% endif %}</strong></p>
+        <p style="color: var(--sand); margin: 0 0 12px;">کارمزد: <strong style="color: var(--gold-2);">{{ fee_percent_display }}٪</strong> · حداقل ارزش: <strong style="color: var(--gold-2);">{{ min_amount_display }} ریال</strong>{% if min_grams_approx %} · حدود حداقل: <strong style="color: var(--gold-2);" dir="ltr">{{ min_grams_approx }} گرم</strong>{% endif %}</p>
+
+        {% if not rate_ok %}
+        <div class="deposit-alert" role="alert"><p>نرخ طلا در حال حاضر در دسترس نیست. کمی بعد دوباره تلاش کنید.</p></div>
+        {% endif %}
+
+        <form method="post" class="deposit-form" novalidate id="gold-to-cash-form">
+          {% csrf_token %}
+          {% if form.non_field_errors %}
+            <div class="deposit-alert" role="alert">{% for e in form.non_field_errors %}<p>{{ e }}</p>{% endfor %}</div>
+          {% endif %}
+
+          <div class="deposit-field">
+            <label for="id_gold_grams">{{ form.gold_grams.label }}</label>
+            {{ form.gold_grams }}
+            {% if form.gold_grams.errors %}<small class="deposit-error">{{ form.gold_grams.errors|striptags }}</small>{% endif %}
+            <button type="button" class="btn-ghost" id="btn-all-gold" style="width:auto;margin-top:8px;min-height:36px;padding:0 14px;font-size:0.85rem;">کل طلای آب‌شده</button>
+          </div>
+
+          <div class="deposit-field">
+            <label for="id_user_note">{{ form.user_note.label }}</label>
+            {{ form.user_note }}
+          </div>
+
+          <button type="submit" class="btn-gold deposit-submit" {% if not can_submit %}disabled{% endif %}>ثبت درخواست تبدیل به نقد</button>
+        </form>
+
+        <div class="deposit-steps" style="margin-top: 20px;">
+          <p style="color: var(--gold-2); font-weight: 600; margin: 0 0 8px;">نحوه محاسبه</p>
+          <ol style="margin:0;padding-right:18px;color:var(--sand);line-height:1.7;font-size:0.9rem;">
+            <li>مقدار گرم طلای آب‌شده از موجودی شما <strong>رزرو</strong> می‌شود.</li>
+            <li>ارزش ناخالص = گرم × نرخ لحظه ثبت.</li>
+            <li>کارمزد {{ fee_percent_display }}٪ از ارزش ناخالص کسر می‌شود و مبلغ خالص ذخیره می‌گردد.</li>
+            <li>نرخ، گرم، کارمزد و مبلغ در همان لحظه قفل می‌شوند.</li>
+            <li>پس از تأیید ادمین، مبلغ خالص به موجودی نقدی اضافه می‌شود.</li>
+            <li>در صورت رد، گرم رزرو‌شده به موجودی طلای آب‌شده برمی‌گردد.</li>
+          </ol>
+        </div>
+      </div>
+
+      <p style="margin-top: 16px;">
+        <a href="{% url 'accounts:wallet' %}" class="btn-ghost" style="width:auto;display:inline-flex;padding:0 18px;">بازگشت به کیف پول</a>
+      </p>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  var gramsInput = document.getElementById("id_gold_grams");
+  var allBtn = document.getElementById("btn-all-gold");
+  var goldAll = "{{ gold_raw }}";
+  var faDigits = {"۰":"0","۱":"1","۲":"2","۳":"3","۴":"4","۵":"5","۶":"6","۷":"7","۸":"8","۹":"9",
+                  "٠":"0","١":"1","٢":"2","٣":"3","٤":"4","٥":"5","٦":"6","٧":"7","٨":"8","٩":"9"};
+  function toEnDigits(s) {
+    return String(s).replace(/[۰-۹٠-٩]/g, function (ch) { return faDigits[ch] || ch; });
+  }
+  if (gramsInput) {
+    gramsInput.addEventListener("input", function () {
+      var v = toEnDigits(gramsInput.value).replace(/[^\d.]/g, "");
+      var parts = v.split(".");
+      if (parts.length > 2) v = parts[0] + "." + parts.slice(1).join("");
+      if (parts.length === 2) v = parts[0] + "." + parts[1].slice(0, 3);
+      gramsInput.value = v;
+    });
+  }
+  if (allBtn && gramsInput) {
+    allBtn.addEventListener("click", function () {
+      gramsInput.value = goldAll;
+      gramsInput.focus();
+    });
+  }
+})();
+</script>
+{% endblock %}
