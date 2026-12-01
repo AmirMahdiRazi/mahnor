@@ -1,11 +1,11 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_http_methods, require_POST
 
 from gold.pricing import get_live_gold_18_per_gram
 
-from .convert_service import create_convert_request
+from .convert_service import cancel_convert_by_user, create_convert_request
 from .forms_convert import ConvertRequestForm
 from .jalali import format_jalali_datetime, format_number
 from .locks import block_if_locked
@@ -99,5 +99,19 @@ def convert_detail(request, ref_code):
             "admin_note": (convert.admin_note or "").strip(),
             "created_display": format_jalali_datetime(convert.created_at),
             "reviewed_display": format_jalali_datetime(convert.reviewed_at),
+            "can_cancel": convert.status == WalletConvert.STATUS_PENDING,
         },
     )
+
+
+@login_required(login_url="accounts:account")
+@require_POST
+def convert_cancel(request, ref_code):
+    convert = get_object_or_404(WalletConvert, ref_code=ref_code, user=request.user)
+    try:
+        cancel_convert_by_user(convert, user=request.user)
+    except ValueError as exc:
+        messages.error(request, str(exc))
+        return redirect("accounts:convert_detail", ref_code=ref_code)
+    messages.success(request, "درخواست تبدیل لغو شد و مبلغ به موجودی نقدی برگشت.")
+    return redirect("accounts:convert_detail", ref_code=ref_code)
