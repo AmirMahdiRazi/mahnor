@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}طلا→نقد {{ row.ref_code }} | پنل{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'order/order.css' %}">
+<link rel="stylesheet" href="{% static 'order/staff.css' %}">
+<style>
+  .staff-review-actions {
+    display: flex !important;
+    flex-direction: row !important;
+    flex-wrap: nowrap !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    gap: 24px !important;
+    margin-top: 16px !important;
+    width: 100% !important;
+  }
+  .staff-review-actions button {
+    display: inline-flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    width: auto !important;
+    flex: 0 0 auto !important;
+    min-height: 44px !important;
+    padding: 0 22px !important;
+    margin: 0 !important;
+    white-space: nowrap !important;
+  }
+  @media (max-width: 520px) {
+    .staff-review-actions { gap: 12px !important; }
+    .staff-review-actions button { padding: 0 14px !important; font-size: 0.85rem !important; }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<section class="staff-page">
+  <h1>طلا→نقد {{ row.ref_code }}</h1>
+  <p class="staff-sub">{{ row.user.mobile }} · {{ row.get_status_display }}</p>
+  {% include "order/staff/partials/staff_nav.html" with nav_active="transactions" kind="gold_to_cash" %}
+
+  <div class="staff-card">
+    <dl class="report-dl">
+      <dt>طلای آب‌شده (رزرو)</dt><dd>{{ grams_display }} گرم</dd>
+      <dt>نرخ قفل‌شده</dt><dd>{{ rate_display }} ریال/گرم</dd>
+      <dt>ارزش ناخالص</dt><dd>{{ gross_display }} ریال</dd>
+      <dt>کارمزد</dt><dd>{{ fee_display }} ریال ({{ row.fee_percent }}٪)</dd>
+      <dt>مبلغ خالص</dt><dd>{{ net_display }} ریال</dd>
+      <dt>زمان ثبت</dt><dd>{{ created_display }}</dd>
+      {% if reviewed_display %}<dt>زمان بررسی</dt><dd>{{ reviewed_display }}</dd>{% endif %}
+      {% if row.user_note %}<dt>یادداشت کاربر</dt><dd>{{ row.user_note }}</dd>{% endif %}
+      {% if row.admin_note %}<dt>پیام ادمین</dt><dd>{{ row.admin_note }}</dd>{% endif %}
+    </dl>
+  </div>
+
+  {% if row.status == 'pending' %}
+  <div class="staff-card" style="margin-top:14px;">
+    <form method="post" id="g2c-review-form">
+      {% csrf_token %}
+      <label for="id_admin_note">پیام برای کاربر (اختیاری — تأیید یا علت رد)
+        <textarea id="id_admin_note" name="admin_note" rows="3" class="staff-input" style="width:100%;margin-top:6px;box-sizing:border-box;" placeholder="در صورت تأیید یا رد، متن برای کاربر نمایش داده می‌شود"></textarea>
+      </label>
+      <div class="staff-review-actions">
+        <button type="submit"
+                class="staff-search-btn"
+                formaction="{% url 'order:staff_approve_gold_to_cash' row.ref_code %}"
+                formmethod="post">
+          تأیید و افزودن نقد
+        </button>
+        <button type="submit"
+                class="btn-ghost"
+                formaction="{% url 'order:staff_reject_gold_to_cash' row.ref_code %}"
+                formmethod="post">
+          رد و بازگشت طلا
+        </button>
+      </div>
+    </form>
+  </div>
+  {% endif %}
+
+  <p style="margin-top:16px;"><a href="{% url 'order:staff_gold_to_cash_list' %}" class="staff-link">بازگشت به لیست</a></p>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'order/staff-alerts.js' %}"></script>
+{% endblock %}
