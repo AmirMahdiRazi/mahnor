@@ -3,12 +3,12 @@ from decimal import Decimal
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import get_object_or_404, redirect, render
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_http_methods, require_POST
 
 from gold.pricing import get_live_gold_18_per_gram
 
 from .forms_gold_to_cash import GoldToCashRequestForm
-from .gold_to_cash_service import create_gold_to_cash_request
+from .gold_to_cash_service import cancel_gold_to_cash_by_user, create_gold_to_cash_request
 from .jalali import format_jalali_datetime, format_number
 from .locks import block_if_locked
 from .models import Wallet, WalletGoldToCash
@@ -111,5 +111,19 @@ def gold_to_cash_detail(request, ref_code):
             "admin_note": (row.admin_note or "").strip(),
             "created_display": format_jalali_datetime(row.created_at),
             "reviewed_display": format_jalali_datetime(row.reviewed_at),
+            "can_cancel": row.status == WalletGoldToCash.STATUS_PENDING,
         },
     )
+
+
+@login_required(login_url="accounts:account")
+@require_POST
+def gold_to_cash_cancel(request, ref_code):
+    row = get_object_or_404(WalletGoldToCash, ref_code=ref_code, user=request.user)
+    try:
+        cancel_gold_to_cash_by_user(row, user=request.user)
+    except ValueError as exc:
+        messages.error(request, str(exc))
+        return redirect("accounts:gold_to_cash_detail", ref_code=ref_code)
+    messages.success(request, "درخواست لغو شد و طلای آب‌شده به موجودی برگشت.")
+    return redirect("accounts:gold_to_cash_detail", ref_code=ref_code)
