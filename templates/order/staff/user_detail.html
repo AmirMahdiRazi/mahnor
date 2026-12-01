@@ -7,58 +7,22 @@
 <link rel="stylesheet" href="{% static 'order/order.css' %}">
 <link rel="stylesheet" href="{% static 'order/staff.css' %}">
 <style>
-  .field-error-local {
-    display: block;
-    margin-top: 8px;
-    color: #e0a0a0;
-    font-size: 0.85rem;
-    line-height: 1.5;
-  }
-  .pw-row,
-  .balance-row {
-    display: flex;
-    align-items: stretch;
-    gap: 10px;
-    max-width: 420px;
-  }
-  .pw-row .staff-input,
-  .balance-row .staff-input {
-    flex: 1;
-    min-width: 0;
-  }
-  .pw-toggle {
-    flex-shrink: 0;
-    min-width: 72px;
-    min-height: 48px;
-    padding: 0 14px;
-    border-radius: 14px;
-    border: 1px solid rgba(212, 179, 106, 0.35);
-    background: linear-gradient(180deg, rgba(212, 179, 106, 0.16) 0%, rgba(0, 0, 0, 0.35) 100%);
-    color: var(--sand);
-    cursor: pointer;
-    font-family: inherit;
-    font-size: 0.84rem;
-    transition: border-color 0.15s ease, color 0.15s ease;
-  }
-  .pw-toggle:hover {
-    border-color: var(--gold);
-    color: var(--gold-2);
-  }
-  .balance-unit {
-    display: inline-flex;
-    align-items: center;
-    padding: 0 4px;
-    color: var(--gold-2);
-    font-size: 0.92rem;
-    white-space: nowrap;
-  }
+  .field-error-local { display:block; margin-top:8px; color:#e0a0a0; font-size:0.85rem; line-height:1.5; }
+  .pw-row, .balance-row { display:flex; align-items:stretch; gap:10px; max-width:420px; }
+  .pw-row .staff-input, .balance-row .staff-input { flex:1; min-width:0; }
+  .pw-toggle { flex-shrink:0; min-width:72px; min-height:48px; padding:0 14px; border-radius:14px; border:1px solid rgba(212,179,106,0.35); background:linear-gradient(180deg,rgba(212,179,106,0.16),rgba(0,0,0,0.35)); color:var(--sand); cursor:pointer; font-family:inherit; font-size:0.84rem; }
+  .balance-unit { display:inline-flex; align-items:center; color:var(--gold-2); white-space:nowrap; }
+  .lock-badge { display:inline-block; padding:4px 10px; border-radius:999px; background:rgba(160,80,80,0.2); color:#e0a0a0; font-size:0.82rem; }
 </style>
 {% endblock %}
 
 {% block content %}
 <section class="staff-page">
   <h1>{{ target.first_name }} {{ target.last_name }}</h1>
-  <p class="staff-sub" dir="ltr" style="text-align:right">{{ target.mobile }} · کد ملی {{ target.national_id|default:"—" }}</p>
+  <p class="staff-sub" dir="ltr" style="text-align:right">
+    {{ target.mobile }} · کد ملی {{ target.national_id|default:"—" }}
+    {% if target.account_locked %}<span class="lock-badge">قفل شده</span>{% endif %}
+  </p>
   {% include "order/staff/partials/staff_nav.html" with nav_active="users" %}
 
   <div class="staff-card">
@@ -67,71 +31,119 @@
       <dt>موجودی نقدی</dt><dd>{{ balance_display }} ریال</dd>
       <dt>طلای آب‌شده</dt><dd>{{ melted_display }} گرم</dd>
       <dt>تاریخ تولد</dt><dd>{{ target.birth_date|default:"—" }}</dd>
+      {% if target.account_locked %}
+      <dt>پیام برای کاربر</dt><dd>{{ target.lock_message_user }}</dd>
+      <dt>توضیح برای صاحب گالری</dt><dd>{{ target.lock_message_owner }}</dd>
+      <dt>زمان قفل</dt><dd>{{ locked_at_display }}</dd>
+      {% endif %}
     </dl>
   </div>
 
+  {% if can_set_password %}
   <div class="staff-card" style="margin-top:14px;">
     <h2>تغییر رمز عبور</h2>
-    <form method="post" action="{% url 'order:staff_user_set_password' target.pk %}" id="password-form">
+    <form method="post" action="{% url 'order:staff_user_set_password' target.pk %}">
       {% csrf_token %}
       <div class="staff-field">
         <label class="staff-field-label" for="id_password">رمز جدید</label>
         <div class="pw-row">
-          <input type="password" name="password" id="id_password" class="staff-input" autocomplete="new-password" required placeholder="رمز جدید">
-          <button type="button" class="pw-toggle" data-target="id_password" aria-label="نمایش رمز">نمایش</button>
+          <input type="password" name="password" id="id_password" class="staff-input" autocomplete="new-password" required>
+          <button type="button" class="pw-toggle" data-target="id_password">نمایش</button>
         </div>
       </div>
       <div class="staff-field">
         <label class="staff-field-label" for="id_password2">تکرار رمز</label>
         <div class="pw-row">
-          <input type="password" name="password2" id="id_password2" class="staff-input" autocomplete="new-password" required placeholder="تکرار رمز">
-          <button type="button" class="pw-toggle" data-target="id_password2" aria-label="نمایش رمز">نمایش</button>
+          <input type="password" name="password2" id="id_password2" class="staff-input" autocomplete="new-password" required>
+          <button type="button" class="pw-toggle" data-target="id_password2">نمایش</button>
         </div>
       </div>
-      {% for e in password_errors %}
-      <small class="field-error-local">{{ e }}</small>
-      {% endfor %}
+      {% for e in password_errors %}<small class="field-error-local">{{ e }}</small>{% endfor %}
       <button type="submit" class="staff-search-btn" style="margin-top:14px;">ذخیره رمز</button>
     </form>
   </div>
+  {% endif %}
 
+  {% if can_set_balance %}
   <div class="staff-card" style="margin-top:14px;">
-    <h2>تغییر موجودی نقدی</h2>
+    <h2>تغییر موجودی نقدی (صاحب گالری)</h2>
     <form method="post" action="{% url 'order:staff_user_set_balance' target.pk %}" id="balance-form">
       {% csrf_token %}
       <div class="staff-field">
         <label class="staff-field-label" for="id_balance">موجودی جدید</label>
         <div class="balance-row">
-          <input type="text" name="balance" id="id_balance" value="{{ balance_display }}" dir="ltr" inputmode="numeric" class="staff-input" required placeholder="مثلاً 50,000,000">
+          <input type="text" name="balance" id="id_balance" value="{{ balance_display }}" dir="ltr" inputmode="numeric" class="staff-input" required>
           <span class="balance-unit">ریال</span>
         </div>
       </div>
-      {% for e in balance_errors %}
-      <small class="field-error-local">{{ e }}</small>
-      {% endfor %}
+      {% for e in balance_errors %}<small class="field-error-local">{{ e }}</small>{% endfor %}
       <div class="staff-field" style="margin-top:14px;">
         <label class="staff-field-label" for="id_note">توضیح (اختیاری)</label>
-        <input type="text" name="note" id="id_note" class="staff-input" style="max-width:520px;" placeholder="مثلاً اصلاح موجودی پس از واریز دستی">
+        <input type="text" name="note" id="id_note" class="staff-input" style="max-width:520px;">
       </div>
       <button type="submit" class="staff-search-btn" style="margin-top:14px;">ثبت موجودی</button>
     </form>
   </div>
+  {% endif %}
+
+  {% if can_request_balance %}
+  <div class="staff-card" style="margin-top:14px;">
+    <h2>درخواست تغییر موجودی برای صاحب گالری</h2>
+    {% if pending_balance_request %}
+    <p class="staff-sub">یک درخواست در انتظار تأیید است ({{ pending_balance_request.proposed_balance }} ریال).</p>
+    {% else %}
+    <form method="post" action="{% url 'order:staff_user_request_balance' target.pk %}">
+      {% csrf_token %}
+      <div class="staff-field">
+        <label class="staff-field-label" for="id_proposed">موجودی پیشنهادی</label>
+        <div class="balance-row">
+          <input type="text" name="proposed_balance" id="id_proposed" value="{{ balance_display }}" dir="ltr" class="staff-input" required>
+          <span class="balance-unit">ریال</span>
+        </div>
+      </div>
+      <div class="staff-field" style="margin-top:12px;">
+        <label class="staff-field-label" for="id_reason">دلیل برای صاحب گالری (الزامی)</label>
+        <textarea name="reason" id="id_reason" class="staff-input" rows="3" required placeholder="توضیح دهید چرا باید موجودی عوض شود و چه اقدامی لازم است"></textarea>
+      </div>
+      {% for e in request_errors %}<small class="field-error-local">{{ e }}</small>{% endfor %}
+      <button type="submit" class="staff-search-btn" style="margin-top:14px;">ارسال درخواست</button>
+    </form>
+    {% endif %}
+  </div>
+  {% endif %}
+
+  {% if can_lock %}
+  <div class="staff-card" style="margin-top:14px;">
+    <h2>قفل حساب</h2>
+    {% if target.account_locked %}
+    <form method="post" action="{% url 'order:staff_user_unlock' target.pk %}">
+      {% csrf_token %}
+      <button type="submit" class="staff-search-btn">باز کردن قفل</button>
+    </form>
+    {% else %}
+    <form method="post" action="{% url 'order:staff_user_lock' target.pk %}">
+      {% csrf_token %}
+      <div class="staff-field">
+        <label class="staff-field-label" for="id_lock_user">پیام برای کاربر عادی (الزامی)</label>
+        <textarea name="lock_message_user" id="id_lock_user" class="staff-input" rows="2" required placeholder="مثلاً: حساب شما موقتاً قفل است و در حال بررسی می‌باشد."></textarea>
+      </div>
+      <div class="staff-field" style="margin-top:12px;">
+        <label class="staff-field-label" for="id_lock_owner">توضیح برای صاحب گالری (الزامی)</label>
+        <textarea name="lock_message_owner" id="id_lock_owner" class="staff-input" rows="3" required placeholder="علت قفل و اقدام پیشنهادی برای صاحب گالری"></textarea>
+      </div>
+      {% for e in lock_errors %}<small class="field-error-local">{{ e }}</small>{% endfor %}
+      <button type="submit" class="staff-search-btn" style="margin-top:14px;">قفل کردن حساب</button>
+    </form>
+    {% endif %}
+  </div>
+  {% endif %}
 
   <div class="staff-card" style="margin-top:14px;">
     <h2>تاریخچه عملیات ادمین</h2>
     {% if logs %}
     <div class="staff-table-wrap">
       <table class="staff-table">
-        <thead>
-          <tr>
-            <th>زمان</th>
-            <th>عملیات</th>
-            <th>قبل</th>
-            <th>بعد</th>
-            <th>ادمین</th>
-            <th>توضیح</th>
-          </tr>
-        </thead>
+        <thead><tr><th>زمان</th><th>عملیات</th><th>قبل</th><th>بعد</th><th>ادمین</th><th>توضیح</th></tr></thead>
         <tbody>
           {% for row in logs %}
           <tr>
@@ -163,34 +175,21 @@
     btn.addEventListener("click", function () {
       var input = document.getElementById(btn.getAttribute("data-target"));
       if (!input) return;
-      if (input.type === "password") {
-        input.type = "text";
-        btn.textContent = "مخفی";
-      } else {
-        input.type = "password";
-        btn.textContent = "نمایش";
-      }
+      if (input.type === "password") { input.type = "text"; btn.textContent = "مخفی"; }
+      else { input.type = "password"; btn.textContent = "نمایش"; }
     });
   });
-
-  var balanceInput = document.getElementById("id_balance");
-  if (balanceInput) {
-    function formatAmount(val) {
-      var digits = String(val).replace(/[^\d]/g, "");
-      if (!digits) return "";
-      return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
-    }
-    balanceInput.addEventListener("input", function () {
-      var pos = balanceInput.selectionStart;
-      var before = balanceInput.value.length;
-      balanceInput.value = formatAmount(balanceInput.value);
-      var after = balanceInput.value.length;
-      try {
-        balanceInput.setSelectionRange(Math.max(0, pos + (after - before)), Math.max(0, pos + (after - before)));
-      } catch (e) {}
-    });
-    balanceInput.value = formatAmount(balanceInput.value);
+  function formatAmount(val) {
+    var digits = String(val).replace(/[^\d]/g, "");
+    if (!digits) return "";
+    return digits.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
   }
+  ["id_balance", "id_proposed"].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (!el) return;
+    el.addEventListener("input", function () { el.value = formatAmount(el.value); });
+    el.value = formatAmount(el.value);
+  });
 })();
 </script>
 {% endblock %}
