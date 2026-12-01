@@ -12,11 +12,7 @@ from django.views.decorators.http import require_http_methods, require_POST
 
 from accounts.admin_action_model import AdminActionLog
 from accounts.admin_log import log_admin_action
-from accounts.forms import (
-    normalize_digits,
-    normalize_iran_mobile,
-    validate_iranian_national_id,
-)
+from accounts.forms import normalize_digits, normalize_iran_mobile
 from accounts.jalali import format_jalali_datetime, format_number, gregorian_to_jalali
 from accounts.models import User, Wallet
 from accounts.permissions import owner_required
@@ -27,6 +23,14 @@ def _err_text(exc) -> str:
     if hasattr(exc, "messages") and exc.messages:
         return " ".join(str(m) for m in exc.messages)
     return str(exc)
+
+
+def _normalize_national_id_10(raw: str) -> str:
+    """فقط ۱۰ رقم — بدون الگوریتم رقم کنترل."""
+    digits = "".join(ch for ch in normalize_digits(raw or "") if ch.isdigit())
+    if len(digits) != 10:
+        raise ValidationError("کد ملی باید دقیقاً ۱۰ رقم باشد.")
+    return digits
 
 
 def _is_jalali_leap(jy: int) -> bool:
@@ -54,12 +58,12 @@ def _parse_birth_parts(y_raw, m_raw, d_raw, errors: dict) -> str | None:
     m_raw = normalize_digits(str(m_raw or "")).strip()
     d_raw = normalize_digits(str(d_raw or "")).strip()
     if not (y_raw or m_raw or d_raw):
-        return None  # اختیاری
+        return None
     if not (y_raw and m_raw and d_raw):
-        errors["birth_date"] = "سال، ماه و روز را کامل وارد کنید."
+        errors["birth_date"] = "روز، ماه و سال را کامل وارد کنید."
         return None
     if not (y_raw.isdigit() and m_raw.isdigit() and d_raw.isdigit()):
-        errors["birth_date"] = "سال، ماه و روز باید عددی باشند."
+        errors["birth_date"] = "روز، ماه و سال باید عددی باشند."
         return None
     jy, jm, jd = int(y_raw), int(m_raw), int(d_raw)
     cy, cm, cd = _current_jalali_ymd()
@@ -146,8 +150,8 @@ def staff_admin_create(request):
             errors["last_name"] = "نام خانوادگی را وارد کنید."
 
         try:
-            data["national_id"] = validate_iranian_national_id(data["national_id"])
-        except Exception as exc:
+            data["national_id"] = _normalize_national_id_10(data["national_id"])
+        except ValidationError as exc:
             errors["national_id"] = _err_text(exc)
 
         birth_date = _parse_birth_parts(
