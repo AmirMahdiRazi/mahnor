@@ -7,7 +7,7 @@ from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.shortcuts import get_object_or_404, redirect, render
 from django.utils import timezone
-from django.views.decorators.http import require_http_methods
+from django.views.decorators.http import require_http_methods, require_POST
 
 from .emails import send_deposit_submitted_notification, send_withdraw_submitted_notification
 from .forms import (
@@ -27,6 +27,7 @@ from .models import (
     generate_deposit_ref_code,
     generate_withdraw_ref_code,
 )
+from .withdraw_service import cancel_withdraw_by_user
 
 
 def _login_user(request, user):
@@ -314,5 +315,19 @@ def withdraw_detail(request, ref_code):
             "admin_note": (withdraw.admin_note or "").strip(),
             "reviewed_display": format_jalali_datetime(withdraw.reviewed_at),
             "created_display": format_jalali_datetime(withdraw.created_at),
+            "can_cancel": withdraw.status == WalletWithdraw.STATUS_PENDING,
         },
     )
+
+
+@login_required(login_url="accounts:account")
+@require_POST
+def withdraw_cancel(request, ref_code):
+    withdraw = get_object_or_404(WalletWithdraw, ref_code=ref_code, user=request.user)
+    try:
+        cancel_withdraw_by_user(withdraw, user=request.user)
+    except ValueError as exc:
+        messages.error(request, str(exc))
+        return redirect("accounts:withdraw_detail", ref_code=ref_code)
+    messages.success(request, "درخواست برداشت لغو شد و مبلغ به موجودی نقدی برگشت.")
+    return redirect("accounts:withdraw_detail", ref_code=ref_code)
