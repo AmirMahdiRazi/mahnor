@@ -56,20 +56,26 @@
 
         {% if admin_note %}
         <div style="margin-top: 18px; padding: 14px; border-radius: 12px; border: 1px solid var(--line); background: rgba(0,0,0,0.25);">
-          <p class="deposit-pay-label" style="margin: 0 0 6px;">پیام ادمین</p>
+          <p class="deposit-pay-label" style="margin: 0 0 6px;">پیام</p>
           <p style="color: var(--cream); margin: 0; white-space: pre-wrap; line-height: 1.6;">{{ admin_note }}</p>
         </div>
         {% elif withdraw.status == 'pending' %}
-        <p style="color: var(--sand); margin-top: 16px;">درخواست ثبت شد. پس از انتقال توسط ادمین، وضعیت به‌روز می‌شود.</p>
+        <p style="color: var(--sand); margin-top: 16px;">درخواست ثبت شد. پس از انتقال توسط ادمین، وضعیت به‌روز می‌شود. تا قبل از بررسی می‌توانید لغو کنید.</p>
         {% elif withdraw.status == 'approved' %}
         <p style="color: var(--sand); margin-top: 16px;">برداشت تأیید و به کارت شما منتقل شده است.</p>
         {% elif withdraw.status == 'rejected' %}
-        <p style="color: var(--sand); margin-top: 16px;">درخواست رد شد و مبلغ به موجودی نقدی شما برگشت.</p>
+        <p style="color: var(--sand); margin-top: 16px;">درخواست رد یا لغو شد و مبلغ به موجودی نقدی شما برگشت.</p>
         {% endif %}
       </div>
 
-      <p style="margin-top: 20px;">
+      <p style="margin-top: 20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
         <a href="{% url 'accounts:wallet' %}" class="btn-gold" style="width:auto;display:inline-flex;padding:0 24px;color:#2a1c0a !important;">بازگشت به کیف پول</a>
+        {% if can_cancel %}
+        <form method="post" action="{% url 'accounts:withdraw_cancel' withdraw.ref_code %}" onsubmit="return confirm('درخواست برداشت لغو شود و مبلغ به موجودی برگردد؟');">
+          {% csrf_token %}
+          <button type="submit" class="btn-ghost" style="width:auto;min-height:44px;padding:0 18px;border-color:rgba(200,80,80,0.5);color:#e8a0a0;">لغو درخواست</button>
+        </form>
+        {% endif %}
       </p>
     </div>
   </div>
