@@ -26,7 +26,6 @@ def _err_text(exc) -> str:
 
 
 def _normalize_national_id_10(raw: str) -> str:
-    """فقط ۱۰ رقم — بدون الگوریتم رقم کنترل."""
     digits = "".join(ch for ch in normalize_digits(raw or "") if ch.isdigit())
     if len(digits) != 10:
         raise ValidationError("کد ملی باید دقیقاً ۱۰ رقم باشد.")
@@ -53,7 +52,6 @@ def _current_jalali_ymd() -> tuple[int, int, int]:
 
 
 def _parse_birth_parts(y_raw, m_raw, d_raw, errors: dict) -> str | None:
-    """برمی‌گرداند YYYY/MM/DD شمسی یا None."""
     y_raw = normalize_digits(str(y_raw or "")).strip()
     m_raw = normalize_digits(str(m_raw or "")).strip()
     d_raw = normalize_digits(str(d_raw or "")).strip()
@@ -84,6 +82,33 @@ def _parse_birth_parts(y_raw, m_raw, d_raw, errors: dict) -> str | None:
         errors["birth_date"] = "تاریخ تولد نمی‌تواند در آینده باشد."
         return None
     return f"{jy:04d}/{jm:02d}/{jd:02d}"
+
+
+def _unlock_user(user: User, actor):
+    if not user.account_locked:
+        return
+    user.account_locked = False
+    user.lock_message_user = ""
+    user.lock_message_owner = ""
+    user.locked_at = None
+    user.locked_by = None
+    user.save(
+        update_fields=[
+            "account_locked",
+            "lock_message_user",
+            "lock_message_owner",
+            "locked_at",
+            "locked_by",
+        ]
+    )
+    log_admin_action(
+        actor=actor,
+        target_user=user,
+        action=AdminActionLog.ACTION_UNLOCK_ACCOUNT,
+        detail="باز شدن قفل پس از بررسی درخواست موجودی",
+        old_value="locked",
+        new_value="unlocked",
+    )
 
 
 @owner_required
@@ -287,7 +312,8 @@ def staff_balance_request_approve(request, req_id: int):
             old_value=str(old),
             new_value=str(new),
         )
-    messages.success(request, "موجودی اعمال شد.")
+        _unlock_user(req.user, request.user)
+    messages.success(request, "موجودی اعمال شد و قفل حساب باز شد.")
     return redirect("order:staff_balance_requests")
 
 
@@ -304,5 +330,6 @@ def staff_balance_request_reject(request, req_id: int):
     req.reviewed_by = request.user
     req.reviewed_at = timezone.now()
     req.save()
-    messages.success(request, "درخواست رد شد.")
+    _unlock_user(req.user, request.user)
+    messages.success(request, "درخواست رد شد و قفل حساب باز شد.")
     return redirect("order:staff_balance_requests")
