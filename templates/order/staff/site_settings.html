@@ -6,6 +6,18 @@
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'order/order.css' %}">
 <link rel="stylesheet" href="{% static 'order/staff.css' %}">
+<style>
+  .staff-field-error {
+    display: block;
+    margin-top: 6px;
+    color: #e8a0a0;
+    font-size: 0.82rem;
+    line-height: 1.4;
+  }
+  .staff-input.has-error {
+    border-color: rgba(200, 80, 80, 0.65) !important;
+  }
+</style>
 {% endblock %}
 
 {% block content %}
@@ -17,22 +29,42 @@
   {% include "order/staff/partials/staff_tx_tabs.html" with kind="settings" %}
 
   <div class="staff-card">
-    <form method="post">
+    <form method="post" novalidate>
       {% csrf_token %}
       <h3 style="margin:0 0 12px;font-size:1rem;color:var(--gold-2);">نقد → طلای آب‌شده</h3>
-      <label style="display:block;margin-bottom:12px;">کارمزد (درصد)
-        <input class="staff-input" type="text" name="convert_fee_percent" value="{{ fee_display }}" dir="ltr" style="display:block;margin-top:6px;min-width:160px;">
+      <label style="display:block;margin-bottom:14px;">کارمزد (درصد)
+        <input class="staff-input{% if field_errors.convert_fee_percent %} has-error{% endif %}"
+               type="text" name="convert_fee_percent" value="{{ fee_display }}" dir="ltr"
+               style="display:block;margin-top:6px;min-width:160px;">
+        {% if field_errors.convert_fee_percent %}
+        <span class="staff-field-error">{{ field_errors.convert_fee_percent }}</span>
+        {% endif %}
       </label>
       <label style="display:block;margin-bottom:20px;">حداقل مبلغ (ریال)
-        <input class="staff-input" type="text" name="convert_min_rial" value="{{ settings_obj.convert_min_rial }}" dir="ltr" style="display:block;margin-top:6px;min-width:160px;">
+        <input class="staff-input{% if field_errors.convert_min_rial %} has-error{% endif %}"
+               type="text" name="convert_min_rial" value="{{ min_display }}" dir="ltr"
+               style="display:block;margin-top:6px;min-width:160px;">
+        {% if field_errors.convert_min_rial %}
+        <span class="staff-field-error">{{ field_errors.convert_min_rial }}</span>
+        {% endif %}
       </label>
 
       <h3 style="margin:0 0 12px;font-size:1rem;color:var(--gold-2);">طلای آب‌شده → نقد</h3>
-      <label style="display:block;margin-bottom:12px;">کارمزد (درصد)
-        <input class="staff-input" type="text" name="gold_to_cash_fee_percent" value="{{ g2c_fee_display }}" dir="ltr" style="display:block;margin-top:6px;min-width:160px;">
+      <label style="display:block;margin-bottom:14px;">کارمزد (درصد)
+        <input class="staff-input{% if field_errors.gold_to_cash_fee_percent %} has-error{% endif %}"
+               type="text" name="gold_to_cash_fee_percent" value="{{ g2c_fee_display }}" dir="ltr"
+               style="display:block;margin-top:6px;min-width:160px;">
+        {% if field_errors.gold_to_cash_fee_percent %}
+        <span class="staff-field-error">{{ field_errors.gold_to_cash_fee_percent }}</span>
+        {% endif %}
       </label>
-      <label style="display:block;margin-bottom:12px;">حداقل ارزش (ریال)
-        <input class="staff-input" type="text" name="gold_to_cash_min_rial" value="{{ settings_obj.gold_to_cash_min_rial }}" dir="ltr" style="display:block;margin-top:6px;min-width:160px;">
+      <label style="display:block;margin-bottom:14px;">حداقل ارزش (ریال)
+        <input class="staff-input{% if field_errors.gold_to_cash_min_rial %} has-error{% endif %}"
+               type="text" name="gold_to_cash_min_rial" value="{{ g2c_min_display }}" dir="ltr"
+               style="display:block;margin-top:6px;min-width:160px;">
+        {% if field_errors.gold_to_cash_min_rial %}
+        <span class="staff-field-error">{{ field_errors.gold_to_cash_min_rial }}</span>
+        {% endif %}
       </label>
 
       <button type="submit" class="staff-search-btn">ذخیره</button>
