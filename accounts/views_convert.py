@@ -8,6 +8,7 @@ from gold.pricing import get_live_gold_18_per_gram
 from .convert_service import create_convert_request
 from .forms_convert import ConvertRequestForm
 from .jalali import format_jalali_datetime, format_number
+from .locks import block_if_locked
 from .models import Wallet, WalletConvert
 from .site_settings import get_site_settings
 
@@ -15,6 +16,10 @@ from .site_settings import get_site_settings
 @login_required(login_url="accounts:account")
 @require_http_methods(["GET", "POST"])
 def convert_start(request):
+    blocked = block_if_locked(request)
+    if blocked:
+        return blocked
+
     wallet, _ = Wallet.objects.get_or_create(user=request.user)
     balance = int(wallet.balance)
     settings_obj = get_site_settings()
