@@ -7,7 +7,7 @@ from django.core.cache import cache
 from django.utils import timezone
 
 from .models import GoldPrice
-from .pricing import CACHE_KEY
+from .pricing import CACHE_KEY, TOMAN_TO_RIAL
 
 logger = logging.getLogger(__name__)
 
@@ -15,7 +15,7 @@ GOLD_CACHE_TTL = 45
 
 
 def update_gold_cache(record):
-    """ساخت payload زنده در Redis از روی رکورد آرشیو معتبر."""
+    """ساخت payload زنده در Redis از روی رکورد آرشیو معتبر (اعداد به ریال)."""
     start = timezone.localtime().replace(
         hour=0, minute=0, second=0, microsecond=0
     )
@@ -53,6 +53,7 @@ def update_gold_cache(record):
         "coin_azadi": pack("coin_azadi"),
         "updated_at": record.created_at.isoformat(),
         "is_valid": bool(record.is_valid),
+        "unit": "rial",
     }
 
     if record.is_valid:
@@ -126,17 +127,18 @@ def fetch_gold_prices():
                 raise ValueError(f"Price not found: {field}")
 
             price_text = price_span.get_text(strip=True)
-            price = int(
+            # منبع سایت به تومان است → تبدیل به ریال
+            price_toman = int(
                 price_text.translate(translation)
                 .replace(",", "")
                 .replace("٬", "")
             )
-            prices[field] = price
+            prices[field] = price_toman * TOMAN_TO_RIAL
 
         record = GoldPrice.objects.create(is_valid=True, **prices)
         update_gold_cache(record)
 
-        logger.info("Gold prices saved successfully: %s", prices)
+        logger.info("Gold prices saved successfully (Rial): %s", prices)
         return "Gold prices saved successfully"
 
     except Exception:

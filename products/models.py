@@ -39,7 +39,7 @@ class Category(models.Model):
 class Product(models.Model):
     """
     محصول گالری.
-    قیمت لحظه‌ای فقط از Redis (منبع زنده طلا) محاسبه می‌شود.
+    قیمت لحظه‌ای فقط از Redis (منبع زنده طلا) محاسبه می‌شود — واحد: ریال.
     عکس محصول هنگام ذخیره به WebP تبدیل می‌شود.
     """
 
@@ -67,8 +67,8 @@ class Product(models.Model):
     )
     code = models.CharField("کد محصول", max_length=64, unique=True)
     wage = models.PositiveIntegerField(
-        "اجرت (تومان)",
-        help_text="مبلغ ثابت اجرت به تومان",
+        "اجرت (ریال)",
+        help_text="مبلغ ثابت اجرت به ریال",
     )
     is_active = models.BooleanField("فعال / قابل نمایش", default=True)
     created_at = models.DateTimeField("تاریخ ایجاد", auto_now_add=True)
@@ -108,7 +108,7 @@ class Product(models.Model):
         super().save(*args, **kwargs)
 
     def _gold_price_per_gram(self):
-        """قیمت هر گرم طلای ۱۸ فقط از Redis زنده."""
+        """قیمت هر گرم طلای ۱۸ فقط از Redis زنده (ریال)."""
         from gold.pricing import get_live_gold_18_per_gram
 
         return get_live_gold_18_per_gram()
@@ -116,7 +116,7 @@ class Product(models.Model):
     @property
     def price(self):
         """
-        قیمت لحظه‌ای به تومان یا None اگر طلا نامعتبر باشد.
+        قیمت لحظه‌ای به ریال یا None اگر طلا نامعتبر باشد.
         """
         per_gram = self._gold_price_per_gram()
         if per_gram is None or per_gram <= 0:

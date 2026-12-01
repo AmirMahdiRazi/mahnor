@@ -1,6 +1,10 @@
 """
 منبع زنده قیمت طلا: فقط Redis.
 دیتابیس فقط آرشیو است و اینجا خوانده نمی‌شود.
+
+واحد پول در کل پروژه: ریال.
+منبع خارجی (gheymat.live) قیمت را به تومان می‌دهد؛
+هنگام نوشتن در Redis به ریال تبدیل می‌شود (×۱۰).
 """
 from __future__ import annotations
 
@@ -14,11 +18,15 @@ from django.utils.dateparse import parse_datetime
 CACHE_KEY = "latest_gold_price"
 MAX_AGE = timedelta(seconds=90)
 
+# ضریب تبدیل تومان → ریال (منبع اسکرپر تومان است)
+TOMAN_TO_RIAL = 10
+
 
 def get_live_gold_payload() -> dict[str, Any] | None:
     """
     payload معتبر از Redis یا None.
     شرط‌ها: وجود کلید، is_valid=True، updated_at تازه.
+    اعداد داخل payload بر حسب ریال هستند.
     """
     data = cache.get(CACHE_KEY)
     if not isinstance(data, dict):
@@ -43,7 +51,7 @@ def get_live_gold_payload() -> dict[str, Any] | None:
 
 
 def get_live_gold_18_per_gram() -> int | None:
-    """قیمت هر گرم طلای ۱۸ از Redis؛ اگر نامعتبر باشد None."""
+    """قیمت هر گرم طلای ۱۸ از Redis بر حسب ریال؛ اگر نامعتبر باشد None."""
     data = get_live_gold_payload()
     if data is None:
         return None

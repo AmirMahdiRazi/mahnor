@@ -144,8 +144,8 @@ class Order(models.Model):
         default=STATUS_PENDING,
     )
     total_amount = models.PositiveIntegerField(
-        "مبلغ کل (تومان)",
-        help_text="قیمت قفل‌شده در لحظه ثبت سفارش",
+        "مبلغ کل (ریال)",
+        help_text="قیمت قفل‌شده در لحظه ثبت سفارش (ریال)",
     )
     note = models.TextField("توضیحات کاربر", blank=True)
 
@@ -327,14 +327,14 @@ class OrderItem(models.Model):
     product_name = models.CharField("نام محصول", max_length=155)
     weight = models.DecimalField("وزن (گرم)", max_digits=8, decimal_places=3)
     karat = models.PositiveSmallIntegerField("عیار")
-    wage = models.PositiveIntegerField("اجرت (تومان)")
+    wage = models.PositiveIntegerField("اجرت (ریال)")
     gold_price_per_gram = models.PositiveIntegerField(
-        "قیمت هر گرم طلا در لحظه سفارش",
-        help_text="قیمت طلای ۱۸ عیار در زمان ثبت سفارش",
+        "قیمت هر گرم طلا در لحظه سفارش (ریال)",
+        help_text="قیمت طلای ۱۸ عیار در زمان ثبت سفارش به ریال",
     )
-    unit_price = models.PositiveIntegerField("قیمت واحد (تومان)")
+    unit_price = models.PositiveIntegerField("قیمت واحد (ریال)")
     quantity = models.PositiveIntegerField("تعداد", default=1)
-    total_price = models.PositiveIntegerField("قیمت کل آیتم (تومان)")
+    total_price = models.PositiveIntegerField("قیمت کل آیتم (ریال)")
 
     class Meta:
         verbose_name = "آیتم سفارش"
