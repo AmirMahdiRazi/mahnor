@@ -1,7 +1,7 @@
 {% load static %}
 <link rel="stylesheet" href="{% static 'order/staff-star.css' %}">
 <link rel="stylesheet" href="{% static 'order/staff-reports.css' %}">
-<nav class="staff-nav staff-nav-6" aria-label="بخش‌های پنل" id="staff-main-nav"
+<nav class="staff-nav staff-nav-main" aria-label="بخش‌های پنل" id="staff-main-nav"
      data-alerts-url="{% url 'order:staff_alerts_poll' %}"
      data-section="{{ nav_active }}"
      data-owner-section="{{ owner_section|default:'' }}"
@@ -18,6 +18,14 @@
      href="{% url 'order:staff_user_list' %}" data-nav="users">کاربران</a>
   <a class="staff-nav-item {% if nav_active == 'reports' %}is-active{% endif %}"
      href="{% url 'order:staff_reports' %}" data-nav="reports">گزارش‌ها</a>
+  {% if request.user.is_superuser %}
+  <a class="staff-nav-item {% if nav_active == 'balance_requests' or owner_section == 'balance_requests' %}is-active{% endif %}"
+     href="{% url 'order:staff_balance_requests' %}" data-nav="balance_requests">
+    درخواست‌های موجودی<span class="staff-nav-star" data-star="balance_requests" hidden title="مورد جدید">*</span>
+  </a>
+  <a class="staff-nav-item {% if nav_active == 'admins' or owner_section == 'admins' %}is-active{% endif %}"
+     href="{% url 'order:staff_admin_list' %}" data-nav="admins">مدیریت ادمین‌ها</a>
+  {% endif %}
   <a class="staff-nav-item {% if nav_active == 'products' %}is-active{% endif %}"
      href="{% url 'staff_product_list' %}" data-nav="products">لیست کالاها</a>
   <a class="staff-nav-item {% if nav_active == 'categories' %}is-active{% endif %}"
@@ -27,15 +35,3 @@
      href="{% url 'order:staff_gallery_info' %}" data-nav="gallery_info">اطلاعات گالری</a>
   {% endif %}
 </nav>
-{% if request.user.is_superuser %}
-<div class="staff-toolbar" style="margin-top:-4px;margin-bottom:14px;">
-  <div class="staff-tabs">
-    <a class="staff-tab {% if owner_section == 'admins' %}is-active{% endif %}"
-       href="{% url 'order:staff_admin_list' %}">مدیریت ادمین‌ها</a>
-    <a class="staff-tab {% if owner_section == 'balance_requests' %}is-active{% endif %}"
-       href="{% url 'order:staff_balance_requests' %}">
-      درخواست‌های موجودی<span class="staff-nav-star" data-star="balance_requests" hidden title="مورد جدید">*</span>
-    </a>
-  </div>
-</div>
-{% endif %}
