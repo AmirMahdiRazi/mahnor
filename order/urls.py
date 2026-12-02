@@ -102,6 +102,7 @@ urlpatterns = [
     ),
 
     path("staff/settings/", staff_convert.staff_site_settings, name="staff_site_settings"),
+    path("staff/gallery-info/", staff_convert.staff_gallery_info, name="staff_gallery_info"),
 
     path("staff/users/", staff_views.staff_user_list, name="staff_user_list"),
     path("staff/users/<int:user_id>/", staff_user_manage.staff_user_detail, name="staff_user_detail"),
