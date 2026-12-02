@@ -56,6 +56,10 @@
         <dt>زمان بررسی</dt>
         <dd>{{ reviewed_display }}</dd>
         {% endif %}
+        {% if deposit.reviewed_by %}
+        <dt>بررسی‌کننده</dt>
+        <dd>{{ deposit.reviewed_by.display_name }}{% if deposit.reviewed_by.is_superuser %} (صاحب گالری){% elif deposit.reviewed_by.is_staff %} (ادمین){% endif %}</dd>
+        {% endif %}
       </dl>
     </div>
   </div>
@@ -100,9 +104,11 @@
 
     {% elif deposit.status == 'approved' %}
       <p style="color: var(--sand); margin: 0;">این واریز تأیید شده و مبلغ به کیف پول اضافه شده است.</p>
+      {% if deposit.reviewed_by %}<p style="color: var(--cream); margin: 8px 0 0;">بررسی‌کننده: {{ deposit.reviewed_by.display_name }}</p>{% endif %}
       {% if deposit.admin_note %}<p style="color: var(--cream); margin: 8px 0 0;">پیام ادمین: {{ deposit.admin_note }}</p>{% endif %}
     {% else %}
       <p style="color: var(--sand); margin: 0;">این درخواست رد شده است.</p>
+      {% if deposit.reviewed_by %}<p style="color: var(--cream); margin: 8px 0 0;">بررسی‌کننده: {{ deposit.reviewed_by.display_name }}</p>{% endif %}
       {% if deposit.admin_note %}<p style="color: var(--cream); margin: 8px 0 0;">پیام ادمین: {{ deposit.admin_note }}</p>{% endif %}
     {% endif %}
 
