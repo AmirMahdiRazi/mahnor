@@ -7,7 +7,6 @@
 <link rel="stylesheet" href="{% static 'order/order.css' %}">
 <link rel="stylesheet" href="{% static 'order/staff.css' %}">
 <style>
-  /* اجبار یک‌خطه بودن دکمه‌های تأیید / رد */
   .staff-review-actions {
     display: flex !important;
     flex-direction: row !important;
@@ -33,13 +32,8 @@
     white-space: nowrap !important;
   }
   @media (max-width: 520px) {
-    .staff-review-actions {
-      gap: 12px !important;
-    }
-    .staff-review-actions button {
-      padding: 0 14px !important;
-      font-size: 0.85rem !important;
-    }
+    .staff-review-actions { gap: 12px !important; }
+    .staff-review-actions button { padding: 0 14px !important; font-size: 0.85rem !important; }
   }
 </style>
 {% endblock %}
@@ -59,6 +53,10 @@
       <dt>طلای آب‌شده</dt><dd>{{ grams_display }} گرم</dd>
       <dt>زمان ثبت</dt><dd>{{ created_display }}</dd>
       {% if reviewed_display %}<dt>زمان بررسی</dt><dd>{{ reviewed_display }}</dd>{% endif %}
+      {% if convert.reviewed_by %}
+      <dt>بررسی‌کننده</dt>
+      <dd>{{ convert.reviewed_by.display_name }}{% if convert.reviewed_by.is_superuser %} (صاحب گالری){% elif convert.reviewed_by.is_staff %} (ادمین){% endif %}</dd>
+      {% endif %}
       {% if convert.user_note %}<dt>یادداشت کاربر</dt><dd>{{ convert.user_note }}</dd>{% endif %}
       {% if convert.admin_note %}<dt>پیام ادمین</dt><dd>{{ convert.admin_note }}</dd>{% endif %}
     </dl>
