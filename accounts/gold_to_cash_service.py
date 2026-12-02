@@ -91,7 +91,9 @@ def create_gold_to_cash_request(
     return row
 
 
-def approve_gold_to_cash(row: WalletGoldToCash, *, admin_note: str = "") -> WalletGoldToCash:
+def approve_gold_to_cash(
+    row: WalletGoldToCash, *, admin_note: str = "", reviewed_by=None
+) -> WalletGoldToCash:
     with transaction.atomic():
         row = WalletGoldToCash.objects.select_for_update().get(pk=row.pk)
         if row.status != WalletGoldToCash.STATUS_PENDING:
@@ -103,16 +105,25 @@ def approve_gold_to_cash(row: WalletGoldToCash, *, admin_note: str = "") -> Wall
 
         row.status = WalletGoldToCash.STATUS_APPROVED
         row.reviewed_at = timezone.now()
+        row.reviewed_by = reviewed_by
         row.gold_held = False
         if admin_note:
             row.admin_note = admin_note.strip()
         row.save(
-            update_fields=["status", "reviewed_at", "gold_held", "admin_note"]
+            update_fields=[
+                "status",
+                "reviewed_at",
+                "reviewed_by",
+                "gold_held",
+                "admin_note",
+            ]
         )
     return row
 
 
-def reject_gold_to_cash(row: WalletGoldToCash, *, admin_note: str = "") -> WalletGoldToCash:
+def reject_gold_to_cash(
+    row: WalletGoldToCash, *, admin_note: str = "", reviewed_by=None
+) -> WalletGoldToCash:
     with transaction.atomic():
         row = WalletGoldToCash.objects.select_for_update().get(pk=row.pk)
         if row.status != WalletGoldToCash.STATUS_PENDING:
@@ -125,11 +136,18 @@ def reject_gold_to_cash(row: WalletGoldToCash, *, admin_note: str = "") -> Walle
 
         row.status = WalletGoldToCash.STATUS_REJECTED
         row.reviewed_at = timezone.now()
+        row.reviewed_by = reviewed_by
         row.gold_held = False
         if admin_note:
             row.admin_note = admin_note.strip()
         row.save(
-            update_fields=["status", "reviewed_at", "gold_held", "admin_note"]
+            update_fields=[
+                "status",
+                "reviewed_at",
+                "reviewed_by",
+                "gold_held",
+                "admin_note",
+            ]
         )
     return row
 
@@ -137,4 +155,4 @@ def reject_gold_to_cash(row: WalletGoldToCash, *, admin_note: str = "") -> Walle
 def cancel_gold_to_cash_by_user(row: WalletGoldToCash, *, user) -> WalletGoldToCash:
     if row.user_id != user.pk:
         raise ValueError("اجازه لغو این درخواست را ندارید.")
-    return reject_gold_to_cash(row, admin_note="لغو توسط کاربر")
+    return reject_gold_to_cash(row, admin_note="لغو توسط کاربر", reviewed_by=None)
