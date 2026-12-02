@@ -34,7 +34,7 @@
         <div class="wrap">
           <p class="kicker">بازدید حضوری</p>
           <h1 class="section-title display" id="contact-title">تماس با ما</h1>
-          <p class="section-copy">اینجا متن معرفی کوتاه</p>
+          <p class="section-copy">{% if about_us %}{{ about_us|linebreaksbr }}{% else %}برای بازدید حضوری و هماهنگی، از راه‌های زیر با گالری در ارتباط باشید.{% endif %}</p>
         </div>
       </section>
 
@@ -43,29 +43,28 @@
           <div>
             <p class="kicker">راه‌های رسیدن</p>
             <h2 class="section-title" id="reach-title">گالری کجاست</h2>
+            {% if gallery_image %}
+            <div style="margin:0 0 20px;">
+              <img src="{{ gallery_image.url }}" alt="تصویر گالری"
+                   style="width:100%;max-width:420px;border-radius:16px;border:1px solid rgba(212,179,106,0.25);display:block;">
+            </div>
+            {% endif %}
             <ul class="info-list">
               <li class="info-item">
                 <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M12 21s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10Z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="11" r="1.6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-                <p>اینجا آدرس<br><small>نوبت‌دهی حضوری</small></p>
+                <p>{% if gallery_address %}{{ gallery_address|linebreaksbr }}{% else %}آدرس هنوز ثبت نشده است.{% endif %}</p>
               </li>
               <li class="info-item">
                 <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 18h2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-                <p><a href="tel:">اینجا شماره تماس</a><br><small>اینجا ساعت کاری</small></p>
-              </li>
-              <li class="info-item">
-                <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 8v4.5L15 15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-                <p>اینجا روز تعطیل</p>
-              </li>
-              <li class="info-item">
-                <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><rect x="3.5" y="5.5" width="17" height="13" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m4 7 8 6 8-6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-                <p><a href="mailto:">اینجا ایمیل</a></p>
-              </li>
-              <li class="info-item">
-                <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="4" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="3.2" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="17.2" cy="6.8" r="0.8" fill="currentColor"/></svg>
-                <p><a href="#">اینجا اینستاگرام</a></p>
+                <p>
+                  {% if gallery_phone %}
+                  <a href="tel:{{ gallery_phone }}" dir="ltr">{{ gallery_phone }}</a>
+                  {% else %}
+                  شماره تماس ثبت نشده است.
+                  {% endif %}
+                </p>
               </li>
             </ul>
-            <a class="btn-ghost map-link" href="#">اینجا لینک نقشه</a>
           </div>
 
           <div class="panel">
@@ -115,8 +114,8 @@
           <a href="{% url 'contact' %}">تماس با ما</a>
         </nav>
         <div class="footer-links">
-          <p>اینجا آدرس</p>
-          <p>اینجا شماره تماس</p>
+          {% if gallery_address %}<p>{{ gallery_address|linebreaksbr }}</p>{% endif %}
+          {% if gallery_phone %}<p dir="ltr">{{ gallery_phone }}</p>{% endif %}
         </div>
       </div>
       <p class="legal">© ۱۴۰۵ زرین گالری. همه حقوق محفوظ است.</p>
