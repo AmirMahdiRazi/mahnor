@@ -94,6 +94,10 @@ class User(AbstractUser):
     def is_panel_admin(self) -> bool:
         return bool(self.is_staff and not self.is_superuser and self.is_active)
 
+    def display_name(self) -> str:
+        full = f"{(self.first_name or '').strip()} {(self.last_name or '').strip()}".strip()
+        return full or self.mobile
+
 
 class Wallet(models.Model):
     user = models.OneToOneField(
@@ -170,6 +174,14 @@ class WalletDeposit(models.Model):
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="زمان ایجاد")
     submitted_at = models.DateTimeField(null=True, blank=True, verbose_name="زمان ارسال رسید")
     reviewed_at = models.DateTimeField(null=True, blank=True, verbose_name="زمان بررسی ادمین")
+    reviewed_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="reviewed_deposits",
+        verbose_name="بررسی‌کننده",
+    )
     admin_note = models.TextField(blank=True, verbose_name="یادداشت ادمین")
 
     class Meta:
@@ -236,6 +248,14 @@ class WalletWithdraw(models.Model):
     balance_held = models.BooleanField(default=True, verbose_name="مبلغ از موجودی رزرو شده")
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="زمان ثبت")
     reviewed_at = models.DateTimeField(null=True, blank=True, verbose_name="زمان بررسی ادمین")
+    reviewed_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="reviewed_withdrawals",
+        verbose_name="بررسی‌کننده",
+    )
 
     class Meta:
         verbose_name = "برداشت کیف پول"
@@ -364,6 +384,14 @@ class WalletConvert(models.Model):
     balance_held = models.BooleanField(default=True, verbose_name="مبلغ از موجودی رزرو شده")
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="زمان ثبت")
     reviewed_at = models.DateTimeField(null=True, blank=True, verbose_name="زمان بررسی ادمین")
+    reviewed_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="reviewed_converts",
+        verbose_name="بررسی‌کننده",
+    )
 
     class Meta:
         verbose_name = "تبدیل نقد به طلا"
@@ -438,6 +466,14 @@ class WalletGoldToCash(models.Model):
     gold_held = models.BooleanField(default=True, verbose_name="گرم از موجودی رزرو شده")
     created_at = models.DateTimeField(auto_now_add=True, verbose_name="زمان ثبت")
     reviewed_at = models.DateTimeField(null=True, blank=True, verbose_name="زمان بررسی ادمین")
+    reviewed_by = models.ForeignKey(
+        User,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="reviewed_gold_to_cash",
+        verbose_name="بررسی‌کننده",
+    )
 
     class Meta:
         verbose_name = "تبدیل طلا به نقد"
