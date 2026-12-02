@@ -23,9 +23,16 @@ def cancel_withdraw_by_user(withdraw: WalletWithdraw, *, user) -> WalletWithdraw
 
         withdraw.status = WalletWithdraw.STATUS_REJECTED
         withdraw.reviewed_at = timezone.now()
+        withdraw.reviewed_by = None
         withdraw.balance_held = False
         withdraw.admin_note = "لغو توسط کاربر"
         withdraw.save(
-            update_fields=["status", "reviewed_at", "balance_held", "admin_note"]
+            update_fields=[
+                "status",
+                "reviewed_at",
+                "reviewed_by",
+                "balance_held",
+                "admin_note",
+            ]
         )
     return withdraw
