@@ -49,6 +49,10 @@
         <dt>زمان بررسی</dt>
         <dd>{{ reviewed_display }}</dd>
         {% endif %}
+        {% if withdraw.reviewed_by %}
+        <dt>بررسی‌کننده</dt>
+        <dd>{{ withdraw.reviewed_by.display_name }}{% if withdraw.reviewed_by.is_superuser %} (صاحب گالری){% elif withdraw.reviewed_by.is_staff %} (ادمین){% endif %}</dd>
+        {% endif %}
       </dl>
     </div>
   </div>
@@ -79,8 +83,10 @@
       </form>
     {% elif withdraw.status == 'approved' %}
       <p style="color: var(--sand); margin: 0;">این برداشت تأیید و پرداخت شده است.</p>
+      {% if withdraw.reviewed_by %}<p style="color: var(--cream); margin: 8px 0 0;">بررسی‌کننده: {{ withdraw.reviewed_by.display_name }}</p>{% endif %}
     {% else %}
       <p style="color: var(--sand); margin: 0;">رد شده — مبلغ به کیف پول برگشت داده شده است.</p>
+      {% if withdraw.reviewed_by %}<p style="color: var(--cream); margin: 8px 0 0;">بررسی‌کننده: {{ withdraw.reviewed_by.display_name }}</p>{% endif %}
     {% endif %}
   </div>
 </section>
