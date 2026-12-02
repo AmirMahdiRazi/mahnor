@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}تنظیمات | پنل گالری{% endblock %}
+{% block title %}تنظیمات کارمزد | پنل گالری{% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'order/order.css' %}">
@@ -22,8 +22,8 @@
 
 {% block content %}
 <section class="staff-page">
-  <h1>تنظیمات سایت</h1>
-  <p class="staff-sub">کارمزد تبدیل و اطلاعات تماس گالری</p>
+  <h1>تنظیمات کارمزد</h1>
+  <p class="staff-sub">کارمزد و حداقل برای نقد→طلا و طلا→نقد</p>
 
   {% include "order/staff/partials/staff_nav.html" with nav_active="settings" kind="settings" %}
   {% include "order/staff/partials/staff_tx_tabs.html" with kind="settings" %}
@@ -31,20 +31,6 @@
   <div class="staff-card">
     <form method="post" novalidate>
       {% csrf_token %}
-
-      <h3 style="margin:0 0 12px;font-size:1rem;color:var(--gold-2);">اطلاعات گالری</h3>
-      <label style="display:block;margin-bottom:14px;">شماره تماس
-        <input class="staff-input" type="text" name="gallery_phone" value="{{ gallery_phone }}" dir="ltr"
-               style="display:block;margin-top:6px;min-width:220px;" placeholder="021-12345678">
-      </label>
-      <label style="display:block;margin-bottom:14px;">آدرس
-        <textarea class="staff-input" name="gallery_address" rows="3"
-                  style="display:block;margin-top:6px;width:100%;max-width:520px;">{{ gallery_address }}</textarea>
-      </label>
-      <label style="display:block;margin-bottom:20px;">درباره ما
-        <textarea class="staff-input" name="about_us" rows="5"
-                  style="display:block;margin-top:6px;width:100%;max-width:520px;">{{ about_us }}</textarea>
-      </label>
 
       <h3 style="margin:0 0 12px;font-size:1rem;color:var(--gold-2);">نقد → طلای آب‌شده</h3>
       <label style="display:block;margin-bottom:14px;">کارمزد (درصد)
