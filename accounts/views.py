@@ -27,6 +27,7 @@ from .models import (
     generate_deposit_ref_code,
     generate_withdraw_ref_code,
 )
+from .redirects import post_login_redirect_url
 from .withdraw_service import cancel_withdraw_by_user
 
 
@@ -36,13 +37,13 @@ def _login_user(request, user):
 
 def login_view(request):
     if request.user.is_authenticated:
-        return redirect("home")
+        return redirect(post_login_redirect_url(request.user))
     return redirect("accounts:account")
 
 
 def account_view(request):
     if request.user.is_authenticated:
-        return redirect("home")
+        return redirect(post_login_redirect_url(request.user))
 
     mode = request.GET.get("mode", "login")
 
@@ -53,13 +54,13 @@ def account_view(request):
             if form.is_valid():
                 user = form.save()
                 _login_user(request, user)
-                return redirect("home")
+                return redirect(post_login_redirect_url(user))
         else:
             mode = "login"
             form = MobileLoginForm(request=request, data=request.POST)
             if form.is_valid():
                 _login_user(request, form.user)
-                return redirect("home")
+                return redirect(post_login_redirect_url(form.user))
     else:
         if mode == "register":
             form = RegisterForm()
