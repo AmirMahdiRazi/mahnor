@@ -95,7 +95,7 @@ def staff_convert_poll(request):
 @staff_member_required
 def staff_convert_detail(request, ref_code):
     convert = get_object_or_404(
-        WalletConvert.objects.select_related("user"), ref_code=ref_code
+        WalletConvert.objects.select_related("user", "reviewed_by"), ref_code=ref_code
     )
     return render(
         request,
@@ -119,7 +119,7 @@ def staff_approve_convert(request, ref_code):
     convert = get_object_or_404(WalletConvert, ref_code=ref_code)
     note = (request.POST.get("admin_note") or "").strip()
     try:
-        approve_convert(convert, admin_note=note)
+        approve_convert(convert, admin_note=note, reviewed_by=request.user)
     except ValueError as exc:
         messages.error(request, str(exc))
         return redirect("order:staff_convert_detail", ref_code=ref_code)
@@ -136,7 +136,7 @@ def staff_reject_convert(request, ref_code):
     convert = get_object_or_404(WalletConvert, ref_code=ref_code)
     note = (request.POST.get("admin_note") or "").strip()
     try:
-        reject_convert(convert, admin_note=note)
+        reject_convert(convert, admin_note=note, reviewed_by=request.user)
     except ValueError as exc:
         messages.error(request, str(exc))
         return redirect("order:staff_convert_detail", ref_code=ref_code)
