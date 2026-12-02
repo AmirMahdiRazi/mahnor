@@ -22,6 +22,10 @@
      href="{% url 'staff_product_list' %}" data-nav="products">لیست کالاها</a>
   <a class="staff-nav-item {% if nav_active == 'categories' %}is-active{% endif %}"
      href="{% url 'staff_category_list' %}" data-nav="categories">لیست دسته‌ها</a>
+  {% if request.user.is_superuser %}
+  <a class="staff-nav-item {% if nav_active == 'gallery_info' %}is-active{% endif %}"
+     href="{% url 'order:staff_gallery_info' %}" data-nav="gallery_info">اطلاعات گالری</a>
+  {% endif %}
 </nav>
 {% if request.user.is_superuser %}
 <div class="staff-toolbar" style="margin-top:-4px;margin-bottom:14px;">
