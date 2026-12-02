@@ -11,12 +11,12 @@
 {% block content %}
 <section class="staff-page">
   <h1>اطلاعات گالری</h1>
-  <p class="staff-sub">شماره تماس، آدرس و متن درباره ما — قابل ویرایش توسط صاحب گالری</p>
+  <p class="staff-sub">همین متن‌ها و تصویر در صفحه «تماس با ما» و «درباره ما» نمایش داده می‌شوند.</p>
 
   {% include "order/staff/partials/staff_nav.html" with nav_active="gallery_info" %}
 
   <div class="staff-card">
-    <form method="post" novalidate>
+    <form method="post" enctype="multipart/form-data" novalidate>
       {% csrf_token %}
       <label class="staff-field-label" style="display:block;margin-bottom:14px;">شماره تماس
         <input class="staff-input" type="text" name="gallery_phone" value="{{ gallery_phone }}" dir="ltr"
@@ -26,10 +26,26 @@
         <textarea class="staff-input" name="gallery_address" rows="3"
                   style="display:block;margin-top:6px;width:100%;max-width:560px;">{{ gallery_address }}</textarea>
       </label>
-      <label class="staff-field-label" style="display:block;margin-bottom:18px;">درباره ما
+      <label class="staff-field-label" style="display:block;margin-bottom:14px;">متن معرفی (درباره ما / تماس)
         <textarea class="staff-input" name="about_us" rows="6"
                   style="display:block;margin-top:6px;width:100%;max-width:560px;">{{ about_us }}</textarea>
       </label>
+
+      <label class="staff-field-label" style="display:block;margin-bottom:10px;">تصویر گالری
+        <input class="staff-input" type="file" name="gallery_image" accept="image/*"
+               style="display:block;margin-top:6px;padding:10px;">
+      </label>
+      {% if gallery_image %}
+      <div style="margin-bottom:16px;">
+        <img src="{{ gallery_image.url }}" alt="تصویر فعلی گالری"
+             style="max-width:280px;width:100%;border-radius:12px;border:1px solid var(--line);">
+        <label style="display:flex;align-items:center;gap:8px;margin-top:10px;color:var(--sand);font-size:0.9rem;">
+          <input type="checkbox" name="clear_gallery_image" value="1">
+          حذف تصویر فعلی
+        </label>
+      </div>
+      {% endif %}
+
       <button type="submit" class="staff-search-btn">ذخیره</button>
     </form>
   </div>
