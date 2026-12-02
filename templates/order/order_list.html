@@ -41,8 +41,8 @@
       {% endif %}
 
       <nav aria-label="پنل کاربر">
-        <a class="is-active" href="{% url 'order:order_list' %}">سفارش‌های من</a>
         <a href="{% url 'accounts:wallet' %}">کیف پول</a>
+        <a class="is-active" href="{% url 'order:order_list' %}">سفارش‌های من</a>
         <a href="{% url 'order:cart' %}">سبد خرید</a>
         <a href="/">بازگشت به ویترین</a>
       </nav>
@@ -79,7 +79,7 @@
               <strong>سفارش {{ order.user_order_number }}</strong>
               <div class="muted">
                 {% if order.tracking_code %}پیگیری {{ order.tracking_code }} · {% endif %}
-                {{ order.total_amount|floatformat:0 }} تومان · {{ order.created_at|date:"Y/m/d" }}
+                {{ order.total_amount|floatformat:0 }} ریال · {{ order.created_at|date:"Y/m/d" }}
               </div>
             </div>
             <span class="panel-pill {% if order.status == 'pending' %}is-pending{% elif order.status == 'delivered' %}is-delivered{% elif order.status == 'cancelled' %}is-cancelled{% endif %}">
