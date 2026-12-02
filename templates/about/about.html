@@ -5,7 +5,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>زرین گالری | درباره ما</title>
-  <meta name="description" content="زرین گالری از سال ۱۳۹۶ ویترین خصوصی طلای ۱۸ عیار در زعفرانیه است. هر قطعه عیارسنجی می‌شود و با فاکتور رسمی به دست شما می‌رسد.">
+  <meta name="description" content="درباره زرین گالری">
   <meta name="theme-color" content="#0e0a07">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -34,81 +34,43 @@
         <div class="wrap">
           <p class="kicker">خانهٔ طلا</p>
           <h1 class="section-title display" id="about-title">درباره ما</h1>
-          <p class="section-copy">زرین گالری از سال ۱۳۹۶ ویترین خصوصی طلای ۱۸ عیار در تهران است. هر قطعه پیش از عرضه عیارسنجی می‌شود و با فاکتور رسمی به دست شما می‌رسد؛ بدون میان‌بر در وزن و بدون ابهام در قیمت.</p>
-          <ul class="facts">
-            <li><strong>۱۳۹۶</strong><span>سال گشایش</span></li>
-            <li><strong>۱۸</strong><span>عیار ثابت ویترین</span></li>
-            <li><strong>۱</strong><span>فاکتور برای هر قطعه</span></li>
-          </ul>
+          <p class="section-copy">
+            {% if about_us %}
+              {{ about_us|linebreaksbr }}
+            {% else %}
+              متن درباره ما هنوز توسط گالری ثبت نشده است.
+            {% endif %}
+          </p>
         </div>
       </section>
 
       <section class="section about-story" aria-labelledby="story-title">
         <div class="wrap about-grid">
           <div class="about-photo">
-            <img src="{% static 'gallery/img/salon.webp' %}" alt="سالن زرین گالری با ویترین‌های چوب گردو و نور گرم" width="1200" height="1600" loading="lazy" decoding="async">
+            {% if gallery_image %}
+            <img src="{{ gallery_image.url }}" alt="تصویر گالری" width="1200" height="1600" loading="lazy" decoding="async">
+            {% else %}
+            <img src="{% static 'gallery/img/salon.webp' %}" alt="سالن گالری" width="1200" height="1600" loading="lazy" decoding="async">
+            {% endif %}
           </div>
           <div class="about-copy">
-            <p class="kicker">زعفرانیه</p>
-            <h2 class="section-title" id="story-title">ویترینی که شلوغ نیست</h2>
-            <p class="section-copy">زرین گالری را باز کردیم تا خرید طلا به چانه و حدس ختم نشود. قطعه‌ای پشت شیشه می‌آید که عیارش سنجیده شده باشد و وزنش جایی جدا از فاکتور زندگی نکند.</p>
-            <p class="section-copy">زیور این ویترین فقط ۱۸ عیار است. طلای ۲۴ عیار، سکه امامی و طلای آب‌شده در بخش قیمت‌ها اعلام می‌شوند؛ رقم نهایی همان‌جاست که فاکتور صادر می‌شود، نه روی دیوار گالری.</p>
-          </div>
-        </div>
-      </section>
-
-      <section class="section" aria-labelledby="promise-title">
-        <div class="wrap">
-          <div class="section-head">
-            <p class="kicker">قول گالری</p>
-            <h2 class="section-title" id="promise-title">سه چیزی که ثابت می‌ماند</h2>
-            <p class="section-copy">این‌ها شعار ویترین نیستند. اگر یکی‌شان روی قطعه‌ای برقرار نباشد، آن قطعه به زرین گالری نمی‌آید.</p>
-          </div>
-          <div class="promise-grid">
-            <article class="price-card promise">
-              <p class="promise-index">۰۱</p>
-              <h3>عیارسنجی پیش از عرضه</h3>
-              <p>هیچ قطعه‌ای بدون سنجش عیار به ویترین نمی‌رسد. مهر روی طلا باید با نتیجهٔ سنجش یکی باشد.</p>
-            </article>
-            <article class="price-card promise">
-              <p class="promise-index">۰۲</p>
-              <h3>وزن واحد</h3>
-              <p>عددی که کنار قطعه می‌خوانید همان عدد فاکتور است. میان‌بری در وزن، چه کم و چه زیاد، نداریم.</p>
-            </article>
-            <article class="price-card promise">
-              <p class="promise-index">۰۳</p>
-              <h3>قیمت بی‌ابهام</h3>
-              <p>نرخ روی صفحه راهنمای گالری است. مبلغی که می‌پردازید فقط روی فاکتور رسمی می‌نشیند.</p>
-            </article>
-          </div>
-        </div>
-      </section>
-
-      <section class="section" aria-labelledby="visit-title">
-        <div class="wrap contact-grid">
-          <div>
-            <p class="kicker">بازدید حضوری</p>
-            <h2 class="section-title" id="visit-title">گالری را از نزدیک ببینید</h2>
-            <p class="section-copy">نور ویترین در عکس نیست. اگر قطعه‌ای را پسندیده‌اید، پیش از خرید از نزدیک وزن و ساختش را ببینید.</p>
-            <div class="visit-actions">
-              <a class="btn-gold" href="/#products">قطعات منتخب</a>
-              <a class="btn-ghost" href="{% url 'contact' %}">درخواست بازدید</a>
+            <p class="kicker">بازدید</p>
+            <h2 class="section-title" id="story-title">ارتباط با گالری</h2>
+            <ul class="info-list">
+              <li class="info-item">
+                <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M12 21s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10Z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="11" r="1.6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+                <p>{% if gallery_address %}{{ gallery_address|linebreaksbr }}{% else %}آدرس ثبت نشده{% endif %}</p>
+              </li>
+              <li class="info-item">
+                <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 18h2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                <p>{% if gallery_phone %}<a href="tel:{{ gallery_phone }}" dir="ltr">{{ gallery_phone }}</a>{% else %}شماره ثبت نشده{% endif %}</p>
+              </li>
+            </ul>
+            <div class="visit-actions" style="margin-top:18px;">
+              <a class="btn-gold" href="{% url 'contact' %}">تماس با ما</a>
+              <a class="btn-ghost" href="/#products">قطعات منتخب</a>
             </div>
           </div>
-          <ul class="info-list">
-            <li class="info-item">
-              <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><path d="M12 21s6-5.2 6-10a6 6 0 1 0-12 0c0 4.8 6 10 6 10Z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="11" r="1.6" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
-              <p>تهران، زعفرانیه، زرین گالری<br><small>نوبت‌دهی حضوری</small></p>
-            </li>
-            <li class="info-item">
-              <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M11 18h2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-              <p>۰۲۱−۹۱۰۹۴۵۲۰<br><small>شنبه تا چهارشنبه، ۱۰ تا ۱۹</small></p>
-            </li>
-            <li class="info-item">
-              <svg viewBox="0 0 24 24" class="icon" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M12 8v4.5L15 15" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-              <p>پنجشنبه ۱۰ تا ۱۷<br><small>جمعه‌ها تعطیل</small></p>
-            </li>
-          </ul>
         </div>
       </section>
     </main>
@@ -131,8 +93,8 @@
           <a href="{% url 'contact' %}">تماس با ما</a>
         </nav>
         <div class="footer-links">
-          <p>تهران، زعفرانیه</p>
-          <p>۰۲۱−۹۱۰۹۴۵۲۰</p>
+          {% if gallery_address %}<p>{{ gallery_address|linebreaksbr }}</p>{% endif %}
+          {% if gallery_phone %}<p dir="ltr">{{ gallery_phone }}</p>{% endif %}
         </div>
       </div>
       <p class="legal">© ۱۴۰۵ زرین گالری. همه حقوق محفوظ است.</p>
