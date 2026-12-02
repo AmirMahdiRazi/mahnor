@@ -80,7 +80,9 @@ def create_convert_request(*, user, amount_rial: int, user_note: str = "") -> Wa
     return convert
 
 
-def approve_convert(convert: WalletConvert, *, admin_note: str = "") -> WalletConvert:
+def approve_convert(
+    convert: WalletConvert, *, admin_note: str = "", reviewed_by=None
+) -> WalletConvert:
     with transaction.atomic():
         convert = WalletConvert.objects.select_for_update().get(pk=convert.pk)
         if convert.status != WalletConvert.STATUS_PENDING:
@@ -92,16 +94,25 @@ def approve_convert(convert: WalletConvert, *, admin_note: str = "") -> WalletCo
 
         convert.status = WalletConvert.STATUS_APPROVED
         convert.reviewed_at = timezone.now()
+        convert.reviewed_by = reviewed_by
         convert.balance_held = False
         if admin_note:
             convert.admin_note = admin_note.strip()
         convert.save(
-            update_fields=["status", "reviewed_at", "balance_held", "admin_note"]
+            update_fields=[
+                "status",
+                "reviewed_at",
+                "reviewed_by",
+                "balance_held",
+                "admin_note",
+            ]
         )
     return convert
 
 
-def reject_convert(convert: WalletConvert, *, admin_note: str = "") -> WalletConvert:
+def reject_convert(
+    convert: WalletConvert, *, admin_note: str = "", reviewed_by=None
+) -> WalletConvert:
     with transaction.atomic():
         convert = WalletConvert.objects.select_for_update().get(pk=convert.pk)
         if convert.status != WalletConvert.STATUS_PENDING:
@@ -114,11 +125,18 @@ def reject_convert(convert: WalletConvert, *, admin_note: str = "") -> WalletCon
 
         convert.status = WalletConvert.STATUS_REJECTED
         convert.reviewed_at = timezone.now()
+        convert.reviewed_by = reviewed_by
         convert.balance_held = False
         if admin_note:
             convert.admin_note = admin_note.strip()
         convert.save(
-            update_fields=["status", "reviewed_at", "balance_held", "admin_note"]
+            update_fields=[
+                "status",
+                "reviewed_at",
+                "reviewed_by",
+                "balance_held",
+                "admin_note",
+            ]
         )
     return convert
 
@@ -127,4 +145,4 @@ def cancel_convert_by_user(convert: WalletConvert, *, user) -> WalletConvert:
     """لغو توسط کاربر قبل از بررسی ادمین — مبلغ رزرو به نقد برمی‌گردد."""
     if convert.user_id != user.pk:
         raise ValueError("اجازه لغو این درخواست را ندارید.")
-    return reject_convert(convert, admin_note="لغو توسط کاربر")
+    return reject_convert(convert, admin_note="لغو توسط کاربر", reviewed_by=None)
