@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}اطلاعات گالری | پنل{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'order/order.css' %}">
+<link rel="stylesheet" href="{% static 'order/staff.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="staff-page">
+  <h1>اطلاعات گالری</h1>
+  <p class="staff-sub">شماره تماس، آدرس و متن درباره ما — قابل ویرایش توسط صاحب گالری</p>
+
+  {% include "order/staff/partials/staff_nav.html" with nav_active="gallery_info" %}
+
+  <div class="staff-card">
+    <form method="post" novalidate>
+      {% csrf_token %}
+      <label class="staff-field-label" style="display:block;margin-bottom:14px;">شماره تماس
+        <input class="staff-input" type="text" name="gallery_phone" value="{{ gallery_phone }}" dir="ltr"
+               style="display:block;margin-top:6px;" placeholder="021-12345678">
+      </label>
+      <label class="staff-field-label" style="display:block;margin-bottom:14px;">آدرس
+        <textarea class="staff-input" name="gallery_address" rows="3"
+                  style="display:block;margin-top:6px;width:100%;max-width:560px;">{{ gallery_address }}</textarea>
+      </label>
+      <label class="staff-field-label" style="display:block;margin-bottom:18px;">درباره ما
+        <textarea class="staff-input" name="about_us" rows="6"
+                  style="display:block;margin-top:6px;width:100%;max-width:560px;">{{ about_us }}</textarea>
+      </label>
+      <button type="submit" class="staff-search-btn">ذخیره</button>
+    </form>
+  </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'order/staff-alerts.js' %}"></script>
+{% endblock %}
