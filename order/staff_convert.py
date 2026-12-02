@@ -236,7 +236,7 @@ def staff_site_settings(request):
 
 @owner_required
 def staff_gallery_info(request):
-    """شماره تماس، آدرس و درباره ما — فقط صاحب گالری."""
+    """شماره تماس، آدرس، درباره ما و تصویر — فقط صاحب گالری."""
     obj = get_site_settings()
     gallery_phone = obj.gallery_phone or ""
     gallery_address = obj.gallery_address or ""
@@ -249,7 +249,16 @@ def staff_gallery_info(request):
         obj.gallery_phone = gallery_phone
         obj.gallery_address = gallery_address
         obj.about_us = about_us
-        obj.save(update_fields=["gallery_phone", "gallery_address", "about_us", "updated_at"])
+
+        clear_image = request.POST.get("clear_gallery_image") == "1"
+        uploaded = request.FILES.get("gallery_image")
+        if clear_image and obj.gallery_image:
+            obj.gallery_image.delete(save=False)
+            obj.gallery_image = None
+        elif uploaded:
+            obj.gallery_image = uploaded
+
+        obj.save()
         messages.success(request, "اطلاعات گالری ذخیره شد.")
         return redirect("order:staff_gallery_info")
 
@@ -260,6 +269,7 @@ def staff_gallery_info(request):
             "gallery_phone": gallery_phone,
             "gallery_address": gallery_address,
             "about_us": about_us,
+            "gallery_image": obj.gallery_image,
             "is_owner": True,
         },
     )
