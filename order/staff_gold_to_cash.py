@@ -95,7 +95,7 @@ def staff_gold_to_cash_poll(request):
 @staff_member_required
 def staff_gold_to_cash_detail(request, ref_code):
     row = get_object_or_404(
-        WalletGoldToCash.objects.select_related("user"), ref_code=ref_code
+        WalletGoldToCash.objects.select_related("user", "reviewed_by"), ref_code=ref_code
     )
     return render(
         request,
@@ -119,7 +119,7 @@ def staff_approve_gold_to_cash(request, ref_code):
     row = get_object_or_404(WalletGoldToCash, ref_code=ref_code)
     note = (request.POST.get("admin_note") or "").strip()
     try:
-        approve_gold_to_cash(row, admin_note=note)
+        approve_gold_to_cash(row, admin_note=note, reviewed_by=request.user)
     except ValueError as exc:
         messages.error(request, str(exc))
         return redirect("order:staff_gold_to_cash_detail", ref_code=ref_code)
@@ -136,7 +136,7 @@ def staff_reject_gold_to_cash(request, ref_code):
     row = get_object_or_404(WalletGoldToCash, ref_code=ref_code)
     note = (request.POST.get("admin_note") or "").strip()
     try:
-        reject_gold_to_cash(row, admin_note=note)
+        reject_gold_to_cash(row, admin_note=note, reviewed_by=request.user)
     except ValueError as exc:
         messages.error(request, str(exc))
         return redirect("order:staff_gold_to_cash_detail", ref_code=ref_code)
