@@ -285,7 +285,13 @@ class SiteSettings(models.Model):
     about_us = models.TextField(
         blank=True,
         default="",
-        verbose_name="متن درباره ما",
+        verbose_name="متن درباره ما / تماس با ما",
+    )
+    gallery_image = models.ImageField(
+        upload_to="gallery/info/%Y/%m/",
+        blank=True,
+        null=True,
+        verbose_name="تصویر گالری (صفحه تماس)",
     )
     updated_at = models.DateTimeField(auto_now=True, verbose_name="آخرین تغییر")
 
